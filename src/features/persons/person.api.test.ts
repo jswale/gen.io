@@ -182,7 +182,7 @@ describe("API v1 — persons", () => {
     expect(parseName(updated!.name).displayForm).toBe("Jeanne Marie Dumont");
   });
 
-  it("supprime une personne et ses rattachements", async () => {
+  it("supprime logiquement une personne (corbeille)", async () => {
     const treeId = await createTree();
     const person = await prisma.person.create({
       data: {
@@ -197,8 +197,10 @@ describe("API v1 — persons", () => {
       params(person.id),
     );
     expect(response.status).toBe(200);
-    expect(await prisma.person.count()).toBe(0);
-    expect(await prisma.membership.count()).toBe(0);
+    const deleted = await prisma.person.findUnique({ where: { id: person.id } });
+    expect(deleted?.status).toBe("DELETED");
+    // les rattachements sont conservés (suppression logique)
+    expect(await prisma.membership.count()).toBe(1);
   });
 
   it("ajoute puis retire une personne d'un arbre", async () => {

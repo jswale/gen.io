@@ -5,6 +5,8 @@ import { parseName } from "@/lib/domain/names/persist";
 import { isDateRange } from "@/lib/domain/dates/date";
 import { Card } from "@/features/ui/Card";
 import { PersonIdentity } from "@/features/persons/PersonIdentity";
+import { EditPersonNameForm } from "@/features/persons/EditPersonNameForm";
+import { PersonHistory } from "@/features/persons/PersonHistory";
 import { CreateEventForm } from "@/features/events/CreateEventForm";
 import { Timeline } from "@/features/events/Timeline";
 import { CreateSourceForm } from "@/features/sources/CreateSourceForm";
@@ -67,6 +69,11 @@ export default async function PersonPage({
       ])
     : [[], [], [], []];
 
+  const changes = await prisma.change.findMany({
+    where: { objectType: "PERSON", objectId: person.id },
+    orderBy: { createdAt: "desc" },
+  });
+
   return (
     <section>
       <header className="page-header">
@@ -75,6 +82,25 @@ export default async function PersonPage({
 
       <h2 className="section-title">{messages.persons.identityTitle}</h2>
       <PersonIdentity name={name} />
+      <EditPersonNameForm personId={person.id} name={name} />
+
+      <h2 className="section-title">{messages.persons.historyTitle}</h2>
+      <PersonHistory
+        personId={person.id}
+        items={changes.map((change) => {
+          const previous = (change.previousValue as { name?: unknown } | null)
+            ?.name;
+          const next = (change.newValue as { name?: unknown } | null)?.name;
+          return {
+            id: change.id,
+            action: change.action,
+            actor: change.actor,
+            createdAt: change.createdAt.toISOString(),
+            previousName: previous ? parseName(previous) : undefined,
+            newName: next ? parseName(next) : undefined,
+          };
+        })}
+      />
 
       <h2 className="section-title">{messages.events.title}</h2>
       {tree ? (

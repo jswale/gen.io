@@ -10,6 +10,8 @@ import {
   serializeName,
 } from "@/lib/domain/names/persist";
 import { slugify, uniqueSlug } from "@/lib/domain/slugs/slug";
+import { recordChange, CHANGE_ACTIONS } from "@/lib/audit/versioning";
+import { OBJECT_TYPES } from "@/lib/domain/changes/change";
 
 export async function GET(request: NextRequest) {
   const treeId = request.nextUrl.searchParams.get("treeId");
@@ -74,6 +76,14 @@ export async function POST(request: NextRequest) {
       },
     },
     include: { memberships: { select: { treeId: true } } },
+  });
+
+  await recordChange({
+    treeId,
+    objectType: OBJECT_TYPES.PERSON,
+    objectId: person.id,
+    action: CHANGE_ACTIONS.CREATE,
+    newValue: { name: serializeName(name) },
   });
 
   return NextResponse.json(

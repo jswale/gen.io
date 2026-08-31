@@ -244,7 +244,7 @@ Une itération est **terminée** quand :
 | 2 — Relations et familles | ✅ terminée | See below |
 | 3 — Événements, dates, lieux | ✅ terminée | See below |
 | 4 — Sources, citations, assertions | ✅ terminée | See below |
-| 5 — Provenance, versionnement, corbeille | à faire | |
+| 5 — Provenance, versionnement, corbeille | ✅ terminée | See below |
 | 6 — Comptes, permissions, confidentialité | à faire | |
 | 7 — Médias | à faire | |
 | 8 — Recherche | à faire | |
@@ -255,6 +255,18 @@ Une itération est **terminée** quand :
 | 13 — Critères d'acceptation & revue finale | à faire | |
 
 ## 9. Journal des décisions d'itération
+
+### Itération 5 — Provenance, versionnement, corbeille (terminée)
+
+- **Modèle** (`src/lib/domain/changes/change.ts`) : actions CREATE/UPDATE/DELETE/RESTORE/PURGE, objectType (TREE/PERSON/RELATION/EVENT/SOURCE/ASSERTION), statuts d'objet ACTIVE/DELETED/PURGED.
+- **Schéma Prisma** : modèle `Change` (treeId, objectType, objectId, action, actor, previousValue/newValue en Json, reason, createdAt) + champs `status`/`deletedAt` sur `Tree` et `Person`. Migration `20260831223634_add_changes_softdelete`. Les Changes sont rattachés à l'arbre (seule relation FK) ; le polymorphisme objectType/objectId sert à l'historique, pas à des FK multiples.
+- **Helper** (`src/lib/audit/versioning.ts`) : `recordChange` centralise l'écriture de l'historique (actor par défaut « system », en attendant l'authentification de l'itération 6).
+- **Versionnement des mutations** : création d'arbre/personne (CREATE), modification de personne (UPDATE avec previous/new name), suppression logique d'arbre et de personne (DELETE, passage en DELETED sans détruire les rattachements), restauration (RESTORE).
+- **Corbeille** : `DELETE /api/v1/trees/[id]` (soft delete), `PATCH /api/v1/trees/[id]` (restauration), liste active vs `?deleted=1` ; UI avec `TrashList` sur la page Arbres.
+- **Historique personne** : `GET /api/v1/persons/[id]/changes` (liste ordonnée décroissante) et `POST /api/v1/persons/[id]/restore` (réapplique `previousValue` du dernier Change et crée une version RESTORE — **jamais de réécriture**). UI : `PersonHistory` (badge d'action, « X → Y », bouton restaurer) + formulaire `EditPersonNameForm` sur la fiche.
+- **Pièges corrigés** : le POST de restauration vivait dans `changes/route.ts` (URL `/changes`) alors que le composant appelait `/restore` → route dédiée créée. Le bouton d'édition partageait le libellé « Ajouter » avec l'événement → libellé « Modifier » distinct.
+- **Tests** : 175 unitaires + 9 E2E verts, lint et `tsc` sans erreur. E2E « modifier (Louis → Louis Auguste) → historique → restaurer → historique conserve la restauration ».
+- **Versionnage git** : commit + tag `iter-5-provenance-versioning-corbeille`.
 
 ### Itération 4 — Sources, citations, assertions (terminée)
 

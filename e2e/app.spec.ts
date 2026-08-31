@@ -300,3 +300,56 @@ test("conserver deux assertions contradictoires avec leur confiance", async ({
     assertions.getByText("Acte de baptême de la cathédrale"),
   ).toBeVisible();
 });
+
+test("modifier une personne, consulter l'historique puis restaurer", async ({
+  page,
+}) => {
+  await page.goto("/arbres");
+
+  const treeName = `Arbre historique E2E ${Date.now()}`;
+  await page.getByLabel("Nom de l'arbre").fill(treeName);
+  await page.getByRole("button", { name: "Créer" }).click();
+  await expect(page.getByText(treeName)).toBeVisible();
+
+  await page.getByRole("link", { name: new RegExp(treeName) }).click();
+  await expect(page).toHaveURL(/\/arbres\/[^/]+$/);
+
+  await page.getByLabel("Prénoms").fill("Louis");
+  await page.getByLabel("Nom de famille").fill("Mercier");
+  await page.getByRole("button", { name: "Ajouter" }).click();
+  await expect(
+    page.getByTestId("person-list").getByText("Louis Mercier"),
+  ).toBeVisible();
+
+  await page.getByTestId("person-list").getByText("Louis Mercier").click();
+  await expect(page).toHaveURL(/\/personnes\/[^/]+$/);
+
+  // modifier le nom : Louis → Louis Auguste
+  await page.getByLabel("Prénoms").fill("Louis Auguste");
+  await page
+    .getByTestId("edit-person-name-form")
+    .getByRole("button", { name: "Modifier" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Louis Auguste Mercier", level: 1 }),
+  ).toBeVisible();
+
+  // l'historique affiche la modification
+  const history = page.getByTestId("history-list");
+  await expect(history).toBeVisible();
+  await expect(history.getByText("Modification")).toBeVisible();
+  await expect(
+    history.getByText("« Louis Mercier » → « Louis Auguste Mercier »"),
+  ).toBeVisible();
+
+  // restaurer la version précédente
+  await page
+    .getByRole("button", { name: "Restaurer cette version" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Louis Mercier", level: 1 }),
+  ).toBeVisible();
+
+  // l'historique conserve la restauration (nouvelle version, pas de réécriture)
+  await expect(history.getByText("Restauration")).toBeVisible();
+});
