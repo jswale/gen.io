@@ -30,8 +30,8 @@ function compoundParams(id: string, treeId: string) {
   return { params: Promise.resolve({ id, treeId }) };
 }
 
-async function createTree(name = "Famille Test"): Promise<string> {
-  const tree = await prisma.tree.create({ data: { name } });
+async function createTree(name = "Famille Test", slug = "famille-test"): Promise<string> {
+  const tree = await prisma.tree.create({ data: { name, slug } });
   return tree.id;
 }
 
@@ -58,9 +58,10 @@ describe("API v1 — persons", () => {
     expect(response.status).toBe(201);
 
     const body = (await response.json()) as {
-      person: { id: string; name: { displayForm: string } };
+      person: { id: string; name: { displayForm: string }; slug: string };
     };
     expect(body.person.name.displayForm).toBe("Marie Jeanne de La Fontaine");
+    expect(body.person.slug).toBe("marie-jeanne-de-la-fontaine");
 
     const membership = await prisma.membership.findMany({
       where: { personId: body.person.id },
@@ -100,17 +101,19 @@ describe("API v1 — persons", () => {
 
   it("liste les personnes d'un arbre via le filtre treeId", async () => {
     const treeId = await createTree();
-    const otherTreeId = await createTree("Autre Famille");
+    const otherTreeId = await createTree("Autre Famille", "autre-famille");
 
     await prisma.person.create({
       data: {
         name: { givenNames: ["Marie"], surnameParts: ["Martin"], displayForm: "Marie Martin", normalized: "marie martin" },
+        slug: "marie-martin",
         memberships: { create: [{ treeId }] },
       },
     });
     await prisma.person.create({
       data: {
         name: { givenNames: ["Jean"], surnameParts: ["Dupont"], displayForm: "Jean Dupont", normalized: "jean dupont" },
+        slug: "jean-dupont",
         memberships: { create: [{ treeId: otherTreeId }] },
       },
     });
@@ -130,6 +133,7 @@ describe("API v1 — persons", () => {
     const person = await prisma.person.create({
       data: {
         name: { givenNames: ["Jeanne"], surnameParts: ["DUMONT"], originalForm: "Jeanne Dumont", displayForm: "Jeanne DUMONT", normalized: "jeanne dumont" },
+        slug: "jeanne-dumont",
       },
     });
 
@@ -149,6 +153,7 @@ describe("API v1 — persons", () => {
     const person = await prisma.person.create({
       data: {
         name: { givenNames: ["Jeanne"], surnameParts: ["Dumont"], displayForm: "Jeanne Dumont", normalized: "jeanne dumont" },
+        slug: "jeanne-dumont",
       },
     });
 
@@ -182,6 +187,7 @@ describe("API v1 — persons", () => {
     const person = await prisma.person.create({
       data: {
         name: { givenNames: ["Marie"], surnameParts: ["Martin"], displayForm: "Marie Martin", normalized: "marie martin" },
+        slug: "marie-martin",
         memberships: { create: [{ treeId }] },
       },
     });
@@ -200,6 +206,7 @@ describe("API v1 — persons", () => {
     const person = await prisma.person.create({
       data: {
         name: { givenNames: ["Marie"], surnameParts: ["Martin"], displayForm: "Marie Martin", normalized: "marie martin" },
+        slug: "marie-martin",
       },
     });
 

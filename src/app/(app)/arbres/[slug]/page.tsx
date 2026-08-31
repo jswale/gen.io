@@ -10,12 +10,12 @@ export const dynamic = "force-dynamic";
 export default async function TreeDetailPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 }) {
-  const { id } = await params;
+  const { slug } = await params;
 
   const tree = await prisma.tree.findUnique({
-    where: { id },
+    where: { slug },
     include: {
       memberships: {
         include: { person: true },
@@ -30,6 +30,7 @@ export default async function TreeDetailPage({
     const name = parseName(m.person.name);
     return {
       id: m.person.id,
+      slug: m.person.slug,
       displayForm: name.displayForm,
       originalForm: name.originalForm,
     };
@@ -41,7 +42,7 @@ export default async function TreeDetailPage({
         <h1 className="page-title">{tree.name}</h1>
         <p className="page-subtitle">{messages.trees.personsTitle}</p>
       </header>
-      <CreatePersonForm treeId={id} />
+      <CreatePersonForm treeId={tree.id} />
       <PersonList persons={persons} />
     </section>
   );

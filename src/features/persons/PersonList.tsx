@@ -5,6 +5,7 @@ import { Badge } from "@/features/ui/Badge";
 
 export type PersonListItem = {
   id: string;
+  slug: string;
   displayForm: string;
   originalForm?: string;
 };
@@ -22,7 +23,10 @@ export function PersonList({ persons }: { persons: PersonListItem[] }) {
     <ul className="list-clean" data-testid="person-list">
       {persons.map((person) => (
         <li key={person.id}>
-          <Link href={`/personnes/${person.id}`} className="person-link">
+          <Link
+            href={`/personnes/${person.slug}`}
+            className="person-link"
+          >
             <Card padded={false} className="list-item">
               <span className="list-item-name">{person.displayForm}</span>
               {person.originalForm &&

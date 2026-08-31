@@ -27,12 +27,12 @@ describe("TreeList", () => {
     expect(screen.queryByTestId("tree-list")).not.toBeInTheDocument();
   });
 
-  it("liste les arbres avec un lien vers leur page", () => {
+  it("liste les arbres avec un lien vers leur page (slug)", () => {
     render(
       <TreeList
         trees={[
-          { id: "1", name: "Famille Martin" },
-          { id: "2", name: "Famille Dupont" },
+          { id: "1", slug: "famille-martin", name: "Famille Martin" },
+          { id: "2", slug: "famille-dupont", name: "Famille Dupont" },
         ]}
       />,
     );
@@ -41,7 +41,7 @@ describe("TreeList", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
 
     const link = screen.getByRole("link", { name: /Famille Martin/ });
-    expect(link).toHaveAttribute("href", "/arbres/1");
+    expect(link).toHaveAttribute("href", "/arbres/famille-martin");
     expect(screen.getByText("Famille Dupont")).toBeInTheDocument();
   });
 });

@@ -10,12 +10,12 @@ export const dynamic = "force-dynamic";
 export default async function PersonPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 }) {
-  const { id } = await params;
+  const { slug } = await params;
 
   const person = await prisma.person.findUnique({
-    where: { id },
+    where: { slug },
     include: {
       memberships: { include: { tree: true } },
     },

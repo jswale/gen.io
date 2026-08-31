@@ -5,6 +5,7 @@ import { Badge } from "@/features/ui/Badge";
 
 export type TreeListItem = {
   id: string;
+  slug: string;
   name: string;
 };
 
@@ -21,7 +22,7 @@ export function TreeList({ trees }: { trees: TreeListItem[] }) {
     <ul className="list-clean" data-testid="tree-list">
       {trees.map((tree) => (
         <li key={tree.id}>
-          <Link href={`/arbres/${tree.id}`} className="person-link">
+          <Link href={`/arbres/${tree.slug}`} className="person-link">
             <Card padded={false} className="list-item">
               <span className="list-item-name">{tree.name}</span>
               <Badge>{messages.trees.badge}</Badge>

@@ -9,6 +9,7 @@ import {
   parseNameInput,
   serializeName,
 } from "@/lib/domain/names/persist";
+import { slugify, uniqueSlug } from "@/lib/domain/slugs/slug";
 
 export async function GET(request: NextRequest) {
   const treeId = request.nextUrl.searchParams.get("treeId");
@@ -24,6 +25,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     persons: persons.map((person) => ({
       id: person.id,
+      slug: person.slug,
       name: parseName(person.name),
       treeIds: person.memberships.map((m) => m.treeId),
     })),
@@ -55,9 +57,18 @@ export async function POST(request: NextRequest) {
   }
 
   const name = createName(nameInput as NameInput);
+  const slug = await uniqueSlug(slugify(name.displayForm), async (candidate) => {
+    const existing = await prisma.person.findUnique({
+      where: { slug: candidate },
+      select: { id: true },
+    });
+    return existing !== null;
+  });
+
   const person = await prisma.person.create({
     data: {
       name: serializeName(name),
+      slug,
       memberships: {
         create: [{ treeId }],
       },
@@ -69,6 +80,7 @@ export async function POST(request: NextRequest) {
     {
       person: {
         id: person.id,
+        slug: person.slug,
         name: parseName(person.name),
         treeIds: person.memberships.map((m) => m.treeId),
       },

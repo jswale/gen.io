@@ -256,6 +256,15 @@ Une itération est **terminée** quand :
 
 ## 9. Journal des décisions d'itération
 
+### Slugs lisibles dans les URL publiques (acté après itération 1)
+
+- **Décision utilisateur** : les URL publiques doivent montrer des identifiants fonctionnels et lisibles, pas des IDs uniques (cuid).
+- **Implémentation** : `slug` `@unique` sur `Tree` et `Person` (migration `20260831213904_add_slugs`). Génération via `src/lib/domain/slugs/slug.ts` : `slugify` (minuscules, sans accents, tirets, ≤ 60 caractères) + `uniqueSlug` (suffixe `-2`, `-3`…). Appliqué à la création dans les routes POST.
+- **URL publiques** : `/arbres/[slug]` et `/personnes/[slug]` ; les liens UI pointent vers les slugs.
+- **API interne inchangée** : `/api/v1/...` et les relations en base continuent d'utiliser les IDs cuid stables (le slug est mutable si le nom change ; il reste un identifiant d'affichage, pas d'identité).
+- **Données dev** : les lignes existantes étaient des données de test éphémères (arbres E2E) → base nettoyée avant la migration (documenté, aucune donnée de valeur perdue).
+- **Règle mémorisée** dans `AGENTS.md` (« Règle d'URL ») : toute nouvelle ressource paginable porte `id` interne + `slug` `@unique` en URL.
+
 ### Itération 1 — Personnes, arbres et noms (terminée)
 
 - **Modèle de noms culturellement neutre** (`src/lib/domain/names/name.ts`) : `givenNames[]`, `surnameParts[]` (noms composés, patronymes multiples), `prefix?` (particule), `suffix?`, `originalForm?` (jamais détruite), `displayForm` calculée et `normalized` pour la recherche. Tests : particules, suffixes, noms composés, ligatures œ, ponctuation, formes inconnues.

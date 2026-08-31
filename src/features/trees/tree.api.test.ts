@@ -18,7 +18,9 @@ describe("API v1 — trees", () => {
   });
 
   it("liste les arbres existants", async () => {
-    await prisma.tree.create({ data: { name: "Famille Test" } });
+    await prisma.tree.create({
+      data: { name: "Famille Test", slug: "famille-test" },
+    });
 
     const response = await GET();
     expect(response.status).toBe(200);
@@ -28,13 +30,25 @@ describe("API v1 — trees", () => {
     expect(body.trees[0].name).toBe("Famille Test");
   });
 
-  it("crée un arbre valide", async () => {
+  it("crée un arbre valide avec un slug lisible", async () => {
     const response = await POST(postRequest({ name: "Famille Martin" }));
     expect(response.status).toBe(201);
 
-    const body = (await response.json()) as { tree: { id: string; name: string } };
+    const body = (await response.json()) as {
+      tree: { id: string; name: string; slug: string };
+    };
     expect(body.tree.name).toBe("Famille Martin");
+    expect(body.tree.slug).toBe("famille-martin");
     expect(await prisma.tree.count()).toBe(1);
+  });
+
+  it("désambiguïse les slugs identiques (-2, -3)", async () => {
+    await POST(postRequest({ name: "Famille Martin" }));
+
+    const response = await POST(postRequest({ name: "Famille Martin" }));
+    expect(response.status).toBe(201);
+    const body = (await response.json()) as { tree: { slug: string } };
+    expect(body.tree.slug).toBe("famille-martin-2");
   });
 
   it("rejette un arbre sans nom", async () => {

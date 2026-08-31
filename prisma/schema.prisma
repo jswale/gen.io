@@ -21,9 +21,11 @@ model User {
 
 // Un arbre généalogique. Les personnes lui sont rattachées via Membership.
 // Les rôles/permissions de collaboration arrivent à l'itération 6.
+// `slug` est l'identifiant lisible utilisé dans les URL publiques (/arbres/famille-martin).
 model Tree {
   id          String       @id @default(cuid())
   name        String
+  slug        String       @unique
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
   memberships Membership[]
@@ -31,9 +33,11 @@ model Tree {
 
 // Une personne généalogique, indépendante du compte utilisateur.
 // Une même personne peut apparaître dans plusieurs arbres (Membership).
+// `slug` est l'identifiant lisible utilisé dans les URL publiques (/personnes/marie-martin).
 model Person {
   id        String       @id @default(cuid())
   name      Json // Name : givenNames[], surnameParts[], prefix?, suffix?, originalForm?, displayForm, normalized
+  slug      String       @unique
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
   memberships Membership[]

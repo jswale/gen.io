@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function TreesPage() {
   const trees = await prisma.tree.findMany({
     orderBy: { createdAt: "desc" },
+    select: { id: true, name: true, slug: true },
   });
 
   return (
