@@ -246,7 +246,7 @@ Une itération est **terminée** quand :
 | 4 — Sources, citations, assertions | ✅ terminée | See below |
 | 5 — Provenance, versionnement, corbeille | ✅ terminée | See below |
 | 6 — Comptes, permissions, confidentialité | ✅ terminée | See below |
-| 7 — Médias | à faire | |
+| 7 — Médias | ✅ terminée | See below |
 | 8 — Recherche | à faire | |
 | 9 — Import / export | à faire | |
 | 10 — Collaboration & notifications | à faire | |
@@ -255,6 +255,17 @@ Une itération est **terminée** quand :
 | 13 — Critères d'acceptation & revue finale | à faire | |
 
 ## 9. Journal des décisions d'itération
+
+### Itération 7 — Médias (terminée)
+
+- **Modèle** (`src/lib/domain/media/media.ts`) : types PHOTO/DOCUMENT/SCAN/AUDIO/VIDEO/PDF/OTHER, visibilité PRIVATE/TREE_MEMBERS/PUBLIC, sensibilité NORMAL/SENSITIVE, checksum SHA-256, déduction du type depuis le MIME.
+- **Schéma Prisma** : modèle `Media` (treeId, personId?, type, filename, mimeType, size, checksum, storageReference, title, visibility, sensitivity). Migration `20260831234203_add_media`. Le fichier n'est pas stocké en base.
+- **Stockage abstrait** (`src/lib/storage/storage.ts`) : écriture/lecture/suppression dans `.storage/media/` en dev (un bucket objet serait branché en prod). `makeStorageReference` = date + hash + extension.
+- **API** : `POST /api/v1/media` (multipart, checksum, rattachement optionnel à une personne), `GET /api/v1/media?treeId=&personId=`, `GET /api/v1/media/[id]` (accès au fichier filtré par permission), `DELETE /api/v1/media/[id]` (fichier + ligne).
+- **UI** : `MediaGallery` sur la fiche personne — liste avec vignettes typées, taille, badge « Sensible », bouton supprimer, upload de fichier.
+- **Stabilité E2E** : la cause racine des échecs intermittents était l'**accumulation de données** dans `dev.db` entre les runs. Un `globalSetup` Playwright purge la base avant chaque session E2E → stable (10 E2E verts sur runs successifs).
+- **Tests** : 220 unitaires + 10 E2E verts, lint et `tsc` sans erreur. E2E « ajouter un média à une personne → visible dans la galerie ».
+- **Versionnage git** : commit + tag `iter-7-media` + section CHANGELOG.
 
 ### Itération 6 — Comptes, permissions, confidentialité (terminée)
 

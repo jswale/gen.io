@@ -354,3 +354,33 @@ test("modifier une personne, consulter l'historique puis restaurer", async ({
   // l'historique conserve la restauration (nouvelle version, pas de réécriture)
   await expect(history.getByText("Restauration")).toBeVisible();
 });
+
+test("ajouter un média à une personne et le voir dans la galerie", async ({
+  page,
+}) => {
+  await login(page);
+  await createTree(page);
+
+  await page.getByLabel("Prénoms").fill("Émilie");
+  await page.getByLabel("Nom de famille").fill("Perrin");
+  await page.getByRole("button", { name: "Ajouter" }).click();
+  await expect(
+    page.getByTestId("person-list").getByText("Émilie Perrin"),
+  ).toBeVisible();
+
+  await page.getByTestId("person-list").getByText("Émilie Perrin").click();
+  await expect(page).toHaveURL(/\/personnes\/[^/]+$/);
+
+  const gallery = page.getByTestId("media-gallery");
+  await expect(gallery).toBeVisible();
+  await expect(gallery.getByText("Aucun média pour cette personne.")).toBeVisible();
+
+  await page.getByLabel("Fichier").setInputFiles({
+    name: "portrait.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("un portrait de test"),
+  });
+  await gallery.getByRole("button", { name: "Téléverser" }).click();
+
+  await expect(gallery.getByText("portrait.txt")).toBeVisible();
+});

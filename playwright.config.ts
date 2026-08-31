@@ -7,6 +7,7 @@ export default defineConfig({
   // séquentielle garantit la stabilité (même décision que pour Vitest).
   fullyParallel: false,
   workers: 1,
+  globalSetup: "./e2e/global-setup.ts",
   reporter: "list",
   use: {
     baseURL: "http://localhost:3100",

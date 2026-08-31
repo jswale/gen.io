@@ -104,6 +104,18 @@ export const messages = {
     error: "Une erreur est survenue.",
     empty: "Aucun membre.",
   },
+  media: {
+    title: "Médias",
+    empty: "Aucun média pour cette personne.",
+    addTitle: "Ajouter un média",
+    fileLabel: "Fichier",
+    upload: "Téléverser",
+    uploaded: "Média ajouté.",
+    error: "Une erreur est survenue lors du téléversement.",
+    delete: "Supprimer",
+    deleted: "Média supprimé.",
+    sensitive: "Sensible",
+  },
   security: {
     livingTitle: "Personnes vivantes",
   },

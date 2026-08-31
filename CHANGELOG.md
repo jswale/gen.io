@@ -4,6 +4,23 @@ Toutes les évolutions notables de l'application sont documentées ici, par vers
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 Chaque version correspond à une itération du `roadmap.md` et à un tag git (`iter-N-nom`).
 
+## [0.8.0] — 2026-09-01 · itération 7 : Médias (`iter-7-media`)
+
+### Ajouté
+
+- **Médias** : types (photo, document, scan, audio, vidéo, PDF, autre), visibilité `PRIVATE/TREE_MEMBERS/PUBLIC`, sensibilité `NORMAL/SENSITIVE`, checksum SHA-256.
+- **Stockage abstrait** : fichiers hors base dans `.storage/media/` (bucket objet prévu en prod), `storageReference` unique.
+- **API** : upload multipart (`POST /api/v1/media`), liste filtrée, accès au fichier filtré par permission, suppression.
+- **UI** : galerie média sur la fiche personne (vignettes typées, taille, badge « Sensible », upload, suppression).
+
+### Corrigé
+
+- **Stabilité E2E** : la cause racine des échecs intermittents était l'accumulation de données dans `dev.db` entre les runs → `globalSetup` Playwright purge la base avant chaque session.
+
+### Tests
+
+- 220 unitaires + 10 E2E verts.
+
 ## [0.7.0] — 2026-09-01 · itération 6 : Comptes, permissions, confidentialité (`iter-6-accounts-permissions-privacy`)
 
 ### Ajouté

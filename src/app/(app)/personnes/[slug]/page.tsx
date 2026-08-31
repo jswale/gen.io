@@ -13,6 +13,7 @@ import { Timeline } from "@/features/events/Timeline";
 import { CreateSourceForm } from "@/features/sources/CreateSourceForm";
 import { CreateAssertionForm } from "@/features/sources/CreateAssertionForm";
 import { AssertionList } from "@/features/sources/AssertionList";
+import { MediaGallery } from "@/features/media/MediaGallery";
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +48,7 @@ export default async function PersonPage({
     place: p.event.place,
   }));
 
-  const [places, sources, citations, assertions] = tree
+  const [places, sources, citations, assertions, media] = tree
     ? await Promise.all([
         prisma.place.findMany({
           where: { treeId: tree.id },
@@ -67,8 +68,12 @@ export default async function PersonPage({
           include: { source: true, citation: true },
           orderBy: { createdAt: "desc" },
         }),
+        prisma.media.findMany({
+          where: { treeId: tree.id, personId: person.id },
+          orderBy: { createdAt: "desc" },
+        }),
       ])
-    : [[], [], [], []];
+    : [[], [], [], [], []];
 
   const changes = await prisma.change.findMany({
     where: { objectType: "PERSON", objectId: person.id },
@@ -123,6 +128,25 @@ export default async function PersonPage({
 
       <h2 className="section-title">{messages.events.timelineTitle}</h2>
       <Timeline events={events} />
+
+      {tree && (
+        <>
+          <h2 className="section-title">{messages.media.title}</h2>
+          <MediaGallery
+            treeId={tree.id}
+            personId={person.id}
+            items={media.map((m) => ({
+              id: m.id,
+              filename: m.filename,
+              type: m.type,
+              mimeType: m.mimeType,
+              size: m.size,
+              title: m.title ?? undefined,
+              sensitivity: m.sensitivity,
+            }))}
+          />
+        </>
+      )}
 
       <h2 className="section-title">{messages.sources.title}</h2>
       {tree ? (
