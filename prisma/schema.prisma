@@ -11,12 +11,48 @@ datasource db {
 }
 
 // Un compte utilisateur est totalement indépendant d'une Person (voir plan.md).
-// Les flux d'authentification arrivent à l'itération 6 ; le modèle est posé dès l'itération 0.
+// L'authentification arrive à l'itération 6 (mot de passe haché, sessions).
 model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  displayName  String?
+  status       String   @default("ACTIVE") // ACTIVE | SUSPENDED | DISABLED | DELETED
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions Session[]
+  memberships TreeMember[]
+}
+
+// Session d'authentification (itération 6). Le token est stocké en hash
+// (SHA-256) ; le cookie httpOnly porte le token brut.
+model Session {
   id        String   @id @default(cuid())
-  email     String   @unique
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Membre d'un arbre : un utilisateur avec un rôle (collaboration).
+// DISTINCT de Membership (personne ↔ arbre) : ici un compte utilise l'arbre.
+model TreeMember {
+  id        String   @id @default(cuid())
+  treeId    String
+  userId    String
+  role      String   @default("CONTRIBUTOR") // OWNER | ADMIN | CONTRIBUTOR | READER
+  createdAt DateTime @default(now())
+
+  tree Tree @relation(fields: [treeId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([treeId, userId])
+  @@index([userId])
 }
 
 // Un arbre généalogique. Les personnes lui sont rattachées via Membership.
@@ -31,6 +67,7 @@ model Tree {
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
   memberships Membership[]
+  treeMembers TreeMember[]
   relations   Relation[]
   events      Event[]
   places      Place[]

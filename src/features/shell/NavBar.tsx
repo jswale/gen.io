@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { messages } from "@/i18n/messages";
@@ -15,6 +16,13 @@ const links = [
 
 export function NavBar() {
   const pathname = usePathname();
+  const router = useRouter();
+
+  async function handleLogout() {
+    await fetch("/api/v1/auth", { method: "DELETE" });
+    router.push("/connexion");
+    router.refresh();
+  }
 
   return (
     <header className="app-header">
@@ -46,6 +54,14 @@ export function NavBar() {
             })}
           </ul>
           <ThemeToggle />
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="nav-logout"
+            title={messages.auth.logout}
+          >
+            {messages.auth.logout}
+          </button>
         </nav>
       </div>
     </header>

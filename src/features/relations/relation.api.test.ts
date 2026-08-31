@@ -1,28 +1,23 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { NextRequest } from "next/server";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/db/prisma";
 import { GET, POST } from "@/app/api/v1/relations/route";
 import { GET as getRelation, DELETE } from "@/app/api/v1/relations/[id]/route";
+import {
+  createTestTree,
+  createTestUser,
+  authedRequest,
+  authedGet,
+} from "@/test/auth-helper";
 
-function request(url: string, body?: unknown): NextRequest {
-  return new NextRequest(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-  });
-}
+let token = "";
+let userId = "";
 
 function params(id: string) {
   return { params: Promise.resolve({ id }) };
 }
 
 async function seedTreeWithPersons(count = 2) {
-  const tree = await prisma.tree.create({
-    data: {
-      name: "Famille Test",
-      slug: `famille-test-${Date.now()}`,
-    },
-  });
+  const tree = await createTestTree(userId);
   const persons = [];
   for (let i = 0; i < count; i += 1) {
     const person = await prisma.person.create({
@@ -33,7 +28,7 @@ async function seedTreeWithPersons(count = 2) {
           displayForm: `Personne ${i + 1} Test`,
           normalized: `personne ${i + 1} test`,
         },
-        slug: `personne-${i + 1}-test`,
+        slug: `personne-${i + 1}-test-${Date.now()}`,
         memberships: { create: [{ treeId: tree.id }] },
       },
     });
@@ -43,19 +38,28 @@ async function seedTreeWithPersons(count = 2) {
 }
 
 describe("API v1 — relations", () => {
+  beforeEach(async () => {
+    const user = await createTestUser();
+    token = user.token;
+    userId = user.user.id;
+  });
+
   afterEach(async () => {
     await prisma.relationParticipation.deleteMany();
     await prisma.relation.deleteMany();
     await prisma.membership.deleteMany();
     await prisma.person.deleteMany();
+    await prisma.treeMember.deleteMany();
+    await prisma.session.deleteMany();
     await prisma.tree.deleteMany();
+    await prisma.user.deleteMany();
   });
 
   it("crée une union entre deux personnes de l'arbre", async () => {
     const { tree, persons } = await seedTreeWithPersons();
 
     const response = await POST(
-      request("http://localhost/api/v1/relations", {
+      authedRequest("http://localhost/api/v1/relations", token, {
         treeId: tree.id,
         type: "UNION",
         certainty: "HIGH",
@@ -80,7 +84,7 @@ describe("API v1 — relations", () => {
     const { tree, persons } = await seedTreeWithPersons(3);
 
     const response = await POST(
-      request("http://localhost/api/v1/relations", {
+      authedRequest("http://localhost/api/v1/relations", token, {
         treeId: tree.id,
         type: "PARENT_CHILD",
         certainty: "MEDIUM",
@@ -99,12 +103,12 @@ describe("API v1 — relations", () => {
     const outsider = await prisma.person.create({
       data: {
         name: { givenNames: ["X"], surnameParts: ["Y"], displayForm: "X Y", normalized: "x y" },
-        slug: "x-y",
+        slug: `x-y-${Date.now()}`,
       },
     });
 
     const response = await POST(
-      request("http://localhost/api/v1/relations", {
+      authedRequest("http://localhost/api/v1/relations", token, {
         treeId: tree.id,
         type: "UNION",
         certainty: "HIGH",
@@ -122,7 +126,7 @@ describe("API v1 — relations", () => {
     const { tree, persons } = await seedTreeWithPersons();
 
     const response = await POST(
-      request("http://localhost/api/v1/relations", {
+      authedRequest("http://localhost/api/v1/relations", token, {
         treeId: tree.id,
         type: "UNION",
         certainty: "HIGH",
@@ -137,7 +141,7 @@ describe("API v1 — relations", () => {
 
   it("rejette une relation dans un arbre inconnu", async () => {
     const response = await POST(
-      request("http://localhost/api/v1/relations", {
+      authedRequest("http://localhost/api/v1/relations", token, {
         treeId: "inconnu",
         type: "UNION",
         certainty: "HIGH",
@@ -147,7 +151,8 @@ describe("API v1 — relations", () => {
         ],
       }),
     );
-    expect(response.status).toBe(404);
+    // le guard refuse l'accès avant la résolution de l'arbre
+    expect(response.status).toBe(403);
   });
 
   it("liste les relations d'un arbre via le filtre treeId", async () => {
@@ -167,7 +172,7 @@ describe("API v1 — relations", () => {
     });
 
     const response = await GET(
-      new NextRequest("http://localhost/api/v1/relations?treeId=" + tree.id),
+      authedGet(`http://localhost/api/v1/relations?treeId=${tree.id}`, token),
     );
     expect(response.status).toBe(200);
     const body = (await response.json()) as { relations: unknown[] };
@@ -176,7 +181,7 @@ describe("API v1 — relations", () => {
 
   it("renvoie 404 pour une relation inconnue", async () => {
     const response = await getRelation(
-      new NextRequest("http://localhost/api/v1/relations/inconnu"),
+      authedGet("http://localhost/api/v1/relations/inconnu", token),
       params("inconnu"),
     );
     expect(response.status).toBe(404);
@@ -199,7 +204,7 @@ describe("API v1 — relations", () => {
     });
 
     const response = await DELETE(
-      new NextRequest("http://localhost/api/v1/relations/" + relation.id),
+      authedGet("http://localhost/api/v1/relations/" + relation.id, token),
       params(relation.id),
     );
     expect(response.status).toBe(200);

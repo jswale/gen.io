@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
+import { requirePermission } from "@/lib/security/guard";
+import { PERMISSIONS } from "@/lib/domain/permissions/permissions";
 
 export async function DELETE(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string; treeId: string }> },
 ) {
   const { id, treeId } = await params;
+
+  const auth = await requirePermission(request, treeId, PERMISSIONS.EDIT);
+  if (auth instanceof NextResponse) return auth;
 
   const membership = await prisma.membership.findUnique({
     where: { treeId_personId: { treeId, personId: id } },

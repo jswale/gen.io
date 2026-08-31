@@ -3,6 +3,8 @@ import { prisma } from "@/lib/db/prisma";
 import { validateRelation, type RelationInput } from "@/lib/domain/relations/relation";
 import { parseRelationInput } from "@/lib/domain/relations/persist";
 import { parseName } from "@/lib/domain/names/persist";
+import { requirePermission } from "@/lib/security/guard";
+import { PERMISSIONS } from "@/lib/domain/permissions/permissions";
 
 function serialize(relation: {
   id: string;
@@ -36,9 +38,17 @@ function serialize(relation: {
 
 export async function GET(request: NextRequest) {
   const treeId = request.nextUrl.searchParams.get("treeId");
+  if (!treeId) {
+    return NextResponse.json(
+      { error: "Le filtre treeId est requis." },
+      { status: 400 },
+    );
+  }
+  const auth = await requirePermission(request, treeId, PERMISSIONS.VIEW);
+  if (auth instanceof NextResponse) return auth;
 
   const relations = await prisma.relation.findMany({
-    where: treeId ? { treeId } : undefined,
+    where: { treeId },
     include: {
       participations: {
         include: { person: true },
@@ -61,6 +71,9 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     );
   }
+
+  const auth = await requirePermission(request, input.treeId, PERMISSIONS.CREATE);
+  if (auth instanceof NextResponse) return auth;
 
   const validation = validateRelation(input as RelationInput);
   if (!validation.ok) {

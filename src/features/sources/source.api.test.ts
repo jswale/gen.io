@@ -1,5 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { NextRequest } from "next/server";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/db/prisma";
 import { GET as getSources, POST as postSource } from "@/app/api/v1/sources/route";
 import { POST as postCitation } from "@/app/api/v1/citations/route";
@@ -7,19 +6,18 @@ import {
   GET as getAssertions,
   POST as postAssertion,
 } from "@/app/api/v1/assertions/route";
+import {
+  createTestTree,
+  createTestUser,
+  authedRequest,
+  authedGet,
+} from "@/test/auth-helper";
 
-function request(url: string, body?: unknown): NextRequest {
-  return new NextRequest(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-  });
-}
+let token = "";
+let userId = "";
 
 async function seed() {
-  const tree = await prisma.tree.create({
-    data: { name: "Famille Test", slug: `famille-test-${Date.now()}` },
-  });
+  const tree = await createTestTree(userId);
   const person = await prisma.person.create({
     data: {
       name: {
@@ -36,20 +34,29 @@ async function seed() {
 }
 
 describe("API v1 — sources", () => {
+  beforeEach(async () => {
+    const user = await createTestUser();
+    token = user.token;
+    userId = user.user.id;
+  });
+
   afterEach(async () => {
     await prisma.assertion.deleteMany();
     await prisma.citation.deleteMany();
     await prisma.source.deleteMany();
     await prisma.membership.deleteMany();
     await prisma.person.deleteMany();
+    await prisma.treeMember.deleteMany();
+    await prisma.session.deleteMany();
     await prisma.tree.deleteMany();
+    await prisma.user.deleteMany();
   });
 
   it("crée une source avec un slug lisible", async () => {
     const { tree } = await seed();
 
     const response = await postSource(
-      request("http://localhost/api/v1/sources", {
+      authedRequest("http://localhost/api/v1/sources", token, {
         treeId: tree.id,
         title: "Registre paroissial de Paris",
         type: "REGISTRY",
@@ -71,7 +78,7 @@ describe("API v1 — sources", () => {
     const { tree } = await seed();
 
     const noTitle = await postSource(
-      request("http://localhost/api/v1/sources", {
+      authedRequest("http://localhost/api/v1/sources", token, {
         treeId: tree.id,
         title: "   ",
         type: "REGISTRY",
@@ -80,7 +87,7 @@ describe("API v1 — sources", () => {
     expect(noTitle.status).toBe(400);
 
     const badType = await postSource(
-      request("http://localhost/api/v1/sources", {
+      authedRequest("http://localhost/api/v1/sources", token, {
         treeId: tree.id,
         title: "X",
         type: "ARCHIVE",
@@ -95,13 +102,13 @@ describe("API v1 — sources", () => {
       data: {
         treeId: tree.id,
         title: "Registre",
-        slug: "registre",
+        slug: `registre-${Date.now()}`,
         type: "REGISTRY",
       },
     });
 
     const response = await getSources(
-      new NextRequest("http://localhost/api/v1/sources?treeId=" + tree.id),
+      authedGet(`http://localhost/api/v1/sources?treeId=${tree.id}`, token),
     );
     expect(response.status).toBe(200);
     const body = (await response.json()) as { sources: unknown[] };
@@ -110,13 +117,22 @@ describe("API v1 — sources", () => {
 });
 
 describe("API v1 — citations", () => {
+  beforeEach(async () => {
+    const user = await createTestUser();
+    token = user.token;
+    userId = user.user.id;
+  });
+
   afterEach(async () => {
     await prisma.assertion.deleteMany();
     await prisma.citation.deleteMany();
     await prisma.source.deleteMany();
     await prisma.membership.deleteMany();
     await prisma.person.deleteMany();
+    await prisma.treeMember.deleteMany();
+    await prisma.session.deleteMany();
     await prisma.tree.deleteMany();
+    await prisma.user.deleteMany();
   });
 
   it("crée une citation liée à une source", async () => {
@@ -125,13 +141,13 @@ describe("API v1 — citations", () => {
       data: {
         treeId: tree.id,
         title: "Registre",
-        slug: "registre",
+        slug: `registre-${Date.now()}`,
         type: "REGISTRY",
       },
     });
 
     const response = await postCitation(
-      request("http://localhost/api/v1/citations", {
+      authedRequest("http://localhost/api/v1/citations", token, {
         sourceId: source.id,
         location: "folio 12, acte n°34",
       }),
@@ -147,7 +163,7 @@ describe("API v1 — citations", () => {
 
   it("rejette une citation pour une source inconnue", async () => {
     const response = await postCitation(
-      request("http://localhost/api/v1/citations", {
+      authedRequest("http://localhost/api/v1/citations", token, {
         sourceId: "inconnu",
         location: "folio 12",
       }),
@@ -157,13 +173,22 @@ describe("API v1 — citations", () => {
 });
 
 describe("API v1 — assertions", () => {
+  beforeEach(async () => {
+    const user = await createTestUser();
+    token = user.token;
+    userId = user.user.id;
+  });
+
   afterEach(async () => {
     await prisma.assertion.deleteMany();
     await prisma.citation.deleteMany();
     await prisma.source.deleteMany();
     await prisma.membership.deleteMany();
     await prisma.person.deleteMany();
+    await prisma.treeMember.deleteMany();
+    await prisma.session.deleteMany();
     await prisma.tree.deleteMany();
+    await prisma.user.deleteMany();
   });
 
   async function seedSourceWithCitation() {
@@ -172,7 +197,7 @@ describe("API v1 — assertions", () => {
       data: {
         treeId: tree.id,
         title: "Registre",
-        slug: "registre",
+        slug: `registre-${Date.now()}`,
         type: "REGISTRY",
       },
     });
@@ -186,7 +211,7 @@ describe("API v1 — assertions", () => {
     const { tree, person, source, citation } = await seedSourceWithCitation();
 
     const response = await postAssertion(
-      request("http://localhost/api/v1/assertions", {
+      authedRequest("http://localhost/api/v1/assertions", token, {
         treeId: tree.id,
         subjectId: person.id,
         predicate: "BIRTH_DATE",
@@ -212,13 +237,13 @@ describe("API v1 — assertions", () => {
       data: {
         treeId: tree.id,
         title: "Acte de baptême",
-        slug: "acte-bapteme",
+        slug: `acte-bapteme-${Date.now()}`,
         type: "DOCUMENT",
       },
     });
 
     const a1 = await postAssertion(
-      request("http://localhost/api/v1/assertions", {
+      authedRequest("http://localhost/api/v1/assertions", token, {
         treeId: tree.id,
         subjectId: person.id,
         predicate: "BIRTH_DATE",
@@ -229,7 +254,7 @@ describe("API v1 — assertions", () => {
       }),
     );
     const a2 = await postAssertion(
-      request("http://localhost/api/v1/assertions", {
+      authedRequest("http://localhost/api/v1/assertions", token, {
         treeId: tree.id,
         subjectId: person.id,
         predicate: "BIRTH_DATE",
@@ -259,7 +284,7 @@ describe("API v1 — assertions", () => {
     });
 
     const response = await postAssertion(
-      request("http://localhost/api/v1/assertions", {
+      authedRequest("http://localhost/api/v1/assertions", token, {
         treeId: tree.id,
         subjectId: outsider.id,
         predicate: "OCCUPATION",
@@ -274,20 +299,18 @@ describe("API v1 — assertions", () => {
 
   it("rejette une assertion pour une source d'un autre arbre", async () => {
     const { tree, person } = await seed();
-    const otherTree = await prisma.tree.create({
-      data: { name: "Autre", slug: `autre-${Date.now()}` },
-    });
+    const otherTree = await createTestTree(userId);
     const otherSource = await prisma.source.create({
       data: {
         treeId: otherTree.id,
         title: "Autre",
-        slug: "autre",
+        slug: `autre-${Date.now()}`,
         type: "BOOK",
       },
     });
 
     const response = await postAssertion(
-      request("http://localhost/api/v1/assertions", {
+      authedRequest("http://localhost/api/v1/assertions", token, {
         treeId: tree.id,
         subjectId: person.id,
         predicate: "OCCUPATION",
@@ -303,7 +326,7 @@ describe("API v1 — assertions", () => {
     const { tree, person, source } = await seedSourceWithCitation();
 
     await postAssertion(
-      request("http://localhost/api/v1/assertions", {
+      authedRequest("http://localhost/api/v1/assertions", token, {
         treeId: tree.id,
         subjectId: person.id,
         predicate: "OCCUPATION",
@@ -314,8 +337,9 @@ describe("API v1 — assertions", () => {
     );
 
     const response = await getAssertions(
-      new NextRequest(
+      authedGet(
         `http://localhost/api/v1/assertions?treeId=${tree.id}&subjectId=${person.id}`,
+        token,
       ),
     );
     expect(response.status).toBe(200);

@@ -1,14 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { parseAssertionInput } from "@/lib/domain/sources/persist";
+import { requirePermission } from "@/lib/security/guard";
+import { PERMISSIONS } from "@/lib/domain/permissions/permissions";
 
 export async function GET(request: NextRequest) {
   const treeId = request.nextUrl.searchParams.get("treeId");
   const subjectId = request.nextUrl.searchParams.get("subjectId");
+  if (!treeId) {
+    return NextResponse.json(
+      { error: "Le filtre treeId est requis." },
+      { status: 400 },
+    );
+  }
+  const auth = await requirePermission(request, treeId, PERMISSIONS.VIEW);
+  if (auth instanceof NextResponse) return auth;
 
   const assertions = await prisma.assertion.findMany({
     where: {
-      ...(treeId ? { treeId } : {}),
+      treeId,
       ...(subjectId ? { subjectId } : {}),
     },
     include: {
@@ -32,6 +42,9 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     );
   }
+
+  const auth = await requirePermission(request, input.treeId, PERMISSIONS.EDIT);
+  if (auth instanceof NextResponse) return auth;
 
   const tree = await prisma.tree.findUnique({ where: { id: input.treeId } });
   if (!tree) {

@@ -27,4 +27,15 @@ describe("PersonIdentity", () => {
     expect(screen.getByText("Marie de La Fontaine")).toBeInTheDocument();
     expect(screen.getByText("Marie de la Fontaine")).toBeInTheDocument();
   });
+
+  it("affiche le badge personne vivante quand living", () => {
+    const name = createName({
+      givenNames: ["Marie"],
+      surnameParts: ["La Fontaine"],
+    });
+
+    render(<PersonIdentity name={name} living />);
+
+    expect(screen.getByText("Personne vivante")).toBeInTheDocument();
+  });
 });

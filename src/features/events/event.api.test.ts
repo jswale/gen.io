@@ -1,28 +1,26 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { NextRequest } from "next/server";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/db/prisma";
 import { GET, POST } from "@/app/api/v1/events/route";
 import {
   GET as getEvent,
   DELETE,
 } from "@/app/api/v1/events/[id]/route";
+import {
+  createTestTree,
+  createTestUser,
+  authedRequest,
+  authedGet,
+} from "@/test/auth-helper";
 
-function request(url: string, body?: unknown): NextRequest {
-  return new NextRequest(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-  });
-}
+let token = "";
+let userId = "";
 
 function params(id: string) {
   return { params: Promise.resolve({ id }) };
 }
 
 async function seed() {
-  const tree = await prisma.tree.create({
-    data: { name: "Famille Test", slug: `famille-test-${Date.now()}` },
-  });
+  const tree = await createTestTree(userId);
   const person = await prisma.person.create({
     data: {
       name: {
@@ -42,20 +40,29 @@ async function seed() {
 }
 
 describe("API v1 — events", () => {
+  beforeEach(async () => {
+    const user = await createTestUser();
+    token = user.token;
+    userId = user.user.id;
+  });
+
   afterEach(async () => {
     await prisma.eventParticipation.deleteMany();
     await prisma.event.deleteMany();
     await prisma.place.deleteMany();
     await prisma.membership.deleteMany();
     await prisma.person.deleteMany();
+    await prisma.treeMember.deleteMany();
+    await prisma.session.deleteMany();
     await prisma.tree.deleteMany();
+    await prisma.user.deleteMany();
   });
 
   it("crée une naissance avec une date partielle et un lieu", async () => {
     const { tree, person, place } = await seed();
 
     const response = await POST(
-      request("http://localhost/api/v1/events", {
+      authedRequest("http://localhost/api/v1/events", token, {
         treeId: tree.id,
         personId: person.id,
         type: "BIRTH",
@@ -91,7 +98,7 @@ describe("API v1 — events", () => {
     });
 
     const response = await POST(
-      request("http://localhost/api/v1/events", {
+      authedRequest("http://localhost/api/v1/events", token, {
         treeId: tree.id,
         personId: person.id,
         type: "MARRIAGE",
@@ -118,7 +125,7 @@ describe("API v1 — events", () => {
     });
 
     const response = await POST(
-      request("http://localhost/api/v1/events", {
+      authedRequest("http://localhost/api/v1/events", token, {
         treeId: tree.id,
         personId: person.id,
         type: "BIRTH",
@@ -133,7 +140,7 @@ describe("API v1 — events", () => {
     const { tree, person } = await seed();
 
     const response = await POST(
-      request("http://localhost/api/v1/events", {
+      authedRequest("http://localhost/api/v1/events", token, {
         treeId: tree.id,
         personId: person.id,
         type: "BIRTH",
@@ -155,7 +162,7 @@ describe("API v1 — events", () => {
     });
 
     const response = await GET(
-      new NextRequest("http://localhost/api/v1/events?treeId=" + tree.id),
+      authedGet(`http://localhost/api/v1/events?treeId=${tree.id}`, token),
     );
     expect(response.status).toBe(200);
     const body = (await response.json()) as { events: unknown[] };
@@ -173,13 +180,13 @@ describe("API v1 — events", () => {
     });
 
     const notFound = await getEvent(
-      new NextRequest("http://localhost/api/v1/events/inconnu"),
+      authedGet("http://localhost/api/v1/events/inconnu", token),
       params("inconnu"),
     );
     expect(notFound.status).toBe(404);
 
     const deleted = await DELETE(
-      new NextRequest("http://localhost/api/v1/events/" + event.id),
+      authedGet("http://localhost/api/v1/events/" + event.id, token),
       params(event.id),
     );
     expect(deleted.status).toBe(200);

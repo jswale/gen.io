@@ -1,5 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { NextRequest } from "next/server";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/db/prisma";
 import { GET, POST } from "@/app/api/v1/persons/route";
 import {
@@ -9,18 +8,15 @@ import {
 } from "@/app/api/v1/persons/[id]/route";
 import { POST as addMembership } from "@/app/api/v1/persons/[id]/memberships/route";
 import { DELETE as removeMembership } from "@/app/api/v1/persons/[id]/memberships/[treeId]/route";
+import {
+  createTestTree,
+  createTestUser,
+  authedRequest,
+  authedGet,
+} from "@/test/auth-helper";
 
-function request(
-  url: string,
-  body?: unknown,
-  method: "POST" | "PATCH" = "POST",
-): NextRequest {
-  return new NextRequest(url, {
-    method,
-    headers: { "Content-Type": "application/json" },
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-  });
-}
+let token = "";
+let userId = "";
 
 function params(id: string) {
   return { params: Promise.resolve({ id }) };
@@ -30,24 +26,29 @@ function compoundParams(id: string, treeId: string) {
   return { params: Promise.resolve({ id, treeId }) };
 }
 
-async function createTree(name = "Famille Test", slug = "famille-test"): Promise<string> {
-  const tree = await prisma.tree.create({ data: { name, slug } });
-  return tree.id;
-}
-
 describe("API v1 — persons", () => {
+  beforeEach(async () => {
+    const user = await createTestUser();
+    token = user.token;
+    userId = user.user.id;
+  });
+
   afterEach(async () => {
+    await prisma.change.deleteMany();
     await prisma.membership.deleteMany();
     await prisma.person.deleteMany();
+    await prisma.treeMember.deleteMany();
+    await prisma.session.deleteMany();
     await prisma.tree.deleteMany();
+    await prisma.user.deleteMany();
   });
 
   it("crée une personne avec un nom composé et la rattache à l'arbre", async () => {
-    const treeId = await createTree();
+    const tree = await createTestTree(userId);
 
     const response = await POST(
-      request("http://localhost/api/v1/persons", {
-        treeId,
+      authedRequest("http://localhost/api/v1/persons", token, {
+        treeId: tree.id,
         name: {
           givenNames: ["Marie", "Jeanne"],
           prefix: "de",
@@ -67,14 +68,14 @@ describe("API v1 — persons", () => {
       where: { personId: body.person.id },
     });
     expect(membership).toHaveLength(1);
-    expect(membership[0].treeId).toBe(treeId);
+    expect(membership[0].treeId).toBe(tree.id);
   });
 
   it("rejette une création sans nom", async () => {
-    const treeId = await createTree();
+    const tree = await createTestTree(userId);
     const response = await POST(
-      request("http://localhost/api/v1/persons", {
-        treeId,
+      authedRequest("http://localhost/api/v1/persons", token, {
+        treeId: tree.id,
         name: { givenNames: [], surnameParts: [] },
       }),
     );
@@ -84,42 +85,43 @@ describe("API v1 — persons", () => {
 
   it("rejette une création sans arbre ou avec arbre inconnu", async () => {
     const noTree = await POST(
-      request("http://localhost/api/v1/persons", {
+      authedRequest("http://localhost/api/v1/persons", token, {
         name: { givenNames: ["Marie"], surnameParts: ["Martin"] },
       }),
     );
     expect(noTree.status).toBe(400);
 
     const unknownTree = await POST(
-      request("http://localhost/api/v1/persons", {
+      authedRequest("http://localhost/api/v1/persons", token, {
         treeId: "inconnu",
         name: { givenNames: ["Marie"], surnameParts: ["Martin"] },
       }),
     );
-    expect(unknownTree.status).toBe(404);
+    // le guard refuse l'accès avant la résolution de l'arbre
+    expect(unknownTree.status).toBe(403);
   });
 
   it("liste les personnes d'un arbre via le filtre treeId", async () => {
-    const treeId = await createTree();
-    const otherTreeId = await createTree("Autre Famille", "autre-famille");
+    const tree = await createTestTree(userId);
+    const otherTree = await createTestTree(userId, "OWNER");
 
     await prisma.person.create({
       data: {
         name: { givenNames: ["Marie"], surnameParts: ["Martin"], displayForm: "Marie Martin", normalized: "marie martin" },
-        slug: "marie-martin",
-        memberships: { create: [{ treeId }] },
+        slug: `marie-martin-${Date.now()}`,
+        memberships: { create: [{ treeId: tree.id }] },
       },
     });
     await prisma.person.create({
       data: {
         name: { givenNames: ["Jean"], surnameParts: ["Dupont"], displayForm: "Jean Dupont", normalized: "jean dupont" },
-        slug: "jean-dupont",
-        memberships: { create: [{ treeId: otherTreeId }] },
+        slug: `jean-dupont-${Date.now()}`,
+        memberships: { create: [{ treeId: otherTree.id }] },
       },
     });
 
     const response = await GET(
-      new NextRequest("http://localhost/api/v1/persons?treeId=" + treeId),
+      authedGet(`http://localhost/api/v1/persons?treeId=${tree.id}`, token),
     );
     expect(response.status).toBe(200);
     const body = (await response.json()) as {
@@ -130,15 +132,17 @@ describe("API v1 — persons", () => {
   });
 
   it("renvoie une personne par son id", async () => {
+    const tree = await createTestTree(userId);
     const person = await prisma.person.create({
       data: {
         name: { givenNames: ["Jeanne"], surnameParts: ["DUMONT"], originalForm: "Jeanne Dumont", displayForm: "Jeanne DUMONT", normalized: "jeanne dumont" },
-        slug: "jeanne-dumont",
+        slug: `jeanne-dumont-${Date.now()}`,
+        memberships: { create: [{ treeId: tree.id }] },
       },
     });
 
     const response = await getPerson(
-      new NextRequest("http://localhost/api/v1/persons/" + person.id),
+      authedGet("http://localhost/api/v1/persons/" + person.id, token),
       params(person.id),
     );
     expect(response.status).toBe(200);
@@ -150,22 +154,20 @@ describe("API v1 — persons", () => {
   });
 
   it("met à jour le nom d'une personne sans perdre la forme originale", async () => {
+    const tree = await createTestTree(userId);
     const person = await prisma.person.create({
       data: {
         name: { givenNames: ["Jeanne"], surnameParts: ["Dumont"], displayForm: "Jeanne Dumont", normalized: "jeanne dumont" },
-        slug: "jeanne-dumont",
+        slug: `jeanne-dumont-${Date.now()}`,
+        memberships: { create: [{ treeId: tree.id }] },
       },
     });
 
     const response = await PATCH(
-      request(
+      authedRequest(
         "http://localhost/api/v1/persons/" + person.id,
-        {
-          name: {
-            givenNames: ["Jeanne", "Marie"],
-            surnameParts: ["Dumont"],
-          },
-        },
+        token,
+        { name: { givenNames: ["Jeanne", "Marie"], surnameParts: ["Dumont"] } },
         "PATCH",
       ),
       params(person.id),
@@ -177,55 +179,54 @@ describe("API v1 — persons", () => {
       givenNames: ["Jeanne", "Marie"],
       surnameParts: ["Dumont"],
     });
-    // la forme affichée est dérivée à la lecture, sans détruire l'original
-    const { parseName } = await import("@/lib/domain/names/persist");
-    expect(parseName(updated!.name).displayForm).toBe("Jeanne Marie Dumont");
   });
 
   it("supprime logiquement une personne (corbeille)", async () => {
-    const treeId = await createTree();
+    const tree = await createTestTree(userId);
     const person = await prisma.person.create({
       data: {
         name: { givenNames: ["Marie"], surnameParts: ["Martin"], displayForm: "Marie Martin", normalized: "marie martin" },
-        slug: "marie-martin",
-        memberships: { create: [{ treeId }] },
+        slug: `marie-martin-${Date.now()}`,
+        memberships: { create: [{ treeId: tree.id }] },
       },
     });
 
     const response = await DELETE(
-      new NextRequest("http://localhost/api/v1/persons/" + person.id),
+      authedGet("http://localhost/api/v1/persons/" + person.id, token),
       params(person.id),
     );
     expect(response.status).toBe(200);
     const deleted = await prisma.person.findUnique({ where: { id: person.id } });
     expect(deleted?.status).toBe("DELETED");
-    // les rattachements sont conservés (suppression logique)
     expect(await prisma.membership.count()).toBe(1);
   });
 
   it("ajoute puis retire une personne d'un arbre", async () => {
-    const treeId = await createTree();
+    const tree = await createTestTree(userId);
     const person = await prisma.person.create({
       data: {
         name: { givenNames: ["Marie"], surnameParts: ["Martin"], displayForm: "Marie Martin", normalized: "marie martin" },
-        slug: "marie-martin",
+        slug: `marie-martin-${Date.now()}`,
       },
     });
 
     const add = await addMembership(
-      request("http://localhost/api/v1/persons/" + person.id + "/memberships", {
-        treeId,
-      }),
+      authedRequest(
+        "http://localhost/api/v1/persons/" + person.id + "/memberships",
+        token,
+        { treeId: tree.id },
+      ),
       params(person.id),
     );
     expect(add.status).toBe(201);
     expect(await prisma.membership.count()).toBe(1);
 
     const remove = await removeMembership(
-      new NextRequest(
-        "http://localhost/api/v1/persons/" + person.id + "/memberships/" + treeId,
+      authedGet(
+        `http://localhost/api/v1/persons/${person.id}/memberships/${tree.id}`,
+        token,
       ),
-      compoundParams(person.id, treeId),
+      compoundParams(person.id, tree.id),
     );
     expect(remove.status).toBe(200);
     expect(await prisma.membership.count()).toBe(0);

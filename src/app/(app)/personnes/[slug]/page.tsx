@@ -3,6 +3,7 @@ import { messages } from "@/i18n/messages";
 import { notFound } from "next/navigation";
 import { parseName } from "@/lib/domain/names/persist";
 import { isDateRange } from "@/lib/domain/dates/date";
+import { isLiving } from "@/lib/domain/security/living";
 import { Card } from "@/features/ui/Card";
 import { PersonIdentity } from "@/features/persons/PersonIdentity";
 import { EditPersonNameForm } from "@/features/persons/EditPersonNameForm";
@@ -74,6 +75,11 @@ export default async function PersonPage({
     orderBy: { createdAt: "desc" },
   });
 
+  const living = isLiving({
+    eventTypes: person.eventParticipations.map((p) => p.event.type),
+    assertionPredicates: assertions.map((a) => a.predicate),
+  });
+
   return (
     <section>
       <header className="page-header">
@@ -81,7 +87,7 @@ export default async function PersonPage({
       </header>
 
       <h2 className="section-title">{messages.persons.identityTitle}</h2>
-      <PersonIdentity name={name} />
+      <PersonIdentity name={name} living={living} />
       <EditPersonNameForm personId={person.id} name={name} />
 
       <h2 className="section-title">{messages.persons.historyTitle}</h2>

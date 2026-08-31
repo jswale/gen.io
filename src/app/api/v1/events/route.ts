@@ -4,6 +4,8 @@ import { validateEvent, type EventInput } from "@/lib/domain/events/event";
 import { parseEventInput } from "@/lib/domain/events/persist";
 import { isDateRange } from "@/lib/domain/dates/date";
 import { parseName } from "@/lib/domain/names/persist";
+import { requirePermission } from "@/lib/security/guard";
+import { PERMISSIONS } from "@/lib/domain/permissions/permissions";
 
 function serialize(event: {
   id: string;
@@ -37,9 +39,17 @@ function serialize(event: {
 
 export async function GET(request: NextRequest) {
   const treeId = request.nextUrl.searchParams.get("treeId");
+  if (!treeId) {
+    return NextResponse.json(
+      { error: "Le filtre treeId est requis." },
+      { status: 400 },
+    );
+  }
+  const auth = await requirePermission(request, treeId, PERMISSIONS.VIEW);
+  if (auth instanceof NextResponse) return auth;
 
   const events = await prisma.event.findMany({
-    where: treeId ? { treeId } : undefined,
+    where: { treeId },
     include: {
       place: true,
       participations: { include: { person: true } },
@@ -60,6 +70,9 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     );
   }
+
+  const auth = await requirePermission(request, input.treeId, PERMISSIONS.CREATE);
+  if (auth instanceof NextResponse) return auth;
 
   const validation = validateEvent(input as unknown as EventInput);
   if (!validation.ok) {

@@ -1,13 +1,18 @@
 import { prisma } from "@/lib/db/prisma";
 import { messages } from "@/i18n/messages";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { parseName } from "@/lib/domain/names/persist";
 import { buildFamilyView, type PersonRef, type RelationRef } from "@/lib/domain/relations/family";
+import { hashToken } from "@/lib/security/password";
+import { SESSION_COOKIE } from "@/lib/security/auth";
+import { can, PERMISSIONS, type TreeRole } from "@/lib/domain/permissions/permissions";
 import { CreatePersonForm } from "@/features/persons/CreatePersonForm";
 import { PersonList } from "@/features/persons/PersonList";
 import { CreateRelationForm } from "@/features/relations/CreateRelationForm";
 import { FamilyView } from "@/features/relations/FamilyView";
 import { SourceList } from "@/features/sources/SourceList";
+import { AddMemberForm } from "@/features/members/AddMemberForm";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +22,16 @@ export default async function TreeDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+
+  const store = await cookies();
+  const token = store.get(SESSION_COOKIE)?.value;
+  const session = token
+    ? await prisma.session.findUnique({
+        where: { tokenHash: hashToken(token) },
+        include: { user: true },
+      })
+    : null;
+  if (!session || session.expiresAt < new Date()) redirect("/connexion");
 
   const tree = await prisma.tree.findUnique({
     where: { slug },
@@ -38,6 +53,23 @@ export default async function TreeDetailPage({
   });
 
   if (!tree) notFound();
+
+  // vérification de l'accès : le membre doit exister
+  const membership = await prisma.treeMember.findUnique({
+    where: { treeId_userId: { treeId: tree.id, userId: session.userId } },
+    include: { user: true },
+  });
+  if (!membership) redirect("/arbres");
+
+  const role = membership.role as TreeRole;
+  const canManageMembers = can(role, PERMISSIONS.MANAGE_MEMBERS);
+  const members = canManageMembers
+    ? await prisma.treeMember.findMany({
+        where: { treeId: tree.id },
+        include: { user: true },
+        orderBy: { createdAt: "asc" },
+      })
+    : [];
 
   const persons = tree.memberships.map((m) => {
     const name = parseName(m.person.name);
@@ -101,6 +133,27 @@ export default async function TreeDetailPage({
 
       <h2 className="section-title">{messages.relations.title}</h2>
       <FamilyView units={familyUnits} />
+
+      {canManageMembers && (
+        <>
+          <h2 className="section-title">{messages.members.title}</h2>
+          <AddMemberForm treeId={tree.id} />
+          <ul className="list-clean">
+            {members.map((m) => (
+              <li key={m.userId}>
+                <div className="list-item card">
+                  <div className="source-list-main">
+                    <span className="list-item-name">
+                      {m.user.displayName ?? m.user.email}
+                    </span>
+                    <span className="list-item-meta">{m.role}</span>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 }

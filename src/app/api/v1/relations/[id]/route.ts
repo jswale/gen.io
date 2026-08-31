@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { parseName } from "@/lib/domain/names/persist";
+import { requirePermission } from "@/lib/security/guard";
+import { PERMISSIONS } from "@/lib/domain/permissions/permissions";
 
 function serialize(relation: {
   id: string;
@@ -33,7 +35,7 @@ function serialize(relation: {
 }
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
@@ -53,12 +55,14 @@ export async function GET(
       { status: 404 },
     );
   }
+  const auth = await requirePermission(request, relation.treeId, PERMISSIONS.VIEW);
+  if (auth instanceof NextResponse) return auth;
 
   return NextResponse.json({ relation: serialize(relation) });
 }
 
 export async function DELETE(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
@@ -69,6 +73,8 @@ export async function DELETE(
       { status: 404 },
     );
   }
+  const auth = await requirePermission(request, existing.treeId, PERMISSIONS.DELETE);
+  if (auth instanceof NextResponse) return auth;
 
   await prisma.relation.delete({ where: { id } });
   return NextResponse.json({ ok: true });

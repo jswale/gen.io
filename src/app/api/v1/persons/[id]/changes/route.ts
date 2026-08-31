@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { parseName } from "@/lib/domain/names/persist";
+import { requirePermission } from "@/lib/security/guard";
+import { PERMISSIONS } from "@/lib/domain/permissions/permissions";
 
 function serialize(change: {
   id: string;
@@ -24,18 +26,27 @@ function serialize(change: {
 }
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
 
-  const person = await prisma.person.findUnique({ where: { id } });
+  const person = await prisma.person.findUnique({
+    where: { id },
+    include: { memberships: { select: { treeId: true } } },
+  });
   if (!person) {
     return NextResponse.json(
       { error: "Personne introuvable." },
       { status: 404 },
     );
   }
+  const treeId = person.memberships[0]?.treeId;
+  if (!treeId) {
+    return NextResponse.json({ error: "Arbre introuvable." }, { status: 404 });
+  }
+  const auth = await requirePermission(request, treeId, PERMISSIONS.VIEW);
+  if (auth instanceof NextResponse) return auth;
 
   const changes = await prisma.change.findMany({
     where: { objectType: "PERSON", objectId: id },

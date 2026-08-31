@@ -12,14 +12,22 @@ import {
 import { slugify, uniqueSlug } from "@/lib/domain/slugs/slug";
 import { recordChange, CHANGE_ACTIONS } from "@/lib/audit/versioning";
 import { OBJECT_TYPES } from "@/lib/domain/changes/change";
+import { requirePermission } from "@/lib/security/guard";
+import { PERMISSIONS } from "@/lib/domain/permissions/permissions";
 
 export async function GET(request: NextRequest) {
   const treeId = request.nextUrl.searchParams.get("treeId");
+  if (!treeId) {
+    return NextResponse.json(
+      { error: "Le filtre treeId est requis." },
+      { status: 400 },
+    );
+  }
+  const auth = await requirePermission(request, treeId, PERMISSIONS.VIEW);
+  if (auth instanceof NextResponse) return auth;
 
   const persons = await prisma.person.findMany({
-    where: treeId
-      ? { memberships: { some: { treeId } } }
-      : undefined,
+    where: { memberships: { some: { treeId } } },
     include: { memberships: { select: { treeId: true } } },
     orderBy: { createdAt: "desc" },
   });
@@ -53,6 +61,9 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const auth = await requirePermission(request, treeId, PERMISSIONS.CREATE);
+  if (auth instanceof NextResponse) return auth;
+
   const tree = await prisma.tree.findUnique({ where: { id: treeId } });
   if (!tree) {
     return NextResponse.json({ error: "Arbre introuvable." }, { status: 404 });
@@ -83,6 +94,7 @@ export async function POST(request: NextRequest) {
     objectType: OBJECT_TYPES.PERSON,
     objectId: person.id,
     action: CHANGE_ACTIONS.CREATE,
+    actor: auth.userId,
     newValue: { name: serializeName(name) },
   });
 

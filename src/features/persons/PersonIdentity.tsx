@@ -1,8 +1,9 @@
 import { messages } from "@/i18n/messages";
 import { Card } from "@/features/ui/Card";
+import { Badge } from "@/features/ui/Badge";
 import type { Name } from "@/lib/domain/names/name";
 
-export function PersonIdentity({ name }: { name: Name }) {
+export function PersonIdentity({ name, living }: { name: Name; living?: boolean }) {
   return (
     <Card className="identity-card">
       <dl className="identity-grid">
@@ -17,6 +18,12 @@ export function PersonIdentity({ name }: { name: Name }) {
           </div>
         )}
       </dl>
+      {living && (
+        <div className="living-badge">
+          <Badge>{messages.persons.livingBadge}</Badge>
+          <p className="living-hint">{messages.persons.livingHint}</p>
+        </div>
+      )}
     </Card>
   );
 }

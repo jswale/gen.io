@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
+import { requirePermission } from "@/lib/security/guard";
+import { PERMISSIONS } from "@/lib/domain/permissions/permissions";
 
 export async function POST(
   request: NextRequest,
@@ -9,18 +11,20 @@ export async function POST(
   const body = await request.json().catch(() => null);
   const treeId = typeof body?.treeId === "string" ? body.treeId : null;
 
+  if (!treeId) {
+    return NextResponse.json(
+      { error: "L'arbre est requis." },
+      { status: 400 },
+    );
+  }
+  const auth = await requirePermission(request, treeId, PERMISSIONS.EDIT);
+  if (auth instanceof NextResponse) return auth;
+
   const person = await prisma.person.findUnique({ where: { id } });
   if (!person) {
     return NextResponse.json(
       { error: "Personne introuvable." },
       { status: 404 },
-    );
-  }
-
-  if (!treeId) {
-    return NextResponse.json(
-      { error: "L'arbre est requis." },
-      { status: 400 },
     );
   }
 

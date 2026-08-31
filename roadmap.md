@@ -245,7 +245,7 @@ Une itération est **terminée** quand :
 | 3 — Événements, dates, lieux | ✅ terminée | See below |
 | 4 — Sources, citations, assertions | ✅ terminée | See below |
 | 5 — Provenance, versionnement, corbeille | ✅ terminée | See below |
-| 6 — Comptes, permissions, confidentialité | à faire | |
+| 6 — Comptes, permissions, confidentialité | ✅ terminée | See below |
 | 7 — Médias | à faire | |
 | 8 — Recherche | à faire | |
 | 9 — Import / export | à faire | |
@@ -255,6 +255,19 @@ Une itération est **terminée** quand :
 | 13 — Critères d'acceptation & revue finale | à faire | |
 
 ## 9. Journal des décisions d'itération
+
+### Itération 6 — Comptes, permissions, confidentialité (terminée)
+
+- **Authentification** : `User` enrichi (`passwordHash` scrypt, `displayName`, `status`), `Session` (token haché SHA-256, cookie httpOnly 30 jours), endpoints `POST/PATCH/DELETE/GET /api/v1/auth`. Mots de passe jamais en clair. Migration `20260831225031_add_auth_sessions_treemembers`.
+- **Matrice de permissions** (`src/lib/domain/permissions/permissions.ts`) : rôles `OWNER > ADMIN > CONTRIBUTOR > READER`, actions `view/create/edit/delete/export/manage_sources/manage_members`. READER voit seulement ; CONTRIBUTOR crée/modifie/gère les sources mais ne supprime ni n'exporte ; ADMIN et OWNER gèrent les membres.
+- **Garde côté serveur** (`src/lib/security/guard.ts`) : `requirePermission(request, treeId, permission)` appliquée sur **toutes** les routes API — 401 sans session, 403 si non membre ou permission insuffisante. L'UI ne fait qu'activer/désactiver.
+- **`TreeMember`** : utilisateur ↔ arbre avec rôle. Le créateur d'un arbre devient OWNER. Gestion des membres : `GET/POST /api/v1/trees/[id]/members` (OWNER/ADMIN).
+- **Protection des vivants** (`src/lib/domain/security/living.ts`) : `isLiving` déduit de l'absence de décès documenté (événement DEATH ou assertion DEATH_DATE). Badge « Personne vivante » sur la fiche ; l'accès aux données reste limité aux membres de l'arbre.
+- **UI** : page `/connexion` (inscription/connexion), bouton « Se déconnecter », layout `(app)` protégé (redirection serveur), formulaire d'ajout de membre sur la page arbre.
+- **Redirection post-login** : `window.location` (navigation complète) nécessaire car `router.push` laissait le RSC préfetché avec l'état non connecté ; eslint-disable ciblé (pattern Next le déconseille mais il est ici nécessaire).
+- **Stabilité E2E** : `fullyParallel: false` + `workers: 1` dans Playwright — les écritures SQLite concurrentes (partage de `dev.db` via le serveur) provoquaient des « database is locked ». Même logique que `fileParallelism: false` côté Vitest.
+- **Tests** : 209 unitaires + 9 E2E verts (dont E2E multi-comptes), lint et `tsc` sans erreur. E2E : « deux comptes sur le même arbre : le READER voit mais ne peut pas créer, le CONTRIBUTOR crée mais ne supprime pas, un non-membre n'a pas accès même via l'API ».
+- **Versionnage git** : commit + tag `iter-6-accounts-permissions-privacy` + section CHANGELOG.
 
 ### Itération 5 — Provenance, versionnement, corbeille (terminée)
 

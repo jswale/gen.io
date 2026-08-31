@@ -1,37 +1,44 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { NextRequest } from "next/server";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/db/prisma";
 import { POST as createPerson } from "@/app/api/v1/persons/route";
 import { PATCH } from "@/app/api/v1/persons/[id]/route";
 import { GET as getChanges } from "@/app/api/v1/persons/[id]/changes/route";
 import { POST as restorePerson } from "@/app/api/v1/persons/[id]/restore/route";
+import {
+  createTestTree,
+  createTestUser,
+  authedRequest,
+  authedGet,
+} from "@/test/auth-helper";
 
-function request(url: string, body?: unknown, method = "POST"): NextRequest {
-  return new NextRequest(url, {
-    method,
-    headers: { "Content-Type": "application/json" },
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-  });
-}
+let token = "";
+let userId = "";
 
 function params(id: string) {
   return { params: Promise.resolve({ id }) };
 }
 
 describe("Versionnement des personnes", () => {
+  beforeEach(async () => {
+    const user = await createTestUser();
+    token = user.token;
+    userId = user.user.id;
+  });
+
   afterEach(async () => {
     await prisma.change.deleteMany();
     await prisma.membership.deleteMany();
     await prisma.person.deleteMany();
+    await prisma.treeMember.deleteMany();
+    await prisma.session.deleteMany();
     await prisma.tree.deleteMany();
+    await prisma.user.deleteMany();
   });
 
   async function seedPerson() {
-    const tree = await prisma.tree.create({
-      data: { name: "Famille Test", slug: `famille-test-${Date.now()}` },
-    });
+    const tree = await createTestTree(userId);
     const created = await createPerson(
-      request("http://localhost/api/v1/persons", {
+      authedRequest("http://localhost/api/v1/persons", token, {
         treeId: tree.id,
         name: { givenNames: ["Jean"], surnameParts: ["Martin"] },
       }),
@@ -54,8 +61,9 @@ describe("Versionnement des personnes", () => {
     expect(changes[0].treeId).toBe(treeId);
 
     const response = await PATCH(
-      request(
+      authedRequest(
         "http://localhost/api/v1/persons/" + personId,
+        token,
         { name: { givenNames: ["Jean", "Pierre"], surnameParts: ["Martin"] } },
         "PATCH",
       ),
@@ -74,8 +82,9 @@ describe("Versionnement des personnes", () => {
     const { personId } = await seedPerson();
 
     await PATCH(
-      request(
+      authedRequest(
         "http://localhost/api/v1/persons/" + personId,
+        token,
         { name: { givenNames: ["Jean", "Pierre"], surnameParts: ["Martin"] } },
         "PATCH",
       ),
@@ -83,7 +92,10 @@ describe("Versionnement des personnes", () => {
     );
 
     const response = await getChanges(
-      new NextRequest("http://localhost/api/v1/persons/" + personId + "/changes"),
+      authedGet(
+        "http://localhost/api/v1/persons/" + personId + "/changes",
+        token,
+      ),
       params(personId),
     );
     expect(response.status).toBe(200);
@@ -105,8 +117,9 @@ describe("Versionnement des personnes", () => {
     const { personId } = await seedPerson();
 
     await PATCH(
-      request(
+      authedRequest(
         "http://localhost/api/v1/persons/" + personId,
+        token,
         { name: { givenNames: ["Jean", "Pierre"], surnameParts: ["Martin"] } },
         "PATCH",
       ),
@@ -114,7 +127,10 @@ describe("Versionnement des personnes", () => {
     );
 
     const response = await restorePerson(
-      new NextRequest("http://localhost/api/v1/persons/" + personId + "/restore"),
+      authedGet(
+        "http://localhost/api/v1/persons/" + personId + "/restore",
+        token,
+      ),
       params(personId),
     );
     expect(response.status).toBe(200);
@@ -127,7 +143,6 @@ describe("Versionnement des personnes", () => {
       where: { objectType: "PERSON", objectId: personId },
       orderBy: { createdAt: "asc" },
     });
-    // l'historique n'est jamais réécrit : CREATE, UPDATE, RESTORE
     expect(changes.map((c) => c.action)).toEqual(["CREATE", "UPDATE", "RESTORE"]);
   });
 });

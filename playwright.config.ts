@@ -2,7 +2,11 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./e2e",
-  fullyParallel: true,
+  // Les tests partagent la base SQLite dev (via le serveur) : les écritures
+  // concurrentes provoquent des « database is locked ». L'exécution
+  // séquentielle garantit la stabilité (même décision que pour Vitest).
+  fullyParallel: false,
+  workers: 1,
   reporter: "list",
   use: {
     baseURL: "http://localhost:3100",

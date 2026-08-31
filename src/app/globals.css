@@ -246,6 +246,64 @@ a {
   }
 }
 
+.nav-logout {
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-faint);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 120ms ease, background 120ms ease;
+}
+
+.nav-logout:hover {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+/* ---------- Authentification ---------- */
+
+.auth-page {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: var(--space-8) var(--space-6);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 24rem;
+}
+
+.auth-card .page-title {
+  margin-bottom: var(--space-6);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.auth-switch {
+  margin-top: var(--space-4);
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.auth-switch:hover {
+  text-decoration: underline;
+}
+
 .app-main {
   flex: 1;
   width: 100%;
@@ -502,6 +560,20 @@ a {
 .identity-row dd {
   font-size: 0.9375rem;
   color: var(--ink);
+}
+
+.living-badge {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.living-hint {
+  font-size: 0.8125rem;
+  color: var(--ink-faint);
 }
 
 /* ---------- Badges ---------- */

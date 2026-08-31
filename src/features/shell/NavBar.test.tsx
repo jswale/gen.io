@@ -4,6 +4,7 @@ import { NavBar } from "./NavBar";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/arbres",
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 
 vi.mock("next/link", () => ({

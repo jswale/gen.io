@@ -4,26 +4,26 @@ Toutes les évolutions notables de l'application sont documentées ici, par vers
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 Chaque version correspond à une itération du `roadmap.md` et à un tag git (`iter-N-nom`).
 
-## [En cours] — Itération 6 : Comptes, permissions, confidentialité
+## [0.7.0] — 2026-09-01 · itération 6 : Comptes, permissions, confidentialité (`iter-6-accounts-permissions-privacy`)
 
 ### Ajouté
 
-- **Authentification** : inscription, connexion, déconnexion et session courante via `POST/PATCH/DELETE/GET /api/v1/auth`. Mots de passe hachés (scrypt, `node:crypto`), sessions en base (token haché SHA-256), cookie `httpOnly`.
-- **Matrice de permissions** (`src/lib/domain/permissions/permissions.ts`) : rôles `OWNER > ADMIN > CONTRIBUTOR > READER`, actions `view/create/edit/delete/export/manage_sources/manage_members`, appliquée côté serveur.
+- **Authentification** : inscription, connexion, déconnexion et session courante (`POST/PATCH/DELETE/GET /api/v1/auth`). Mots de passe hachés (scrypt, `node:crypto`), sessions en base (token haché SHA-256), cookie `httpOnly` 30 jours.
+- **Matrice de permissions** (`src/lib/domain/permissions/permissions.ts`) : rôles `OWNER > ADMIN > CONTRIBUTOR > READER`, actions `view/create/edit/delete/export/manage_sources/manage_members`, appliquée **côté serveur**.
 - **Modèle de données** : `User` enrichi (`passwordHash`, `displayName`, `status`), `Session`, `TreeMember` (utilisateur ↔ arbre avec rôle). Migration `add_auth_sessions_treemembers`.
-- **Garde de permission** sur toutes les routes API (`/api/v1/trees`, `persons`, `relations`, `events`, `places`, `sources`, `citations`, `assertions`) : 401 si non authentifié, 403 si non membre ou permission insuffisante.
-- **Gestion des membres** : `GET/POST /api/v1/trees/[id]/members` (OWNER/ADMIN uniquement), formulaire d'invitation par e-mail.
-- **Protection des personnes vivantes** : badge « Personne vivante » sur la fiche (`isLiving` déduit de l'absence de décès documenté) et accès aux données limité aux membres de l'arbre.
-- **UI** : page `/connexion` (inscription/connexion), bouton « Se déconnecter » dans la barre de navigation, layout `(app)` protégé.
+- **Garde de permission** sur toutes les routes API : 401 sans session, 403 si non membre ou permission insuffisante. Le créateur d'un arbre devient OWNER.
+- **Gestion des membres** : `GET/POST /api/v1/trees/[id]/members` (OWNER/ADMIN), formulaire d'invitation par e-mail.
+- **Protection des personnes vivantes** : badge « Personne vivante » sur la fiche (`isLiving` déduit de l'absence de décès documenté) ; accès aux données limité aux membres de l'arbre.
+- **UI** : page `/connexion` (inscription/connexion), bouton « Se déconnecter », layout `(app)` protégé, formulaire d'ajout de membre sur la page arbre.
 
 ### Corrigé
 
-- **Redirection post-connexion** : navigation complète (`window.location`) après pose du cookie, pour que le layout serveur relise la session.
+- **Redirection post-connexion** : navigation complète (`window.location`) après pose du cookie, pour que le layout serveur relise la session (le RSC préfetché gardait l'état non connecté).
+- **Stabilité E2E** : `fullyParallel: false` + `workers: 1` — les écritures SQLite concurrentes provoquaient des « database is locked » (même cause que Vitest).
 
-### Notes
+### Tests
 
-- Les tests d'intégration existants ont été adaptés : authentification obligatoire via un helper de test (`src/test/auth-helper.ts`).
-- **E2E flaky** : les tests de création d'arbres/personnes sont sensibles au timing sous parallélisme — un helper `createTree` robuste a été ajouté ; quelques runs montrent encore des échecs intermittents à stabiliser.
+- 209 unitaires + 9 E2E verts (dont multi-comptes : READER voit sans créer, CONTRIBUTOR crée sans supprimer, non-membre refusé côté serveur).
 
 ## [0.6.0] — 2026-08-31 · itération 5 : Provenance, versionnement, corbeille (`iter-5-provenance-versioning-corbeille`)
 
@@ -115,7 +115,6 @@ Chaque version correspond à une itération du `roadmap.md` et à un tag git (`i
 
 ## Prochaines versions
 
-- [ ] Itération 6 — Comptes, permissions, confidentialité (en cours)
 - [ ] Itération 7 — Médias
 - [ ] Itération 8 — Recherche
 - [ ] Itération 9 — Import / export

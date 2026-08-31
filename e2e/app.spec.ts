@@ -1,8 +1,39 @@
 import { test, expect } from "@playwright/test";
 
+let accountCounter = 0;
+
+async function login(page: import("@playwright/test").Page) {
+  const email = `e2e-${Date.now()}-${accountCounter++}-${Math.random()
+    .toString(36)
+    .slice(2, 8)}@example.com`;
+  const password = "motdepasse-123";
+
+  await page.goto("/connexion");
+  await page.getByRole("button", { name: /Inscrivez-vous/ }).click();
+  await page.getByLabel("Adresse e-mail").fill(email);
+  await page.getByLabel("Mot de passe").fill(password);
+  await page.getByRole("button", { name: "Créer le compte" }).click();
+  // la redirection peut prendre un instant après la pose du cookie
+  await page.waitForURL(/\/arbres/, { timeout: 10000 });
+  return { email, password };
+}
+
+async function createTree(page: import("@playwright/test").Page) {
+  const name = `Arbre E2E ${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  await page.goto("/arbres");
+  await page.getByLabel("Nom de l'arbre").fill(name);
+  await page.getByRole("button", { name: "Créer" }).click();
+  // le lien n'apparaît qu'après le refresh : garantit la fin de la création
+  await expect(page.getByRole("link", { name: new RegExp(name) })).toBeVisible();
+  await page.getByRole("link", { name: new RegExp(name) }).click();
+  await expect(page).toHaveURL(/\/arbres\/[^/]+$/);
+  return name;
+}
+
 test("le shell de navigation est rendu avec les cinq entrées", async ({
   page,
 }) => {
+  await login(page);
   await page.goto("/arbres");
 
   await expect(
@@ -26,16 +57,18 @@ test("le shell de navigation est rendu avec les cinq entrées", async ({
 });
 
 test("créer un arbre le fait apparaître dans la liste", async ({ page }) => {
+  await login(page);
   await page.goto("/arbres");
 
   const name = `Arbre E2E ${Date.now()}`;
   await page.getByLabel("Nom de l'arbre").fill(name);
   await page.getByRole("button", { name: "Créer" }).click();
 
-  await expect(page.getByText(name)).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(name) })).toBeVisible();
 });
 
 test("le lien vers la racine redirige vers la page Arbres", async ({ page }) => {
+  await login(page);
   await page.goto("/");
 
   await expect(page).toHaveURL(/\/arbres$/);
@@ -44,6 +77,7 @@ test("le lien vers la racine redirige vers la page Arbres", async ({ page }) => 
 test("le bascule de thème alterne clair/sombre et persiste", async ({
   page,
 }) => {
+  await login(page);
   await page.goto("/arbres");
 
   const toggle = page.getByRole("button", { name: "Activer le thème sombre" });
@@ -63,15 +97,8 @@ test("le bascule de thème alterne clair/sombre et persiste", async ({
 test("créer un arbre puis une personne, visible dans l'arbre et sa fiche", async ({
   page,
 }) => {
-  await page.goto("/arbres");
-
-  const treeName = `Famille E2E ${Date.now()}`;
-  await page.getByLabel("Nom de l'arbre").fill(treeName);
-  await page.getByRole("button", { name: "Créer" }).click();
-  await expect(page.getByText(treeName)).toBeVisible();
-
-  await page.getByRole("link", { name: new RegExp(treeName) }).click();
-  await expect(page).toHaveURL(/\/arbres\/[^/]+$/);
+  await login(page);
+  const treeName = await createTree(page);
 
   await page.getByLabel("Prénoms").fill("Marie Jeanne");
   await page.getByLabel("Nom de famille").fill("La Fontaine");
@@ -93,20 +120,15 @@ test("créer un arbre puis une personne, visible dans l'arbre et sa fiche", asyn
 test("créer une famille recomposée (union, enfants, demi-fratrie)", async ({
   page,
 }) => {
-  await page.goto("/arbres");
-
-  const treeName = `Famille recomposée E2E ${Date.now()}`;
-  await page.getByLabel("Nom de l'arbre").fill(treeName);
-  await page.getByRole("button", { name: "Créer" }).click();
-  await expect(page.getByText(treeName)).toBeVisible();
-
-  await page.getByRole("link", { name: new RegExp(treeName) }).click();
-  await expect(page).toHaveURL(/\/arbres\/[^/]+$/);
+  await login(page);
+  await createTree(page);
 
   async function addPerson(given: string, surname: string) {
     await page.getByLabel("Prénoms").fill(given);
     await page.getByLabel("Nom de famille").fill(surname);
     await page.getByRole("button", { name: "Ajouter" }).click();
+    // attendre la réinitialisation du formulaire après le refresh
+    await expect(page.getByLabel("Prénoms")).toHaveValue("");
     await expect(
       page.getByTestId("person-list").getByText(`${given} ${surname}`),
     ).toBeVisible();
@@ -157,15 +179,8 @@ test("créer une famille recomposée (union, enfants, demi-fratrie)", async ({
 test("saisir naissance, mariage et décès → chronologie sourcée", async ({
   page,
 }) => {
-  await page.goto("/arbres");
-
-  const treeName = `Arbre dates E2E ${Date.now()}`;
-  await page.getByLabel("Nom de l'arbre").fill(treeName);
-  await page.getByRole("button", { name: "Créer" }).click();
-  await expect(page.getByText(treeName)).toBeVisible();
-
-  await page.getByRole("link", { name: new RegExp(treeName) }).click();
-  await expect(page).toHaveURL(/\/arbres\/[^/]+$/);
+  await login(page);
+  await createTree(page);
 
   await page.getByLabel("Prénoms").fill("Auguste");
   await page.getByLabel("Nom de famille").fill("Renaud");
@@ -228,15 +243,8 @@ test("saisir naissance, mariage et décès → chronologie sourcée", async ({
 test("conserver deux assertions contradictoires avec leur confiance", async ({
   page,
 }) => {
-  await page.goto("/arbres");
-
-  const treeName = `Arbre sources E2E ${Date.now()}`;
-  await page.getByLabel("Nom de l'arbre").fill(treeName);
-  await page.getByRole("button", { name: "Créer" }).click();
-  await expect(page.getByText(treeName)).toBeVisible();
-
-  await page.getByRole("link", { name: new RegExp(treeName) }).click();
-  await expect(page).toHaveURL(/\/arbres\/[^/]+$/);
+  await login(page);
+  await createTree(page);
 
   await page.getByLabel("Prénoms").fill("Henri");
   await page.getByLabel("Nom de famille").fill("Vidal");
@@ -304,15 +312,8 @@ test("conserver deux assertions contradictoires avec leur confiance", async ({
 test("modifier une personne, consulter l'historique puis restaurer", async ({
   page,
 }) => {
-  await page.goto("/arbres");
-
-  const treeName = `Arbre historique E2E ${Date.now()}`;
-  await page.getByLabel("Nom de l'arbre").fill(treeName);
-  await page.getByRole("button", { name: "Créer" }).click();
-  await expect(page.getByText(treeName)).toBeVisible();
-
-  await page.getByRole("link", { name: new RegExp(treeName) }).click();
-  await expect(page).toHaveURL(/\/arbres\/[^/]+$/);
+  await login(page);
+  await createTree(page);
 
   await page.getByLabel("Prénoms").fill("Louis");
   await page.getByLabel("Nom de famille").fill("Mercier");
