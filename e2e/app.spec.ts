@@ -89,3 +89,67 @@ test("créer un arbre puis une personne, visible dans l'arbre et sa fiche", asyn
   ).toBeVisible();
   await expect(page.getByText(treeName)).toBeVisible();
 });
+
+test("créer une famille recomposée (union, enfants, demi-fratrie)", async ({
+  page,
+}) => {
+  await page.goto("/arbres");
+
+  const treeName = `Famille recomposée E2E ${Date.now()}`;
+  await page.getByLabel("Nom de l'arbre").fill(treeName);
+  await page.getByRole("button", { name: "Créer" }).click();
+  await expect(page.getByText(treeName)).toBeVisible();
+
+  await page.getByRole("link", { name: new RegExp(treeName) }).click();
+  await expect(page).toHaveURL(/\/arbres\/[^/]+$/);
+
+  async function addPerson(given: string, surname: string) {
+    await page.getByLabel("Prénoms").fill(given);
+    await page.getByLabel("Nom de famille").fill(surname);
+    await page.getByRole("button", { name: "Ajouter" }).click();
+    await expect(
+      page.getByTestId("person-list").getByText(`${given} ${surname}`),
+    ).toBeVisible();
+  }
+
+  await addPerson("Jean", "Martin");
+  await addPerson("Marie", "Durand");
+  await addPerson("Paul", "Martin");
+  await addPerson("Claire", "Leroy");
+
+  async function addRelation() {
+    await page.getByRole("button", { name: "Créer la relation" }).click();
+    // attendre la réinitialisation du formulaire (selects vidés, bouton désactivé)
+    await expect(
+      page.getByRole("button", { name: "Créer la relation" }),
+    ).toBeDisabled();
+  }
+
+  // union Jean ↔ Marie (l'union est le type par défaut)
+  await page.getByLabel("Personne 1").selectOption({ label: "Jean Martin" });
+  await page.getByLabel("Personne 2").selectOption({ label: "Marie Durand" });
+  await addRelation();
+
+  // Paul est enfant de Jean et Marie
+  await page.getByLabel("Type de relation").selectOption("PARENT_CHILD");
+  await page.getByLabel("Nom affiché").selectOption({ label: "Jean Martin" });
+  await page.getByLabel("Non renseigné").selectOption({ label: "Paul Martin" });
+  await addRelation();
+  await page.getByLabel("Nom affiché").selectOption({ label: "Marie Durand" });
+  await page.getByLabel("Non renseigné").selectOption({ label: "Paul Martin" });
+  await addRelation();
+
+  // Claire est enfant de Jean (autre union) → demi-fratrie de Paul
+  await page.getByLabel("Nom affiché").selectOption({ label: "Jean Martin" });
+  await page.getByLabel("Non renseigné").selectOption({ label: "Claire Leroy" });
+  await addRelation();
+
+  const familyView = page.getByTestId("family-view");
+  await expect(familyView).toBeVisible();
+  await expect(familyView.getByText("Jean Martin")).toBeVisible();
+  await expect(familyView.getByText("Marie Durand")).toBeVisible();
+  await expect(familyView.getByText("Paul Martin")).toBeVisible();
+  await expect(familyView.getByText("Claire Leroy")).toBeVisible();
+  await expect(familyView.getByText("Enfants")).toBeVisible();
+  await expect(familyView.getByText("Demi-frères et sœurs")).toBeVisible();
+});

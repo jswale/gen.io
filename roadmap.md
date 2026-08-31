@@ -241,7 +241,7 @@ Une itération est **terminée** quand :
 | 0 — Fondations | ✅ terminée | See below |
 | Design system « Papier & encre » | ✅ terminée | Acté avant l'itération 1, voir §9 |
 | 1 — Personnes, arbres, noms | ✅ terminée | See below |
-| 2 — Relations et familles | à faire | |
+| 2 — Relations et familles | ✅ terminée | See below |
 | 3 — Événements, dates, lieux | à faire | |
 | 4 — Sources, citations, assertions | à faire | |
 | 5 — Provenance, versionnement, corbeille | à faire | |
@@ -255,6 +255,18 @@ Une itération est **terminée** quand :
 | 13 — Critères d'acceptation & revue finale | à faire | |
 
 ## 9. Journal des décisions d'itération
+
+### Itération 2 — Relations et familles (terminée)
+
+- **Modèle de relations** (`src/lib/domain/relations/relation.ts`) : `Relation` + `RelationParticipation` (rôle SPOUSE/PARENT/CHILD, `sequence`), types `UNION` et `PARENT_CHILD`, certitude `UNKNOWN/LOW/MEDIUM/HIGH`. `validateRelation` garantit les invariants : ≥ 2 participants, pas d'auto-référence, union = exactement 2 conjoints, parent-enfant = au moins un parent et un enfant.
+- **Vue familiale** (`src/lib/domain/relations/family.ts`) : `buildFamilyView` groupe les unions en noyaux familiaux — conjoints, enfants communs (liés aux deux conjoints) et demi-fratries (liées à un seul conjoint). Découverte au passage d'un bug de déduplication corrigé par test.
+- **Schéma Prisma** : `Relation` (treeId, type, certainty) + `RelationParticipation` (relationId, personId, role, sequence?, `@@unique([relationId, personId])`). Migration `20260831214907_add_relations`. Les types sont stockés en `String` (SQLite n'a pas d'enums Prisma) et validés côté domaine.
+- **API v1 relations** : `GET/POST /api/v1/relations` (filtre `?treeId=`), `GET/DELETE /api/v1/relations/[id]`. Validation côté serveur : participants requis et **appartenant à l'arbre** (sinon 400), arbre inconnu (404).
+- **UI** : formulaire d'ajout de relation (union ou parent-enfant, certitude) + vue familiale en cartes sur la page arbre (`/arbres/[slug]`).
+- **Stabilité des tests d'intégration** : les timeouts par défaut (5 s) étaient insuffisants pour SQLite sur ce filesystem lent → `testTimeout: 30000` / `hookTimeout: 60000` dans le projet `unit` de `vitest.config.ts` (le timeout racine n'est pas hérité par les projets). Slug de seed rendu unique par `Date.now()` pour éviter les collisions entre runs.
+- **E2E famille recomposée** : création de 4 personnes + union + liens parent-enfant ; assertion sur la vue familiale. Piège corrigé : après un clic qui déclenche `router.refresh()`, il faut attendre la réinitialisation du formulaire (bouton désactivé) avant de re-sélectionner, sinon la relation suivante est perdue.
+- **Tests** : 92 unitaires + 6 E2E verts, lint et `tsc` sans erreur.
+- **Versionnage git** : commit + tag `iter-2-relations-familles`.
 
 ### Slugs lisibles dans les URL publiques (acté après itération 1)
 

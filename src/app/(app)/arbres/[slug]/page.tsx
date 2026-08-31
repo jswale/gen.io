@@ -2,8 +2,11 @@ import { prisma } from "@/lib/db/prisma";
 import { messages } from "@/i18n/messages";
 import { notFound } from "next/navigation";
 import { parseName } from "@/lib/domain/names/persist";
+import { buildFamilyView, type PersonRef, type RelationRef } from "@/lib/domain/relations/family";
 import { CreatePersonForm } from "@/features/persons/CreatePersonForm";
 import { PersonList } from "@/features/persons/PersonList";
+import { CreateRelationForm } from "@/features/relations/CreateRelationForm";
+import { FamilyView } from "@/features/relations/FamilyView";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +24,15 @@ export default async function TreeDetailPage({
         include: { person: true },
         orderBy: { createdAt: "desc" },
       },
+      relations: {
+        include: {
+          participations: {
+            include: { person: true },
+            orderBy: { sequence: "asc" },
+          },
+        },
+        orderBy: { createdAt: "desc" },
+      },
     },
   });
 
@@ -36,6 +48,26 @@ export default async function TreeDetailPage({
     };
   });
 
+  const refById = new Map<string, PersonRef>(
+    persons.map((p) => [p.id, p]),
+  );
+
+  const relationRefs: RelationRef[] = tree.relations.map((r) => ({
+    id: r.id,
+    type: r.type,
+    certainty: r.certainty,
+    participations: r.participations
+      .map((p) => {
+        const person = refById.get(p.personId);
+        return person
+          ? { person, role: p.role }
+          : null;
+      })
+      .filter((p): p is { person: PersonRef; role: string } => p !== null),
+  }));
+
+  const familyUnits = buildFamilyView(relationRefs);
+
   return (
     <section>
       <header className="page-header">
@@ -44,6 +76,12 @@ export default async function TreeDetailPage({
       </header>
       <CreatePersonForm treeId={tree.id} />
       <PersonList persons={persons} />
+
+      <h2 className="section-title">{messages.relations.addTitle}</h2>
+      <CreateRelationForm treeId={tree.id} persons={persons} />
+
+      <h2 className="section-title">{messages.relations.title}</h2>
+      <FamilyView units={familyUnits} />
     </section>
   );
 }

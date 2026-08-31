@@ -514,6 +514,78 @@ a {
   color: var(--accent-strong);
 }
 
+/* ---------- Relations ---------- */
+
+.card-title {
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  margin-bottom: var(--space-4);
+  color: var(--ink);
+}
+
+.relation-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.relation-form .btn {
+  align-self: end;
+}
+
+.family-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: var(--space-4);
+  list-style: none;
+}
+
+.family-unit {
+  height: 100%;
+}
+
+.family-spouses {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.family-bond {
+  color: var(--ink-faint);
+  font-size: 0.875rem;
+}
+
+.family-section {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  margin-top: var(--space-3);
+}
+
+.family-section-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+  margin-bottom: var(--space-2);
+}
+
+.family-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  list-style: none;
+}
+
+.family-list li {
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+}
+
 /* ---------- État vide ---------- */
 
 .empty-state {

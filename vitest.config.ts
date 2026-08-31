@@ -20,6 +20,10 @@ export default defineConfig({
           environment: "node",
           include: ["src/**/*.test.ts"],
           env,
+          // SQLite + filesystem lent : les écritures Prisma sur test.db
+          // peuvent dépasser le timeout par défaut de 5 s.
+          testTimeout: 30000,
+          hookTimeout: 60000,
         },
       },
       {
