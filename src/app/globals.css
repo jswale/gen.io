@@ -514,6 +514,90 @@ a {
   color: var(--accent-strong);
 }
 
+.badge-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.badge-success {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+/* ---------- Assertions ---------- */
+
+.assertion-group {
+  margin-bottom: var(--space-4);
+}
+
+.assertion-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.assertion-predicate {
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.assertion-hint {
+  margin-top: var(--space-2);
+  font-size: 0.8125rem;
+  color: var(--ink-faint);
+}
+
+.assertion-items {
+  list-style: none;
+  margin-top: var(--space-3);
+  display: flex;
+  flex-direction: column;
+}
+
+.assertion-item {
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line);
+}
+
+.assertion-item:first-child {
+  border-top: none;
+}
+
+.assertion-value {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.assertion-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.assertion-source {
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+.assertion-citation {
+  font-size: 0.8125rem;
+  color: var(--ink-faint);
+}
+
+.assertion-notes {
+  margin-top: var(--space-2);
+  font-size: 0.8125rem;
+  color: var(--ink-faint);
+  font-style: italic;
+}
+
 /* ---------- Relations ---------- */
 
 .card-title {

@@ -243,7 +243,7 @@ Une itération est **terminée** quand :
 | 1 — Personnes, arbres, noms | ✅ terminée | See below |
 | 2 — Relations et familles | ✅ terminée | See below |
 | 3 — Événements, dates, lieux | ✅ terminée | See below |
-| 4 — Sources, citations, assertions | à faire | |
+| 4 — Sources, citations, assertions | ✅ terminée | See below |
 | 5 — Provenance, versionnement, corbeille | à faire | |
 | 6 — Comptes, permissions, confidentialité | à faire | |
 | 7 — Médias | à faire | |
@@ -255,6 +255,17 @@ Une itération est **terminée** quand :
 | 13 — Critères d'acceptation & revue finale | à faire | |
 
 ## 9. Journal des décisions d'itération
+
+### Itération 4 — Sources, citations, assertions (terminée)
+
+- **Modèle** (`src/lib/domain/sources/`) : `Source` (types REGISTRY/DOCUMENT/BOOK/NEWSPAPER/LETTER/PHOTO/WEBSITE/ORAL/OTHER, référence, dépôt), `Citation` (emplacement précis dans une source), `Assertion` (subjectId, predicate, value, sourceId, citationId?, confidence, notes). Prédicats : BIRTH_DATE/PLACE, DEATH_DATE/PLACE, MARRIAGE_DATE, OCCUPATION, RESIDENCE, NAME, OTHER. Confiance : UNKNOWN/LOW/MEDIUM/HIGH.
+- **Schéma Prisma** : `Source` (avec `slug` unique pour les URL publiques), `Citation`, `Assertion` (contraintes : personne membre de l'arbre, source du même arbre, citation de la même source). Migration `20260831221652_add_sources_citations_assertions`.
+- **API** : `POST/GET /api/v1/sources`, `POST /api/v1/citations`, `POST/GET /api/v1/assertions` (filtres `?treeId=` et `?subjectId=`).
+- **Contradictions conservées** : aucune règle d'unicité sur (subject, predicate, value) — deux assertions peuvent porter des valeurs différentes ; l'UI les groupe par prédicat et affiche un badge « Contradiction » tout en gardant chaque version avec sa source.
+- **UI** : formulaires de création de source et d'assertion + panneau « Assertions de la personne » groupé par prédicat, badges de confiance (Basse confiance en danger, Fiable en succès), emplacement de citation et notes.
+- **Piège E2E corrigé** : le libellé de nav « Sources » matche par sous-chaîne un arbre nommé « Arbre sources E2E » → `exact: true` sur les assertions de navigation. Aussi, « Ajouter » ambigu entre formulaire personne et événement → scope par `data-testid`.
+- **Tests** : 160 unitaires + 8 E2E verts, lint et `tsc` sans erreur. E2E « deux sources contradictoires (vers 1800 basse confiance / 3 mars 1800 fiable) conservées et affichées ».
+- **Versionnage git** : commit + tag `iter-4-sources-citations-assertions`.
 
 ### Itération 3 — Événements, dates, lieux (terminée)
 

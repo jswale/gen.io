@@ -16,7 +16,7 @@ test("le shell de navigation est rendu avec les cinq entrées", async ({
     "Activité",
     "Paramètres",
   ]) {
-    await expect(page.getByRole("link", { name: label })).toBeVisible();
+    await expect(page.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
 
   await expect(page.getByRole("link", { name: "Arbres" })).toHaveAttribute(
@@ -183,9 +183,14 @@ test("saisir naissance, mariage et décès → chronologie sourcée", async ({
     if (month) {
       await page.getByLabel("Mois").selectOption({ label: month });
     }
-    await page.getByRole("button", { name: "Ajouter" }).click();
+    await page
+      .getByTestId("create-event-form")
+      .getByRole("button", { name: "Ajouter" })
+      .click();
     await expect(
-      page.getByRole("button", { name: "Ajouter" }),
+      page
+        .getByTestId("create-event-form")
+        .getByRole("button", { name: "Ajouter" }),
     ).toBeDisabled();
   }
 
@@ -193,9 +198,14 @@ test("saisir naissance, mariage et décès → chronologie sourcée", async ({
   await page.getByLabel("Type d'événement").selectOption({ label: "Naissance" });
   await page.getByLabel("Année").fill("1800");
   await page.getByLabel("Approximative").check();
-  await page.getByRole("button", { name: "Ajouter" }).click();
+  await page
+    .getByTestId("create-event-form")
+    .getByRole("button", { name: "Ajouter" })
+    .click();
   await expect(
-    page.getByRole("button", { name: "Ajouter" }),
+    page
+      .getByTestId("create-event-form")
+      .getByRole("button", { name: "Ajouter" }),
   ).toBeDisabled();
 
   // mariage en juin 1820
@@ -213,4 +223,80 @@ test("saisir naissance, mariage et décès → chronologie sourcée", async ({
   // ordre chronologique : naissance puis mariage puis décès
   const order = await timeline.locator(".timeline-date").allTextContents();
   expect(order).toEqual(["vers 1800", "juin 1820", "1850"]);
+});
+
+test("conserver deux assertions contradictoires avec leur confiance", async ({
+  page,
+}) => {
+  await page.goto("/arbres");
+
+  const treeName = `Arbre sources E2E ${Date.now()}`;
+  await page.getByLabel("Nom de l'arbre").fill(treeName);
+  await page.getByRole("button", { name: "Créer" }).click();
+  await expect(page.getByText(treeName)).toBeVisible();
+
+  await page.getByRole("link", { name: new RegExp(treeName) }).click();
+  await expect(page).toHaveURL(/\/arbres\/[^/]+$/);
+
+  await page.getByLabel("Prénoms").fill("Henri");
+  await page.getByLabel("Nom de famille").fill("Vidal");
+  await page.getByRole("button", { name: "Ajouter" }).click();
+  await expect(
+    page.getByTestId("person-list").getByText("Henri Vidal"),
+  ).toBeVisible();
+
+  await page.getByTestId("person-list").getByText("Henri Vidal").click();
+  await expect(page).toHaveURL(/\/personnes\/[^/]+$/);
+
+  // source 1 : registre
+  await page.getByLabel("Titre").fill("Registre paroissial de Lyon");
+  await page.getByRole("button", { name: "Créer la source" }).click();
+  await expect(
+    page.getByRole("button", { name: "Créer la source" }),
+  ).toBeDisabled();
+
+  // assertion 1 : basse confiance
+  await page.getByLabel("Valeur").fill("vers 1800");
+  await page.getByLabel("Source").selectOption({ label: "Registre paroissial de Lyon" });
+  await page.getByLabel("Confiance").selectOption("LOW");
+  await page.getByRole("button", { name: "Ajouter l'assertion" }).click();
+  await expect(
+    page.getByRole("button", { name: "Ajouter l'assertion" }),
+  ).toBeDisabled();
+
+  // source 2 : acte de baptême
+  await page.getByLabel("Titre").fill("Acte de baptême de la cathédrale");
+  await page.getByRole("button", { name: "Créer la source" }).click();
+  await expect(
+    page.getByRole("button", { name: "Créer la source" }),
+  ).toBeDisabled();
+
+  // assertion 2 : haute confiance, valeur contradictoire
+  await page.getByLabel("Valeur").fill("3 mars 1800");
+  await page.getByLabel("Source").selectOption({
+    label: "Acte de baptême de la cathédrale",
+  });
+  await page.getByLabel("Confiance").selectOption("HIGH");
+  await page.getByRole("button", { name: "Ajouter l'assertion" }).click();
+  await expect(
+    page.getByRole("button", { name: "Ajouter l'assertion" }),
+  ).toBeDisabled();
+
+  const assertions = page.getByTestId("assertion-list");
+  await expect(assertions).toBeVisible();
+
+  // les deux valeurs contradictoires sont conservées
+  await expect(assertions.getByText("vers 1800")).toBeVisible();
+  await expect(assertions.getByText("3 mars 1800")).toBeVisible();
+
+  // badges de confiance : basse et fiable
+  await expect(assertions.getByText("Basse confiance")).toBeVisible();
+  await expect(assertions.getByText("Fiable")).toBeVisible();
+
+  // badge de contradiction + les deux sources
+  await expect(assertions.getByText("Contradiction")).toBeVisible();
+  await expect(assertions.getByText("Registre paroissial de Lyon")).toBeVisible();
+  await expect(
+    assertions.getByText("Acte de baptême de la cathédrale"),
+  ).toBeVisible();
 });

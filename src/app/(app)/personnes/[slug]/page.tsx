@@ -7,6 +7,9 @@ import { Card } from "@/features/ui/Card";
 import { PersonIdentity } from "@/features/persons/PersonIdentity";
 import { CreateEventForm } from "@/features/events/CreateEventForm";
 import { Timeline } from "@/features/events/Timeline";
+import { CreateSourceForm } from "@/features/sources/CreateSourceForm";
+import { CreateAssertionForm } from "@/features/sources/CreateAssertionForm";
+import { AssertionList } from "@/features/sources/AssertionList";
 
 export const dynamic = "force-dynamic";
 
@@ -41,12 +44,28 @@ export default async function PersonPage({
     place: p.event.place,
   }));
 
-  const places = tree
-    ? await prisma.place.findMany({
-        where: { treeId: tree.id },
-        orderBy: { name: "asc" },
-      })
-    : [];
+  const [places, sources, citations, assertions] = tree
+    ? await Promise.all([
+        prisma.place.findMany({
+          where: { treeId: tree.id },
+          orderBy: { name: "asc" },
+        }),
+        prisma.source.findMany({
+          where: { treeId: tree.id },
+          include: { _count: { select: { assertions: true } } },
+          orderBy: { title: "asc" },
+        }),
+        prisma.citation.findMany({
+          where: { source: { treeId: tree.id } },
+          orderBy: { createdAt: "desc" },
+        }),
+        prisma.assertion.findMany({
+          where: { subjectId: person.id },
+          include: { source: true, citation: true },
+          orderBy: { createdAt: "desc" },
+        }),
+      ])
+    : [[], [], [], []];
 
   return (
     <section>
@@ -72,6 +91,44 @@ export default async function PersonPage({
 
       <h2 className="section-title">{messages.events.timelineTitle}</h2>
       <Timeline events={events} />
+
+      <h2 className="section-title">{messages.sources.title}</h2>
+      {tree ? (
+        <>
+          <CreateSourceForm treeId={tree.id} />
+          <CreateAssertionForm
+            treeId={tree.id}
+            personId={person.id}
+            sources={sources.map((source) => ({
+              id: source.id,
+              title: source.title,
+            }))}
+            citations={citations.map((citation) => ({
+              id: citation.id,
+              location: citation.location,
+            }))}
+          />
+        </>
+      ) : (
+        <div className="empty-state">
+          <p>{messages.persons.noTree}</p>
+        </div>
+      )}
+
+      <h2 className="section-title">{messages.sources.assertionsTitle}</h2>
+      <AssertionList
+        assertions={assertions.map((assertion) => ({
+          id: assertion.id,
+          predicate: assertion.predicate,
+          value: assertion.value,
+          confidence: assertion.confidence,
+          notes: assertion.notes ?? undefined,
+          source: { id: assertion.source.id, title: assertion.source.title },
+          citation: assertion.citation
+            ? { id: assertion.citation.id, location: assertion.citation.location }
+            : null,
+        }))}
+      />
 
       <h2 className="section-title">{messages.persons.treesTitle}</h2>
       <ul className="list-clean">
