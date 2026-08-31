@@ -1,6 +1,21 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { TreeList } from "./TreeList";
+
+vi.mock("next/link", () => ({
+  default: ({
+    children,
+    href,
+    ...props
+  }: {
+    children: React.ReactNode;
+    href: string;
+  }) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
+}));
 
 describe("TreeList", () => {
   it("affiche un message quand aucun arbre n'existe", () => {
@@ -12,7 +27,7 @@ describe("TreeList", () => {
     expect(screen.queryByTestId("tree-list")).not.toBeInTheDocument();
   });
 
-  it("liste les arbres", () => {
+  it("liste les arbres avec un lien vers leur page", () => {
     render(
       <TreeList
         trees={[
@@ -24,7 +39,9 @@ describe("TreeList", () => {
 
     expect(screen.getByTestId("tree-list")).toBeInTheDocument();
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
-    expect(screen.getByText("Famille Martin")).toBeInTheDocument();
+
+    const link = screen.getByRole("link", { name: /Famille Martin/ });
+    expect(link).toHaveAttribute("href", "/arbres/1");
     expect(screen.getByText("Famille Dupont")).toBeInTheDocument();
   });
 });

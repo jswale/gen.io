@@ -8,6 +8,10 @@ const env = { DATABASE_URL: "file:./test.db" };
 export default defineConfig({
   test: {
     globalSetup: ["./src/test/global-setup.ts"],
+    // Les tests d'intégration partagent la base test.db (SQLite) et
+    // nettoient les collections dans afterEach : l'exécution séquentielle
+    // garantit l'isolation entre fichiers.
+    fileParallelism: false,
     projects: [
       {
         resolve: { alias },

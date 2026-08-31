@@ -240,7 +240,7 @@ Une itération est **terminée** quand :
 |---|---|---|
 | 0 — Fondations | ✅ terminée | See below |
 | Design system « Papier & encre » | ✅ terminée | Acté avant l'itération 1, voir §9 |
-| 1 — Personnes, arbres, noms | à faire | |
+| 1 — Personnes, arbres, noms | ✅ terminée | See below |
 | 2 — Relations et familles | à faire | |
 | 3 — Événements, dates, lieux | à faire | |
 | 4 — Sources, citations, assertions | à faire | |
@@ -255,6 +255,18 @@ Une itération est **terminée** quand :
 | 13 — Critères d'acceptation & revue finale | à faire | |
 
 ## 9. Journal des décisions d'itération
+
+### Itération 1 — Personnes, arbres et noms (terminée)
+
+- **Modèle de noms culturellement neutre** (`src/lib/domain/names/name.ts`) : `givenNames[]`, `surnameParts[]` (noms composés, patronymes multiples), `prefix?` (particule), `suffix?`, `originalForm?` (jamais détruite), `displayForm` calculée et `normalized` pour la recherche. Tests : particules, suffixes, noms composés, ligatures œ, ponctuation, formes inconnues.
+- **Stockage Prisma** : le `Name` est stocké en `Json` sur `Person.name` — SQLite ne supporte pas les listes scalaires (`String[]`), le JSON est la représentation robuste. La `displayForm`/forme normalisée sont dérivées à la lecture (`parseName`), jamais persistées en double.
+- **`Person` et `Membership`** : une personne est liée aux arbres via `Membership` (personne ↔ arbre, `@@unique([treeId, personId])`), pas à un compte. Une même personne peut appartenir à plusieurs arbres. Migration `20260831213124_add_person_membership`.
+- **API v1 persons** : `GET/POST /api/v1/persons` (filtre `?treeId=`), `GET/PATCH/DELETE /api/v1/persons/[id]`, `POST /api/v1/persons/[id]/memberships`, `DELETE /api/v1/persons/[id]/memberships/[treeId]`. Validation côté serveur (nom requis, arbre requis/existant, 404).
+- **UI** : page arbre (`/arbres/[id]`) avec formulaire d'ajout (prénoms, nom, particule, suffixe, forme originale) et liste verticale des personnes ; fiche personne (`/personnes/[id]`) avec bloc Identité et arbres d'appartenance. Les cartes d'arbre sont devenues des liens vers leur page.
+- **Isolation des tests d'intégration** : les fichiers d'API partagent la base `test.db` (SQLite) et nettoient en `afterEach` → `fileParallelism: false` dans `vitest.config.ts` pour éviter les interférences entre fichiers.
+- **Bascule de thème robuste** : passage à `useSyncExternalStore` (snapshot serveur constant `light`, snapshot client = `localStorage`) — supprime l'avertissement d'hydratation SSR/CSR (le composant rendait ☾ puis ☀) tout en restant SSR-safe.
+- **Tests** : 53 unitaires + 5 E2E verts, lint et `tsc` sans erreur. E2E « créer arbre → créer personne (nom composé) → visible dans l'arbre et la fiche ».
+- **Versionnage git** : commit + tag `iter-1-persons-trees-names`.
 
 ### Design system — « Papier & encre » (terminée)
 

@@ -1,50 +1,58 @@
 "use client";
 
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 import { messages } from "@/i18n/messages";
 
 const STORAGE_KEY = "theme";
+const THEME_EVENT = "theme-change";
 
-function readTheme(): "light" | "dark" {
+type Theme = "light" | "dark";
+
+function readStoredTheme(): Theme {
   if (typeof localStorage === "undefined") return "light";
   return localStorage.getItem(STORAGE_KEY) === "dark" ? "dark" : "light";
 }
 
-function applyTheme(theme: "light" | "dark") {
+function subscribe(callback: () => void) {
+  window.addEventListener(THEME_EVENT, callback);
+  return () => window.removeEventListener(THEME_EVENT, callback);
+}
+
+function applyTheme(theme: Theme) {
   document.documentElement.setAttribute("data-theme", theme);
   try {
     localStorage.setItem(STORAGE_KEY, theme);
   } catch {
     // stockage indisponible : le thème reste appliqué pour la session
   }
+  window.dispatchEvent(new Event(THEME_EVENT));
 }
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<"light" | "dark">(readTheme);
+  const theme = useSyncExternalStore(
+    subscribe,
+    readStoredTheme,
+    () => "light",
+  );
 
-  // Réapplique après que React efface l'attribut au remontage StrictMode
-  // (dev). Sans effet en production, où le script inline a déjà agi.
+  // Le script inline pose l'attribut avant le premier paint ; le remontage
+  // StrictMode en dev l'efface, on le réapplique ici depuis la source de vérité.
   useLayoutEffect(() => {
-    const stored = readTheme();
-    document.documentElement.setAttribute("data-theme", stored);
+    document.documentElement.setAttribute("data-theme", readStoredTheme());
   }, []);
 
-  function toggleTheme() {
-    const next: "light" | "dark" = theme === "dark" ? "light" : "dark";
-    applyTheme(next);
-    setTheme(next);
-  }
-
   const isDark = theme === "dark";
+
+  function toggleTheme() {
+    applyTheme(isDark ? "light" : "dark");
+  }
 
   return (
     <button
       type="button"
       onClick={toggleTheme}
       aria-pressed={isDark}
-      aria-label={
-        isDark ? messages.theme.toLight : messages.theme.toDark
-      }
+      aria-label={isDark ? messages.theme.toLight : messages.theme.toDark}
       title={isDark ? messages.theme.toLight : messages.theme.toDark}
       className="theme-toggle"
     >

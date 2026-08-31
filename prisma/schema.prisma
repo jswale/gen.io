@@ -19,11 +19,37 @@ model User {
   updatedAt DateTime @updatedAt
 }
 
-// Un arbre généalogique. Les personnes lui sont rattachées (Membership à l'itération 1).
+// Un arbre généalogique. Les personnes lui sont rattachées via Membership.
 // Les rôles/permissions de collaboration arrivent à l'itération 6.
 model Tree {
+  id          String       @id @default(cuid())
+  name        String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  memberships Membership[]
+}
+
+// Une personne généalogique, indépendante du compte utilisateur.
+// Une même personne peut apparaître dans plusieurs arbres (Membership).
+model Person {
+  id        String       @id @default(cuid())
+  name      Json // Name : givenNames[], surnameParts[], prefix?, suffix?, originalForm?, displayForm, normalized
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  memberships Membership[]
+}
+
+// Rattachement d'une personne à un arbre (itération 1).
+// Les rôles collaboratifs de la personne dans l'arbre arrivent à l'itération 6.
+model Membership {
   id        String   @id @default(cuid())
-  name      String
+  treeId    String
+  personId  String
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+
+  person Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+  tree   Tree   @relation(fields: [treeId], references: [id], onDelete: Cascade)
+
+  @@unique([treeId, personId])
+  @@index([personId])
 }

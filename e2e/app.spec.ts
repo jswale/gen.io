@@ -59,3 +59,33 @@ test("le bascule de thème alterne clair/sombre et persiste", async ({
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
+
+test("créer un arbre puis une personne, visible dans l'arbre et sa fiche", async ({
+  page,
+}) => {
+  await page.goto("/arbres");
+
+  const treeName = `Famille E2E ${Date.now()}`;
+  await page.getByLabel("Nom de l'arbre").fill(treeName);
+  await page.getByRole("button", { name: "Créer" }).click();
+  await expect(page.getByText(treeName)).toBeVisible();
+
+  await page.getByRole("link", { name: new RegExp(treeName) }).click();
+  await expect(page).toHaveURL(/\/arbres\/[^/]+$/);
+
+  await page.getByLabel("Prénoms").fill("Marie Jeanne");
+  await page.getByLabel("Nom de famille").fill("La Fontaine");
+  await page.getByLabel("Particule (optionnel)").fill("de");
+  await page.getByRole("button", { name: "Ajouter" }).click();
+
+  const displayName = "Marie Jeanne de La Fontaine";
+  await expect(page.getByText(displayName)).toBeVisible();
+
+  await page.getByRole("link", { name: displayName }).click();
+  await expect(page).toHaveURL(/\/personnes\/[^/]+$/);
+
+  await expect(
+    page.getByRole("heading", { name: displayName, level: 1 }),
+  ).toBeVisible();
+  await expect(page.getByText(treeName)).toBeVisible();
+});

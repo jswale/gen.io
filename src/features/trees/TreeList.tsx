@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { messages } from "@/i18n/messages";
 import { Card } from "@/features/ui/Card";
 import { Badge } from "@/features/ui/Badge";
@@ -20,10 +21,12 @@ export function TreeList({ trees }: { trees: TreeListItem[] }) {
     <ul className="list-clean" data-testid="tree-list">
       {trees.map((tree) => (
         <li key={tree.id}>
-          <Card padded={false} className="list-item">
-            <span className="list-item-name">{tree.name}</span>
-            <Badge>{messages.trees.badge}</Badge>
-          </Card>
+          <Link href={`/arbres/${tree.id}`} className="person-link">
+            <Card padded={false} className="list-item">
+              <span className="list-item-name">{tree.name}</span>
+              <Badge>{messages.trees.badge}</Badge>
+            </Card>
+          </Link>
         </li>
       ))}
     </ul>
