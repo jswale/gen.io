@@ -7,6 +7,7 @@ import { CreatePersonForm } from "@/features/persons/CreatePersonForm";
 import { PersonList } from "@/features/persons/PersonList";
 import { CreateRelationForm } from "@/features/relations/CreateRelationForm";
 import { FamilyView } from "@/features/relations/FamilyView";
+import { SourceList } from "@/features/sources/SourceList";
 
 export const dynamic = "force-dynamic";
 
@@ -68,6 +69,12 @@ export default async function TreeDetailPage({
 
   const familyUnits = buildFamilyView(relationRefs);
 
+  const sources = await prisma.source.findMany({
+    where: { treeId: tree.id },
+    include: { _count: { select: { assertions: true } } },
+    orderBy: { title: "asc" },
+  });
+
   return (
     <section>
       <header className="page-header">
@@ -76,6 +83,18 @@ export default async function TreeDetailPage({
       </header>
       <CreatePersonForm treeId={tree.id} />
       <PersonList persons={persons} />
+
+      <h2 className="section-title">{messages.sources.treeSourcesTitle}</h2>
+      <SourceList
+        sources={sources.map((source) => ({
+          id: source.id,
+          title: source.title,
+          type: source.type,
+          reference: source.reference ?? undefined,
+          repository: source.repository ?? undefined,
+          assertionCount: source._count.assertions,
+        }))}
+      />
 
       <h2 className="section-title">{messages.relations.addTitle}</h2>
       <CreateRelationForm treeId={tree.id} persons={persons} />

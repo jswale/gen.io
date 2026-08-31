@@ -113,6 +113,7 @@ export const messages = {
     title: "Sources et assertions",
     sourceTitle: "Sources",
     sourceEmpty: "Aucune source dans cet arbre.",
+    treeSourcesTitle: "Sources de l'arbre",
     addSourceTitle: "Ajouter une source",
     titleLabel: "Titre",
     titlePlaceholder: "Ex. : Registre paroissial de Paris",
