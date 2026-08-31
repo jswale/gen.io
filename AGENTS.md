@@ -1,0 +1,31 @@
+# Règles de travail pour l'agent
+
+## Règle de test
+
+- Le code doit être testé **au maximum** : chaque itération livrée doit s'accompagner de ses tests (unitaires, intégration, E2E selon la couche modifiée).
+- Toute nouvelle fonctionnalité ou correction de bug doit être couverte par un test qui échoue avant le correctif et passe après.
+- Les commandes de test sont documentées dans `roadmap.md` ; elles doivent passer avant de déclarer une itération terminée.
+- Les tests de rendu (Playwright / Testing Library) sont obligatoires pour toute évolution d'interface.
+- Ne jamais livrer de code sans avoir vérifié qu'il ne casse pas les tests existants (`npm test`).
+
+## Contexte projet
+
+- Projet : application généalogique V1 (spécification dans `plan.md`, plan de dev dans `roadmap.md`).
+- Stack : Next.js + TypeScript fullstack, Prisma, SQLite (dev) / Postgres (prod).
+- Tests : Vitest + Testing Library + Playwright.
+- Approche : vertical slices itératives — à chaque itération, un noyau domaine + API + UI testable.
+- Interface en français, architecture i18n dès le départ.
+
+## Règle de décision
+
+- Ne solliciter l'utilisateur que pour les vrais arbitrages. Pour le reste, prendre la décision la plus robuste, la documenter dans `roadmap.md` et continuer.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

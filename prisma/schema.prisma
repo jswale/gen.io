@@ -1,0 +1,29 @@
+// Prisma schema — Généalogie V1
+// SQLite en dev / Postgres en prod (même schéma, provider modifié au déploiement)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Un compte utilisateur est totalement indépendant d'une Person (voir plan.md).
+// Les flux d'authentification arrivent à l'itération 6 ; le modèle est posé dès l'itération 0.
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Un arbre généalogique. Les personnes lui sont rattachées (Membership à l'itération 1).
+// Les rôles/permissions de collaboration arrivent à l'itération 6.
+model Tree {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

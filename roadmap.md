@@ -1,0 +1,279 @@
+# Roadmap de développement — Généalogie V1
+
+**Date : 31 août 2026** — Spécification de référence : `plan.md` — Règles de travail : `AGENTS.md`
+
+## 1. Objectif
+
+Construire l'application généalogique V1 par **vertical slices itératives** : à chaque itération, on livre un noyau domaine (logique métier pure en TypeScript) + API (Next.js Route Handlers) + UI testable, avec **rendu vérifiable à chaque étape**. Le modèle de données et les permissions se stabilisent progressivement, sans attendre la fin pour montrer de l'interface.
+
+## 2. Décisions techniques actées (sous réserve de révision documentée)
+
+| Sujet | Décision | Justification |
+|---|---|---|
+| Frontend | Next.js App Router + TypeScript | Monolithe modulaire, rendu rapide à itérer, i18n intégrée |
+| Backend | Next.js Route Handlers (API REST) | Un seul langage, pas de plomberie séparée en V1 |
+| ORM | Prisma | Schéma unique, migrations, abstraction SQLite/Postgres |
+| SGBD | SQLite en dev / Postgres en prod | Zéro configuration en local, migration transparente |
+| Tests | Vitest + Testing Library + Playwright | Vitesse + tests de rendu visuel à chaque itération |
+| Langue UI | Français, couche i18n dès le départ | Multi-langue plus tard sans refactor |
+| Approche | Vertical slices | Le rendu se teste dès l'itération 0 |
+
+## 3. Architecture technique
+
+```
+gen.io/
+├── plan.md                  # spécification (source de vérité métier)
+├── roadmap.md               # ce document (plan de dev + décisions)
+├── AGENTS.md                # règles de travail de l'agent
+├── app/                     # Next.js App Router
+│   ├── (auth)/              # connexion, inscription, récupération
+│   ├── (app)/               # shell authentifié : Arbres, Recherche, Sources, Activité, Paramètres
+│   ├── api/                 # Route Handlers (versionné : /api/v1/...)
+│   └── layout.tsx
+├── src/
+│   ├── lib/
+│   │   ├── domain/          # règles métier pures TS (aucune dépendance framework)
+│   │   ├── dates/           # modèle de dates partielles/intervalles
+│   │   ├── names/           # modèle de noms + normalisation
+│   │   ├── permissions/     # matrice de permissions côté serveur
+│   │   ├── search/          # indexation et recherche normalisée
+│   │   ├── import-export/   # pipeline GEDCOM/JSON/CSV/ZIP
+│   │   ├── audit/           # versionnement + provenance applicative
+│   │   └── db/              # client Prisma
+│   ├── features/            # un dossier par slice verticale
+│   │   ├── trees/
+│   │   ├── persons/
+│   │   ├── relations/
+│   │   ├── events/
+│   │   ├── places/
+│   │   ├── sources/
+│   │   ├── media/
+│   │   ├── collaboration/
+│   │   └── ...
+│   ├── i18n/                # dictionnaires fr (structure prête pour +)
+│   └── test/                # helpers Vitest/RTL communs
+├── prisma/
+│   └── schema.prisma        # schéma unique (SQLite dev / Postgres prod)
+├── e2e/                     # tests Playwright
+│   └── fixtures/            # GEDCOM/JSON/CSV de test
+└── vitest.config.ts, playwright.config.ts, next.config.ts
+```
+
+Principes d'architecture :
+- **Monolithe modulaire** : la logique métier vit dans `src/lib/domain` (pur TS, testable sans base ni HTTP), les API sont des adaptateurs fins.
+- **Toute règle de permission est appliquée côté serveur** ; l'UI ne fait qu'activer/désactiver.
+- **Le modèle de données croît par itération** via les migrations Prisma ; chaque itération ajoute ses entités, jamais de « big bang schema ».
+- **Une entité métier n'est ajoutée que si elle apporte une vraie valeur généalogique** (règle 29 du plan).
+
+## 4. Stratégie de tests
+
+| Niveau | Outil | Cible | Où |
+|---|---|---|---|
+| Unitaire | Vitest | règles métier, dates, noms, permissions, import mapping | `src/**/*.test.ts` |
+| Intégration | Vitest + Supertest (ou handlers) | API + Prisma (base SQLite de test) | `src/**/*.api.test.ts` |
+| Composant | Testing Library | rendu des composants, i18n, états d'erreur | `src/**/*.test.tsx` |
+| E2E | Playwright | parcours utilisateur + rendu réel du navigateur | `e2e/` |
+
+Commandes de test (à faire passer avant de déclarer une itération terminée) :
+
+```bash
+npm run dev            # serveur de dev sur http://localhost:3100 (port 3000 occupé par un autre projet sur la machine)
+npm run lint           # ESLint
+npm test               # Vitest : unitaires + intégration + composants
+npm run test:e2e       # Playwright : E2E + rendu (port 3100)
+npx prisma migrate dev # migrations après évolution du schéma
+```
+
+Règle d'or : **aucune itération ne se termine sans ses tests verts et sans une page réellement consultable dans le navigateur** (`npm run dev`).
+
+## 5. Itérations
+
+Chaque itération suit le canevas : **Objectif → Domaine → API → UI → Tests → Critère de sortie** (le critère décrit ce que vous pouvez constater dans le navigateur).
+
+### Itération 0 — Fondations
+
+- **Objectif** : dépôt fonctionnel, pipeline de test opérationnel, shell d'interface en place.
+- **Domaine** : `User` minimal (id, email), `Tree` minimal (id, name), squelettes des modules.
+- **API** : `GET /api/v1/health`, CRUD `Tree` minimal.
+- **UI** : shell de navigation (Arbres, Recherche, Sources, Activité, Paramètres), page liste d'arbres, i18n fr branchée.
+- **Tests** : smoke E2E (page d'accueil rendue, navigation), 1 test unitaire trivial, config lint vert.
+- **Critère de sortie** : `npm run dev` affiche le shell de navigation ; `npm test` et `npm run test:e2e` passent.
+
+### Itération 1 — Personnes, arbres et noms
+
+- **Objectif** : cœur « une personne est liée à un arbre, pas à un compte » ; modèle de noms culturellement neutre.
+- **Domaine** : `Person`, modèle `Name` (givenNames[], surnameParts[], prefix?, suffix?, displayForm, originalForm), `Membership` (personne ↔ arbre), normalisation des noms (recherche/affichage) **sans détruire la forme originale**.
+- **API** : CRUD `Person`, CRUD `Tree`, ajout/retrait d'une personne à un arbre.
+- **UI** : création d'arbre, fiche personne (Identité), arbre vertical minimal (personnes d'un arbre).
+- **Tests** : unitaires `Name` (displayForm, variantes, particules, suffixes, éléments inconnus) ; API d'intégration CRUD ; E2E « créer arbre → créer personne → visible dans l'arbre » ; test de rendu de la fiche.
+- **Critère de sortie** : vous créez un arbre, ajoutez une personne avec un nom composé, et la voyez dans l'arbre et sa fiche.
+
+### Itération 2 — Relations et familles
+
+- **Objectif** : liens de parenté et unions multiples, familles recomposées, relations incertaines.
+- **Domaine** : `Relation` (+ participation avec `role`, `sequence`), parenté parent/enfant, unions multiples, relation « supposée/incertaine » (degré de certitude) sans fusion silencieuse.
+- **API** : CRUD relations, rattachement parent/enfant.
+- **UI** : vue familiale centrée, affichage des unions multiples et demi-fratries.
+- **Tests** : invariants de cohérence (chaque relation a des participants, pas d'auto-référence), API, E2E « créer couple + enfant → rendu de la famille ».
+- **Critère de sortie** : un arbre affiche une famille recomposée (père, mère, enfant, demi-fratrie).
+
+### Itération 3 — Événements, dates, lieux
+
+- **Objectif** : noyau `Event` + spécialisations, dates partielles/approximatives/intervalles, lieux hiérarchiques.
+- **Domaine** : `Event` (type, date, place?, participants[], description?, sources[]), spécialisations (naissance, mariage, décès, résidence, profession, service militaire…), `EventParticipation` (rôle), modèle de date (`DateValue` : précision jour/mois/année, approximation, intervalle), `Place` (name, type, parentPlace?, historique).
+- **API** : CRUD events, CRUD places.
+- **UI** : onglet Événements de la fiche personne, saisie de date partielle, vue chronologique simple.
+- **Tests** : unitaires du modèle de date (comparaison, formatage, incertitude, intervalles), API, rendu de la chronologie.
+- **Critère de sortie** : vous saisissez naissance (~1800), mariage et décès, et voyez une chronologie correcte et sourcée.
+
+### Itération 4 — Sources, citations, assertions
+
+- **Objectif** : distinction `Source` / `Citation` / `Assertion`, confiance, **contradictions conservées**.
+- **Domaine** : `Source`, `Citation`, `Assertion` (subject, predicate, value, date?, source, citation, confidence UNKNOWN/LOW/MEDIUM/HIGH, notes), règles « une source n'est pas une vérité absolue ».
+- **API** : CRUD sources/citations/assertions, liaison aux événements.
+- **UI** : onglet Sources de la fiche personne, affichage du niveau de confiance et des contradictions.
+- **Tests** : contradiction (2 sources, valeurs différentes, les 2 conservées), API, rendu de l'incertitude.
+- **Critère de sortie** : une date affichée « 1800 (basse confiance) » avec sa source et une version contradictoire conservée.
+
+### Itération 5 — Provenance, versionnement, corbeille
+
+- **Objectif** : provenance applicative, historique, restauration, suppression logique.
+- **Domaine** : `Change` (actor, timestamp, action, object, previousValue?, newValue?, reason?), versionnage automatique des modifications, états `ACTIVE / DELETED / PURGED`, restauration (nouvelle version, jamais de réécriture), suppression logique respectant les dépendances.
+- **API** : historique d'un objet, restauration, suppression/restauration d'un arbre.
+- **UI** : onglet Historique de la fiche personne (qui a modifié quoi, quand), corbeille au niveau arbre.
+- **Tests** : chaque mutation génère un `Change`, restauration réversible, purge distincte de la suppression logique, audit.
+- **Critère de sortie** : vous modifiez une personne, consultez l'historique, puis annulez/restaurez la modification depuis l'UI.
+
+### Itération 6 — Comptes, permissions, confidentialité
+
+- **Objectif** : multi-utilisateurs, permissions **côté serveur**, protection des vivants et données sensibles.
+- **Domaine** : `User` indépendant de `Person` (email, mot de passe haché, sessions, vérification, récupération), rôles `OWNER/ADMIN/CONTRIBUTOR/READER`, permissions (voir, créer, modifier, fusionner, supprimer, exporter, gérer sources, gérer membres), visibilité `PRIVATE / TREE_MEMBERS / PUBLIC`, protection par défaut des personnes vivantes, champ données sensibles.
+- **API** : auth (inscription, connexion, déconnexion, récupération), gestion des membres, middleware de permissions sur **toutes** les routes, filtrage dans les réponses.
+- **UI** : page Paramètres, gestion des membres d'un arbre, badges de confidentialité, pages de connexion.
+- **Tests** : **matrice complète de permissions** (chaque rôle × chaque action × chaque ressource), protection des vivants, refus côté serveur (pas seulement côté UI), E2E multi-comptes.
+- **Critère de sortie** : deux comptes sur le même arbre : le READER voit, le CONTRIBUTOR modifie, un non-membre ne voit rien (y compris en appelant l'API directement).
+
+### Itération 7 — Médias
+
+- **Objectif** : médias attachés aux personnes/événements/sources, respect des permissions.
+- **Domaine** : `Media` (type PHOTO/DOCUMENT/SCAN/AUDIO/VIDEO/PDF/OTHER, mimeType, size, checksum, storageReference, visibility, sensitivity), stockage abstrait (local en dev), distinction original / miniatures / dérivés, un scan peut être une source.
+- **API** : upload, listing, accès filtré par permissions.
+- **UI** : galerie média de la fiche personne, ajout/suppression.
+- **Tests** : upload + checksum, dérivés, filtrage par permissions côté serveur, rendu de la galerie.
+- **Critère de sortie** : vous ajoutez une photo à une personne, elle s'affiche dans la galerie, et un utilisateur sans droit ne peut pas la voir.
+
+### Itération 8 — Recherche
+
+- **Objectif** : recherche globale normalisée (exacte, partielle, variantes) avec filtres combinés, respect des permissions.
+- **Domaine** : indexation normalisée des noms, recherche multi-entités (personnes, relations, événements, lieux, sources, citations, médias, organisations, propriétés), filtres (nom, prénom, date, période, lieu, profession, relation, source, statut, sensibilité, arbre), périmètre par arbre/branche.
+- **API** : `GET /api/v1/search` avec filtres combinés, résultats filtrés par permissions.
+- **UI** : page Recherche, barre de filtres, résultats typés.
+- **Tests** : pertinence (variantes orthographiques), combinaison de filtres, résultats filtrés par permissions, rendu des résultats.
+- **Critère de sortie** : vous retrouvez une personne par un nom orthographié différemment de la source, avec un filtre par période et par arbre.
+
+### Itération 9 — Import / export
+
+- **Objectif** : pipeline complet GEDCOM/JSON/CSV/ZIP, doublons proposés (jamais fusionnés), rollback.
+- **Domaine** : pipeline (analyse → détection format → validation → prévisualisation → mapping → détection doublons → proposition → confirmation → création), `Import` (sourceFile, importedAt, importedBy, importerVersion, mappingVersion), annulation/rollback, export complet/partiel filtré par permissions, rapport des pertes de représentation GEDCOM.
+- **API** : endpoints import/export (async), statut des imports.
+- **UI** : écran d'import avec prévisualisation et validation des doublons, écran d'export (format, périmètre, permissions), rapport de pertes.
+- **Tests** : fixtures GEDCOM valides (multi-generations, unions multiples), mapping fidèle, doublons **proposés et non fusionnés**, rollback d'un import, export filtré par permissions, round-trip.
+- **Critère de sortie** : vous importez un fichier GEDCOM, prévisualisez, confirmez, voyez les personnes/relations, puis ré-exportez le même arbre.
+
+### Itération 10 — Collaboration & notifications
+
+- **Objectif** : commentaires, invitations, notifications, activité.
+- **Domaine** : `Comment` (attaché aux données **sans modifier les faits**), invitations, `Notification` (types INVITATION/MENTION/COMMENT/COLLABORATION/IMPORT_COMPLETED/IMPORT_CONFLICT/MERGE_REVIEW/PERMISSION_CHANGE/EXPORT_COMPLETED/SECURITY_ALERT, canaux in-app/e-mail), `Activity`, regroupement, jamais de divulgation d'une info devenue inaccessible.
+- **API** : commentaires, invitations, notifications (lues/non lues), flux d'activité.
+- **UI** : page Activité, fils de commentaires sur une personne, centre de notifications.
+- **Tests** : commentaire n'altère pas l'assertion, notification à l'invitation/mention, non-divulgation, E2E du parcours collaboratif.
+- **Critère de sortie** : vous invitez un collaborateur, il commente une personne, vous recevez la notification et le commentaire est visible sans modification des faits.
+
+### Itération 11 — Grands arbres & performance
+
+- **Objectif** : naviguer des arbres volumineux sans dégradation.
+- **Domaine** : chargement progressif, branches à la demande, virtualisation, pagination des endpoints.
+- **API** : endpoints paginés pour l'arbre et les recherches.
+- **UI** : arbre virtualisé, expansion/réduction des branches à la demande.
+- **Tests** : générateur de gros arbres (fixtures), test de performance (chargement par paliers), rendu virtualisé, test de régression.
+- **Critère de sortie** : un arbre simulé de plusieurs milliers de personnes se charge par paliers et navigue fluidement.
+
+### Itération 12 — Durcissement RGPD & sauvegardes
+
+- **Objectif** : droits RGPD (accès, rectification, effacement, portabilité), sauvegardes et restauration.
+- **Domaine** : effacement respectant dépendances et conservation légale, portabilité (export complet), registre des traitements, sauvegardes chiffrées, restauration point-in-time, tests de restauration, reprise après sinistre.
+- **API** : endpoints RGPD (export de ses données, suppression de compte sans supprimer les données généalogiques).
+- **UI** : page confidentialité RGPD (accès, rectification, effacement, portabilité, consentement).
+- **Tests** : effacement ne casse pas les données partagées, export de portabilité complet, test de restauration (restaurer puis vérifier), test de confidentialité.
+- **Critère de sortie** : vous pouvez demander l'export de vos données, rectifier, et l'effacement de compte laisse l'arbre partagé intact.
+
+### Itération 13 — Critères d'acceptation & revue finale
+
+- **Objectif** : jeu complet de critères d'acceptation, revue transversale, état prêt pour livraison V1.
+- **Contenu** : rédaction des critères d'acceptation couvrant le modèle métier, les permissions, le versionnement, l'import/export, l'UX, la sécurité et la confidentialité ; revue transversale de la spécification (`plan.md`) pour détecter contradictions/doublons/oublis ; passe E2E complète ; audit des permissions et de la confidentialité ; revue de cohérence finale.
+- **Tests** : suite complète verte (unitaire + intégration + E2E), audit documenté.
+- **Critère de sortie** : checklist V1 du `plan.md` (section 23) parcourue, critères d'acceptation vérifiés, aucun test rouge.
+
+## 6. Décisions reportées / hors V1 (documentées, sans bloquer)
+
+- **Cartographie** (vues géo, frontières historiques, géocodage) → V2. Les `Place` stockent dès le V1 coordonnées et historique de noms pour préparer le terrain.
+- **OCR / IA documentaire** → hors V1. Toute future sortie IA devra rester une **proposition** et non une vérité automatique (règle du plan).
+- **Calendriers historiques avancés** → V2 ; le modèle de dates V1 gère déjà partiels/approximatifs/intervalles.
+- **2FA** → supporté plus tard ; l'architecture auth le permet.
+- **Fusion automatique de personnes** → jamais en V1 ; toujours proposée via détection de doublons (itération 9).
+- **Monétisation** → non décidée ; l'architecture reste volontairement découplée de toute décision de monétisation.
+- **CI/CD production, hébergement, staging** → à mettre en place avant toute mise en prod, en itération 13 au plus tard.
+- **Recherche phonétique, plein texte avancé, recherche géographique** → itération 8 en périmètre, extensions en V2.
+
+## 7. Définition of Done transversale
+
+Une itération est **terminée** quand :
+1. Ses tests sont écrits et passent (`npm test`, `npm run test:e2e`) ;
+2. Le rendu est vérifiable dans le navigateur (`npm run dev`) ;
+3. `npm run lint` est vert ;
+4. Le schéma Prisma est à jour (migration propre) ;
+5. Les décisions prises et décisions reportées sont documentées dans ce fichier.
+
+## 8. Suivi
+
+| Itération | Statut | Notes |
+|---|---|---|
+| 0 — Fondations | ✅ terminée | See below |
+| Design system « Papier & encre » | ✅ terminée | Acté avant l'itération 1, voir §9 |
+| 1 — Personnes, arbres, noms | à faire | |
+| 2 — Relations et familles | à faire | |
+| 3 — Événements, dates, lieux | à faire | |
+| 4 — Sources, citations, assertions | à faire | |
+| 5 — Provenance, versionnement, corbeille | à faire | |
+| 6 — Comptes, permissions, confidentialité | à faire | |
+| 7 — Médias | à faire | |
+| 8 — Recherche | à faire | |
+| 9 — Import / export | à faire | |
+| 10 — Collaboration & notifications | à faire | |
+| 11 — Grands arbres & performance | à faire | |
+| 12 — Durcissement RGPD & sauvegardes | à faire | |
+| 13 — Critères d'acceptation & revue finale | à faire | |
+
+## 9. Journal des décisions d'itération
+
+### Design system — « Papier & encre » (terminée)
+
+- **Direction validée par l'utilisateur** : style épuré mais classe, professionnel et actuel, inspiré des archives et du patrimoine.
+- **Palette** : fond crème lumineux (`--paper: #fbf8f1`), cartes blanches, encre brun chaud (`--ink: #3a332b`), lignes douces (`--line`), accent **ambre doré** (`--accent: #a9822f`). Deux premiers essais rejetés par l'utilisateur : vert profond trop présent, puis ambience trop sombre/triste. **Mode sombre conservé mais opt-in via un interrupteur** : plus d'application automatique via `prefers-color-scheme`.
+- **Bascule clair/sombre** : composant `ThemeToggle` (dans la NavBar) applique `data-theme` sur `<html>` et persiste dans `localStorage`. Un script inline dans le layout racine relit la préférence avant le premier paint (anti-flash), et un `useLayoutEffect` réapplique après le remontage StrictMode en dev (pattern officiel Next.js, doc `preventing-flash-before-hydration`). Les palettes sont définies sous `:root, [data-theme="light"]` et `[data-theme="dark"]` dans `globals.css`.
+- **Typographie** : `Fraunces` (serif) pour titres et marque, `Geist` pour le corps — toutes deux chargées self-hosted via `next/font`.
+- **Tokens** : échelle d'espacement, rayons, ombres douces définis en variables CSS dans `globals.css` (source unique du design system).
+- **Primitives UI** (`src/features/ui/`) : `Button` (primary/ghost), `TextField` (label auto-lié via `useId`), `Card`, `Badge` — chacune avec ses tests de rendu.
+- **Shell** : header sticky avec fond translucide + blur, marque « G » en serif sur pastille ambre, navigation alignée à droite, état actif en ambre doux.
+- **Pages** : entête de page (titre serif + sous-titre), formulaires inline, cartes-liste pour les arbres, état vide soigné.
+- **Tests** : 25 unitaires + 4 E2E verts (dont bascule de thème et persistance après reload), `tsc --noEmit` et `npm run lint` sans erreur.
+- **Versionnage git** : dépôt initialisé (`git init`), commit initial + tag de périmètre avant l'itération 1. Règle de suivi : chaque itération/chantier terminé est marqué ✅ dans ce tableau et recevra un tag git.
+
+### Itération 0 — Fondations (terminée)
+
+- **Port applicatif 3100** : le port 3000 est occupé sur cette machine par un autre projet (« TLS - Gestion des clubs sportifs », serveur `next start`). Notre app tourne donc sur `http://localhost:3100` (dev et Playwright).
+- **Prisma épinglé en v6** : le `prisma@latest` actuel (8.0.0-rc) a un CLI entièrement refondu (contract-first, instable). Décision robuste : rester sur Prisma 6 (workflow classique `schema.prisma` + `migrate dev` + `db push`). À réévaluer lors d'une montée de version planifiée.
+- **Vitest 4 en mode projets** : `environmentMatchGlobs` a été supprimé ; deux projets Vitest sont définis — `unit` (node) et `dom` (jsdom), avec cleanup explicite RTL dans `src/test/setup.ts`.
+- **Base de test séparée** : les tests d'intégration utilisent `prisma/test.db` (créée par `src/test/global-setup.ts` via `prisma db push`), distincte de `prisma/dev.db`.
+- **`prisma.config.ts` supprimé** : retour au chargement classique du `.env` par le CLI Prisma (workflow éprouvé).
+- **Modèle initial** : `User` (id, email) et `Tree` (id, name) minimaux, posés pour la suite ; les relations (membership, rôles) arrivent aux itérations 1 et 6.
