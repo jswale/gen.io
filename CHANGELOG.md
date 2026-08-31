@@ -1,0 +1,125 @@
+# Changelog — Généalogie V1
+
+Toutes les évolutions notables de l'application sont documentées ici, par version.
+Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
+Chaque version correspond à une itération du `roadmap.md` et à un tag git (`iter-N-nom`).
+
+## [En cours] — Itération 6 : Comptes, permissions, confidentialité
+
+### Ajouté
+
+- **Authentification** : inscription, connexion, déconnexion et session courante via `POST/PATCH/DELETE/GET /api/v1/auth`. Mots de passe hachés (scrypt, `node:crypto`), sessions en base (token haché SHA-256), cookie `httpOnly`.
+- **Matrice de permissions** (`src/lib/domain/permissions/permissions.ts`) : rôles `OWNER > ADMIN > CONTRIBUTOR > READER`, actions `view/create/edit/delete/export/manage_sources/manage_members`, appliquée côté serveur.
+- **Modèle de données** : `User` enrichi (`passwordHash`, `displayName`, `status`), `Session`, `TreeMember` (utilisateur ↔ arbre avec rôle). Migration `add_auth_sessions_treemembers`.
+- **Garde de permission** sur toutes les routes API (`/api/v1/trees`, `persons`, `relations`, `events`, `places`, `sources`, `citations`, `assertions`) : 401 si non authentifié, 403 si non membre ou permission insuffisante.
+- **Gestion des membres** : `GET/POST /api/v1/trees/[id]/members` (OWNER/ADMIN uniquement), formulaire d'invitation par e-mail.
+- **Protection des personnes vivantes** : badge « Personne vivante » sur la fiche (`isLiving` déduit de l'absence de décès documenté) et accès aux données limité aux membres de l'arbre.
+- **UI** : page `/connexion` (inscription/connexion), bouton « Se déconnecter » dans la barre de navigation, layout `(app)` protégé.
+
+### Corrigé
+
+- **Redirection post-connexion** : navigation complète (`window.location`) après pose du cookie, pour que le layout serveur relise la session.
+
+### Notes
+
+- Les tests d'intégration existants ont été adaptés : authentification obligatoire via un helper de test (`src/test/auth-helper.ts`).
+- **E2E flaky** : les tests de création d'arbres/personnes sont sensibles au timing sous parallélisme — un helper `createTree` robuste a été ajouté ; quelques runs montrent encore des échecs intermittents à stabiliser.
+
+## [0.6.0] — 2026-08-31 · itération 5 : Provenance, versionnement, corbeille (`iter-5-provenance-versioning-corbeille`)
+
+### Ajouté
+
+- **Versionnement** : modèle `Change` (action `CREATE/UPDATE/DELETE/RESTORE/PURGE`, objet cible, valeurs précédente/nouvelle, auteur, date), enregistré à chaque mutation via `recordChange`.
+- **Suppression logique** : statuts `ACTIVE/DELETED/PURGED` sur `Tree` et `Person` ; corbeille d'arbres (liste active vs `?deleted=1`), restauration d'un arbre.
+- **Historique personne** : `GET /api/v1/persons/[id]/changes` et `POST /api/v1/persons/[id]/restore` (restauration = nouvelle version RESTORE, jamais de réécriture).
+- **UI** : formulaire de modification du nom sur la fiche, chronologie de l'historique avec bouton « Restaurer cette version », corbeille sur la page Arbres.
+
+### Corrigé
+
+- Route de restauration déplacée de `/changes` vers `/restore` (l'UI l'appelait sous la mauvaise URL).
+- Bouton d'édition du nom renommé « Modifier » (ambigu avec « Ajouter » des événements).
+
+### Tests
+
+- 175 unitaires + 9 E2E verts.
+
+## [0.5.0] — 2026-08-31 · itération 4 : Sources, citations, assertions (`iter-4-sources-citations-assertions`)
+
+### Ajouté
+
+- **Modèle** : `Source` (types registre/document/livre/presse/lettre/photo/site/témoignage, référence, dépôt), `Citation` (emplacement précis), `Assertion` (sujet, prédicat, valeur, confiance `UNKNOWN/LOW/MEDIUM/HIGH`, notes).
+- **Contradictions conservées** : deux sources peuvent affirmer des valeurs différentes ; l'UI les groupe par prédicat avec un badge « Contradiction ».
+- **API** : CRUD sources, citations, assertions (personne, source et citation vérifiées dans le même arbre).
+- **UI** : formulaires source + assertion, panneau « Assertions de la personne » avec badges de confiance ; liste des sources sur la page d'un arbre.
+
+### Tests
+
+- 160 unitaires + 8 E2E verts.
+
+## [0.4.0] — 2026-08-31 · itération 3 : Événements, dates, lieux (`iter-3-events-dates-places`)
+
+### Ajouté
+
+- **Dates** : `DateValue`/`DateRange` (partielles, approximatives « vers/avant/après », intervalles), formatage français, tri chronologique.
+- **Événements** : 8 types (naissance, décès, mariage, résidence, profession, militaire, sépulture, autre), rôles de participation, validation.
+- **Lieux** : hiérarchiques (pays → région → ville…), types standardisés.
+- **API** : CRUD événements et lieux.
+- **UI** : formulaire de saisie (année/mois/jour, approximatif, lieu, description) + chronologie triée dans la fiche personne.
+
+### Tests
+
+- 136 unitaires + 7 E2E verts.
+
+## [0.3.0] — 2026-08-31 · itération 2 : Relations et familles (`iter-2-relations-familles`)
+
+### Ajouté
+
+- **Relations** : types `UNION` et `PARENT_CHILD`, participations avec rôle et séquence, certitude, validation (pas d'auto-référence, participants requis).
+- **Vue familiale** : conjoints, enfants communs, demi-fratries (familles recomposées).
+- **API** : CRUD relations, participants vérifiés membres de l'arbre.
+- **UI** : formulaire d'ajout de relation + vue familiale en cartes.
+
+### Tests
+
+- 92 unitaires + 6 E2E verts.
+
+## [0.2.0] — 2026-08-31 · itération 1 : Personnes, arbres et noms (`iter-1-persons-trees-names`)
+
+### Ajouté
+
+- **Modèle de noms** culturellement neutre (prénoms, parties de nom, particule, suffixe, forme originale conservée).
+- **Personnes** liées aux arbres via `Membership` (une personne peut appartenir à plusieurs arbres).
+- **API** : CRUD personnes + ajout/retrait à un arbre.
+- **UI** : page arbre (formulaire + liste verticale), fiche personne (Identité).
+
+### Corrigé
+
+- **URL fonctionnelles** (`iter-1-slugs`) : slugs lisibles (`/arbres/famille-martin`, `/personnes/marie-martin`) remplaçant les IDs uniques dans les URL publiques ; les IDs restent internes à l'API.
+
+### Tests
+
+- 62 unitaires + 5 E2E verts.
+
+## [0.1.0] — 2026-08-31 · itération 0 : Fondations + Design system (`iter-0-design-system`)
+
+### Ajouté
+
+- **Fondations** : shell Next.js App Router (port 3100), CRUD arbre minimal, i18n fr, pipeline de test (Vitest + Testing Library + Playwright).
+- **Design system « Papier & encre »** : palette crème/ambre, typographies Fraunces + Geist, mode clair/sombre opt-in, primitives UI (`Button`, `TextField`, `Card`, `Badge`), header sticky.
+
+### Tests
+
+- 25 unitaires + 4 E2E verts.
+
+---
+
+## Prochaines versions
+
+- [ ] Itération 6 — Comptes, permissions, confidentialité (en cours)
+- [ ] Itération 7 — Médias
+- [ ] Itération 8 — Recherche
+- [ ] Itération 9 — Import / export
+- [ ] Itération 10 — Collaboration & notifications
+- [ ] Itération 11 — Grands arbres & performance
+- [ ] Itération 12 — Durcissement RGPD & sauvegardes
+- [ ] Itération 13 — Critères d'acceptation & revue finale
