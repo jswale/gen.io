@@ -1,0 +1,119 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { NextRequest } from "next/server";
+import { prisma } from "@/lib/db/prisma";
+import { GET } from "@/app/api/v1/search/route";
+import {
+  createTestTree,
+  createTestUser,
+} from "@/test/auth-helper";
+
+let token = "";
+let userId = "";
+
+function search(q: string, extra = ""): NextRequest {
+  return new NextRequest(
+    `http://localhost/api/v1/search?q=${encodeURIComponent(q)}${extra}`,
+    { headers: { Cookie: `genio_session=${token}` } },
+  );
+}
+
+describe("API v1 — recherche", () => {
+  beforeEach(async () => {
+    const user = await createTestUser();
+    token = user.token;
+    userId = user.user.id;
+  });
+
+  afterEach(async () => {
+    await prisma.assertion.deleteMany();
+    await prisma.eventParticipation.deleteMany();
+    await prisma.event.deleteMany();
+    await prisma.source.deleteMany();
+    await prisma.membership.deleteMany();
+    await prisma.person.deleteMany();
+    await prisma.treeMember.deleteMany();
+    await prisma.session.deleteMany();
+    await prisma.tree.deleteMany();
+    await prisma.user.deleteMany();
+  });
+
+  it("retrouve une personne par un nom orthographié différemment", async () => {
+    const tree = await createTestTree(userId);
+    await prisma.person.create({
+      data: {
+        name: {
+          givenNames: ["Élodie"],
+          surnameParts: ["Dupont"],
+          displayForm: "Élodie Dupont",
+          normalized: "elodie dupont",
+        },
+        slug: `elodie-dupont-${Date.now()}`,
+        memberships: { create: [{ treeId: tree.id }] },
+      },
+    });
+
+    const response = await GET(search("elodie dupont"));
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as {
+      results: { type: string; name: string }[];
+    };
+    expect(body.results).toHaveLength(1);
+    expect(body.results[0].name).toBe("Élodie Dupont");
+  });
+
+  it("ne cherche que dans les arbres dont on est membre", async () => {
+    const other = await createTestUser();
+    await createTestTree(other.user.id);
+
+    const response = await GET(search("martin"));
+    const body = (await response.json()) as { results: unknown[] };
+    expect(body.results).toHaveLength(0);
+  });
+
+  it("filtre par arbre (treeId)", async () => {
+    const tree = await createTestTree(userId);
+    await prisma.person.create({
+      data: {
+        name: {
+          givenNames: ["Jean"],
+          surnameParts: ["Martin"],
+          displayForm: "Jean Martin",
+          normalized: "jean martin",
+        },
+        slug: `jean-martin-${Date.now()}`,
+        memberships: { create: [{ treeId: tree.id }] },
+      },
+    });
+
+    const response = await GET(search("jean", `&treeId=${tree.id}`));
+    const body = (await response.json()) as { results: unknown[] };
+    expect(body.results).toHaveLength(1);
+  });
+
+  it("refuse un arbre dont on n'est pas membre", async () => {
+    const other = await createTestUser();
+    const tree = await createTestTree(other.user.id);
+
+    const response = await GET(search("x", `&treeId=${tree.id}`));
+    expect(response.status).toBe(403);
+  });
+
+  it("recherche les sources", async () => {
+    const tree = await createTestTree(userId);
+    await prisma.source.create({
+      data: {
+        treeId: tree.id,
+        title: "Registre paroissial de Paris",
+        slug: `registre-${Date.now()}`,
+        type: "REGISTRY",
+      },
+    });
+
+    const response = await GET(search("paroissial", "&type=source"));
+    const body = (await response.json()) as {
+      results: { type: string; title: string }[];
+    };
+    expect(body.results).toHaveLength(1);
+    expect(body.results[0].type).toBe("source");
+  });
+});

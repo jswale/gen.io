@@ -384,3 +384,27 @@ test("ajouter un média à une personne et le voir dans la galerie", async ({
 
   await expect(gallery.getByText("portrait.txt")).toBeVisible();
 });
+
+test("retrouver une personne via la recherche avec une orthographe différente", async ({
+  page,
+}) => {
+  await login(page);
+  await createTree(page);
+
+  await page.getByLabel("Prénoms").fill("Marie Jeanne");
+  await page.getByLabel("Nom de famille").fill("de La Fontaine");
+  await page.getByRole("button", { name: "Ajouter" }).click();
+  await expect(
+    page.getByTestId("person-list").getByText("Marie Jeanne de La Fontaine"),
+  ).toBeVisible();
+
+  await page.getByRole("link", { name: "Recherche" }).click();
+  await expect(page).toHaveURL(/\/recherche$/);
+
+  await page.getByLabel("Recherche").fill("fontaine");
+  await page.getByRole("button", { name: "Rechercher" }).click();
+
+  const results = page.getByTestId("search-results");
+  await expect(results).toBeVisible();
+  await expect(results.getByText("Marie Jeanne de La Fontaine")).toBeVisible();
+});

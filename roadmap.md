@@ -247,7 +247,7 @@ Une itération est **terminée** quand :
 | 5 — Provenance, versionnement, corbeille | ✅ terminée | See below |
 | 6 — Comptes, permissions, confidentialité | ✅ terminée | See below |
 | 7 — Médias | ✅ terminée | See below |
-| 8 — Recherche | à faire | |
+| 8 — Recherche | ✅ terminée | See below |
 | 9 — Import / export | à faire | |
 | 10 — Collaboration & notifications | à faire | |
 | 11 — Grands arbres & performance | à faire | |
@@ -255,6 +255,14 @@ Une itération est **terminée** quand :
 | 13 — Critères d'acceptation & revue finale | à faire | |
 
 ## 9. Journal des décisions d'itération
+
+### Itération 8 — Recherche (terminée)
+
+- **Domaine** (`src/lib/domain/search/search.ts`) : `tokenize` (normalisation + découpage), `matchScore` (proportion de tokens présents), `matchesFilters` (nom, date, lieu, profession). Réutilise `normalizeForSearch` (insensible aux accents/casse).
+- **API** : `GET /api/v1/search?q=&type=&treeId=` — recherche de personnes (par nom affiché), sources (par titre), événements (participant + type + date). L'utilisateur ne cherche que dans les arbres dont il est membre (sinon 403). Tri par score décroissant.
+- **UI** : `SearchBox` sur `/recherche` — barre de recherche, résultats typés (personne/source/événement), lien vers la fiche personne.
+- **Tests** : 234 unitaires + 11 E2E verts, lint et `tsc` sans erreur. E2E « retrouver une personne avec une orthographe différente (fontaine) ».
+- **Versionnage git** : commit + tag `iter-8-search` + section CHANGELOG.
 
 ### Itération 7 — Médias (terminée)
 

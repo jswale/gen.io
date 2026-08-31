@@ -116,6 +116,17 @@ export const messages = {
     deleted: "Média supprimé.",
     sensitive: "Sensible",
   },
+  search: {
+    title: "Recherche",
+    placeholder: "Ex. : Marie de La Fontaine",
+    submit: "Rechercher",
+    empty: "Saisissez une recherche ou trouvez une personne par son nom.",
+    noResults: "Aucun résultat.",
+    person: "Personne",
+    source: "Source",
+    event: "Événement",
+    inTree: "Arbres",
+  },
   security: {
     livingTitle: "Personnes vivantes",
   },

@@ -4,6 +4,18 @@ Toutes les évolutions notables de l'application sont documentées ici, par vers
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 Chaque version correspond à une itération du `roadmap.md` et à un tag git (`iter-N-nom`).
 
+## [0.9.0] — 2026-09-01 · itération 8 : Recherche (`iter-8-search`)
+
+### Ajouté
+
+- **Recherche normalisée** : `matchScore`/`tokenize` insensibles aux accents et à la casse, réutilisant la normalisation des noms.
+- **API** : `GET /api/v1/search` — personnes (par nom), sources (par titre), événements (participant + type + date), filtres `type` et `treeId`. La recherche est limitée aux arbres dont on est membre (403 sinon), résultats triés par pertinence.
+- **UI** : page `/recherche` avec barre de recherche et résultats typés, lien vers la fiche personne.
+
+### Tests
+
+- 234 unitaires + 11 E2E verts.
+
 ## [0.8.0] — 2026-09-01 · itération 7 : Médias (`iter-7-media`)
 
 ### Ajouté
