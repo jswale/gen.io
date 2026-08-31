@@ -242,7 +242,7 @@ Une itération est **terminée** quand :
 | Design system « Papier & encre » | ✅ terminée | Acté avant l'itération 1, voir §9 |
 | 1 — Personnes, arbres, noms | ✅ terminée | See below |
 | 2 — Relations et familles | ✅ terminée | See below |
-| 3 — Événements, dates, lieux | à faire | |
+| 3 — Événements, dates, lieux | ✅ terminée | See below |
 | 4 — Sources, citations, assertions | à faire | |
 | 5 — Provenance, versionnement, corbeille | à faire | |
 | 6 — Comptes, permissions, confidentialité | à faire | |
@@ -255,6 +255,18 @@ Une itération est **terminée** quand :
 | 13 — Critères d'acceptation & revue finale | à faire | |
 
 ## 9. Journal des décisions d'itération
+
+### Itération 3 — Événements, dates, lieux (terminée)
+
+- **Modèle de dates** (`src/lib/domain/dates/date.ts`) : `DateValue` (year, month?, day?, approximate?, qualifier before/after/around) et `DateRange` (start/end). Formatage français (« 3 mars 1800 », « vers 1800 », « 1800 – 1815 »), comparaison ordonnable et clé de tri par intervalle. Les dates partielles/approximatives/intervalles sont couverts par 18 tests.
+- **Événements** (`src/lib/domain/events/event.ts`) : types `BIRTH/DEATH/MARRIAGE/RESIDENCE/OCCUPATION/MILITARY/BURIAL/OTHER`, rôles `PRIMARY/SPOUSE/WITNESS/OTHER`, `validateEvent` (type/date/rôles/participants en double).
+- **Lieux** (`src/lib/domain/places/place.ts`) : hiérarchiques (`parentPlace`), types `COUNTRY/REGION/DEPARTMENT/CITY/PARISH/VILLAGE/HAMLET/ADDRESS/OTHER`.
+- **Schéma Prisma** : `Place` (treeId, parentPlace auto-référence), `Event` (treeId, type, `date` en Json DateRange, placeId?, description?), `EventParticipation` (rôle). Migration `20260831220830_add_events_places`.
+- **API** : `POST/GET /api/v1/events` (le participant principal devient `PRIMARY`), `GET/DELETE /api/v1/events/[id]`, `POST/GET /api/v1/places`. Validation : participants membres de l'arbre, lieu parent dans le même arbre, date valide.
+- **UI** : formulaire d'ajout d'événement (type, année/mois/jour, approximatif, lieu, description) + **chronologie triée par date** dans la fiche personne. Le formulaire désactive le bouton quand rien n'est saisi (cohérent avec les relations).
+- **Stabilité E2E** : après soumission d'un événement (refresh asynchrone), attendre la désactivation du bouton avant l'étape suivante (même piège que l'itération 2).
+- **Tests** : 136 unitaires + 7 E2E verts, lint et `tsc` sans erreur. E2E « naissance vers 1800 → mariage juin 1820 → décès 1850 → chronologie ordonnée ».
+- **Versionnage git** : commit + tag `iter-3-events-dates-places`.
 
 ### Itération 2 — Relations et familles (terminée)
 

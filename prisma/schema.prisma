@@ -30,6 +30,8 @@ model Tree {
   updatedAt   DateTime     @updatedAt
   memberships Membership[]
   relations   Relation[]
+  events      Event[]
+  places      Place[]
 }
 
 // Une personne généalogique, indépendante du compte utilisateur.
@@ -43,6 +45,7 @@ model Person {
   updatedAt DateTime     @updatedAt
   memberships Membership[]
   participations RelationParticipation[]
+  eventParticipations EventParticipation[]
 }
 
 // Rattachement d'une personne à un arbre (itération 1).
@@ -89,5 +92,58 @@ model RelationParticipation {
   person   Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
 
   @@unique([relationId, personId])
+  @@index([personId])
+}
+
+// Un lieu, hiérarchique et rattaché à un arbre (itération 3).
+model Place {
+  id            String   @id @default(cuid())
+  treeId        String
+  name          String
+  type          String // COUNTRY | REGION | DEPARTMENT | CITY | PARISH | VILLAGE | HAMLET | ADDRESS | OTHER
+  parentPlaceId String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  tree         Tree   @relation(fields: [treeId], references: [id], onDelete: Cascade)
+  parentPlace  Place? @relation("PlaceTree", fields: [parentPlaceId], references: [id], onDelete: SetNull)
+  childPlaces  Place[] @relation("PlaceTree")
+  events       Event[]
+
+  @@index([treeId])
+}
+
+// Un événement (naissance, mariage, décès…) rattaché à un arbre (itération 3).
+// `date` est un JSON DateRange : { start?, end? } avec DateValue
+// (year, month?, day?, approximate?, qualifier?).
+model Event {
+  id          String   @id @default(cuid())
+  treeId      String
+  type        String // BIRTH | DEATH | MARRIAGE | RESIDENCE | OCCUPATION | MILITARY | BURIAL | OTHER
+  date        Json?
+  placeId     String?
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tree           Tree                 @relation(fields: [treeId], references: [id], onDelete: Cascade)
+  place          Place?               @relation(fields: [placeId], references: [id], onDelete: SetNull)
+  participations EventParticipation[]
+
+  @@index([treeId])
+}
+
+// Participation d'une personne à un événement, avec son rôle.
+model EventParticipation {
+  id        String   @id @default(cuid())
+  eventId   String
+  personId  String
+  role      String // PRIMARY | SPOUSE | WITNESS | OTHER
+  createdAt DateTime @default(now())
+
+  event  Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  person Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, personId])
   @@index([personId])
 }

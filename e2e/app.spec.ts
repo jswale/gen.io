@@ -153,3 +153,64 @@ test("créer une famille recomposée (union, enfants, demi-fratrie)", async ({
   await expect(familyView.getByText("Enfants")).toBeVisible();
   await expect(familyView.getByText("Demi-frères et sœurs")).toBeVisible();
 });
+
+test("saisir naissance, mariage et décès → chronologie sourcée", async ({
+  page,
+}) => {
+  await page.goto("/arbres");
+
+  const treeName = `Arbre dates E2E ${Date.now()}`;
+  await page.getByLabel("Nom de l'arbre").fill(treeName);
+  await page.getByRole("button", { name: "Créer" }).click();
+  await expect(page.getByText(treeName)).toBeVisible();
+
+  await page.getByRole("link", { name: new RegExp(treeName) }).click();
+  await expect(page).toHaveURL(/\/arbres\/[^/]+$/);
+
+  await page.getByLabel("Prénoms").fill("Auguste");
+  await page.getByLabel("Nom de famille").fill("Renaud");
+  await page.getByRole("button", { name: "Ajouter" }).click();
+  await expect(
+    page.getByTestId("person-list").getByText("Auguste Renaud"),
+  ).toBeVisible();
+
+  await page.getByTestId("person-list").getByText("Auguste Renaud").click();
+  await expect(page).toHaveURL(/\/personnes\/[^/]+$/);
+
+  async function addEvent(typeLabel: string, year: string, month?: string) {
+    await page.getByLabel("Type d'événement").selectOption({ label: typeLabel });
+    await page.getByLabel("Année").fill(year);
+    if (month) {
+      await page.getByLabel("Mois").selectOption({ label: month });
+    }
+    await page.getByRole("button", { name: "Ajouter" }).click();
+    await expect(
+      page.getByRole("button", { name: "Ajouter" }),
+    ).toBeDisabled();
+  }
+
+  // naissance approximative vers 1800
+  await page.getByLabel("Type d'événement").selectOption({ label: "Naissance" });
+  await page.getByLabel("Année").fill("1800");
+  await page.getByLabel("Approximative").check();
+  await page.getByRole("button", { name: "Ajouter" }).click();
+  await expect(
+    page.getByRole("button", { name: "Ajouter" }),
+  ).toBeDisabled();
+
+  // mariage en juin 1820
+  await addEvent("Mariage", "1820", "juin");
+
+  // décès en 1850
+  await addEvent("Décès", "1850");
+
+  const timeline = page.getByTestId("timeline");
+  await expect(timeline).toBeVisible();
+  await expect(timeline.getByText("vers 1800")).toBeVisible();
+  await expect(timeline.getByText("juin 1820")).toBeVisible();
+  await expect(timeline.getByText("1850")).toBeVisible();
+
+  // ordre chronologique : naissance puis mariage puis décès
+  const order = await timeline.locator(".timeline-date").allTextContents();
+  expect(order).toEqual(["vers 1800", "juin 1820", "1850"]);
+});
