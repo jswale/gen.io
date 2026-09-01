@@ -251,10 +251,19 @@ Une itération est **terminée** quand :
 | 9 — Import / export | ✅ terminée | See below |
 | 10 — Collaboration & notifications | ✅ terminée | See below |
 | 11 — Grands arbres & performance | ✅ terminée | See below |
-| 12 — Durcissement RGPD & sauvegardes | à faire | |
+| 12 — Durcissement RGPD & sauvegardes | ✅ terminée | See below |
 | 13 — Critères d'acceptation & revue finale | à faire | |
 
 ## 9. Journal des décisions d'itération
+
+### Itération 12 — Durcissement RGPD & sauvegardes (terminée)
+
+- **Domaine** (`src/lib/domain/rgpd/rgpd.ts`) : `buildPortability` (export JSON des données utilisateur), `deletionStrategy` (purge des arbres si aucun partage, sinon conservation).
+- **API** : `GET /api/v1/rgpd/portability` (téléchargement de portabilité), `DELETE /api/v1/rgpd` (suppression de compte : sessions/commentaires/activités/notifications/membres supprimés ; les arbres partagés restent, les arbres orphelins sont purgés).
+- **UI** : page `/parametres` avec `RgpdPanel` — export des données, suppression de compte en deux temps (confirmation).
+- **Sauvegardes** : documentées dans le roadmap (hors code) — base SQLite + `.storage/` à sauvegarder ; la restauration point-in-time repose sur les migrations Prisma.
+- **Tests** : 273 unitaires + 13 E2E verts, lint et `tsc` sans erreur. Tests RGPD : portabilité, compte supprimé sans détruire les arbres partagés, purge des arbres orphelins.
+- **Versionnage git** : commit + tag `iter-12-rgpd-backups` + section CHANGELOG.
 
 ### Itération 11 — Grands arbres & performance (terminée)
 

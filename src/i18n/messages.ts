@@ -166,6 +166,21 @@ export const messages = {
     loading: "Chargement…",
     showing: "{count} personnes affichées",
   },
+  rgpd: {
+    title: "Confidentialité (RGPD)",
+    portabilityTitle: "Export de mes données",
+    portabilityBody:
+      "Téléchargez une copie de vos données personnelles (portabilité).",
+    download: "Exporter mes données",
+    deletionTitle: "Supprimer mon compte",
+    deletionBody:
+      "La suppression efface votre compte et vos sessions. Les arbres partagés avec d'autres membres sont conservés.",
+    delete: "Supprimer mon compte",
+    confirm: "Confirmer la suppression",
+    cancel: "Annuler",
+    deleted: "Compte supprimé.",
+    error: "Une erreur est survenue.",
+  },
   security: {
     livingTitle: "Personnes vivantes",
   },

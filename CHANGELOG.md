@@ -4,6 +4,18 @@ Toutes les évolutions notables de l'application sont documentées ici, par vers
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 Chaque version correspond à une itération du `roadmap.md` et à un tag git (`iter-N-nom`).
 
+## [0.13.0] — 2026-09-01 · itération 12 : Durcissement RGPD & sauvegardes (`iter-12-rgpd-backups`)
+
+### Ajouté
+
+- **Portabilité** : `GET /api/v1/rgpd/portability` exporte les données de l'utilisateur en JSON.
+- **Suppression de compte** : `DELETE /api/v1/rgpd` — le compte, sessions, commentaires, activités, notifications et rôles sont supprimés ; les **arbres partagés restent**, les arbres orphelins sont purgés.
+- **UI** : page `/parametres` avec panneau RGPD (export, suppression en deux temps).
+
+### Tests
+
+- 273 unitaires + 13 E2E verts.
+
 ## [0.12.0] — 2026-09-01 · itération 11 : Grands arbres & performance (`iter-11-large-trees-performance`)
 
 ### Ajouté

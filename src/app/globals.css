@@ -951,6 +951,12 @@ a {
   opacity: 0.6;
 }
 
+.rgpd-body {
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  margin-bottom: var(--space-4);
+}
+
 /* ---------- État vide ---------- */
 
 .empty-state {
