@@ -250,11 +250,19 @@ Une itération est **terminée** quand :
 | 8 — Recherche | ✅ terminée | See below |
 | 9 — Import / export | ✅ terminée | See below |
 | 10 — Collaboration & notifications | ✅ terminée | See below |
-| 11 — Grands arbres & performance | à faire | |
+| 11 — Grands arbres & performance | ✅ terminée | See below |
 | 12 — Durcissement RGPD & sauvegardes | à faire | |
 | 13 — Critères d'acceptation & revue finale | à faire | |
 
 ## 9. Journal des décisions d'itération
+
+### Itération 11 — Grands arbres & performance (terminée)
+
+- **Pagination par curseur** (`src/lib/domain/pagination/pagination.ts`) : `parsePageParams` (cursor + take borné), `paginate` (items + nextCursor + hasMore). Le curseur (createdAt) reste stable même si des données sont ajoutées en cours de lecture.
+- **API** : `GET /api/v1/trees/[id]/persons?cursor=&take=` — liste paginée des personnes d'un arbre, protégée par permission.
+- **UI** : `PaginatedPersonList` (client) sur la page arbre — chargement progressif par paliers de 50, bouton « Charger plus », compteur de personnes. `refreshKey` (nb de personnes) déclenche le re-fetch après un ajout.
+- **Tests** : 265 unitaires + 13 E2E verts, lint et `tsc` sans erreur. Test de parcours complet des pages (7 personnes → 3 pages).
+- **Versionnage git** : commit + tag `iter-11-large-trees-performance` + section CHANGELOG.
 
 ### Itération 10 — Collaboration & notifications (terminée)
 

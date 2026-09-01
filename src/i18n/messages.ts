@@ -161,6 +161,11 @@ export const messages = {
     error: "Une erreur est survenue.",
     actorOn: "par {actor}",
   },
+  pagination: {
+    loadMore: "Charger plus",
+    loading: "Chargement…",
+    showing: "{count} personnes affichées",
+  },
   security: {
     livingTitle: "Personnes vivantes",
   },

@@ -8,7 +8,7 @@ import { hashToken } from "@/lib/security/password";
 import { SESSION_COOKIE } from "@/lib/security/auth";
 import { can, PERMISSIONS, type TreeRole } from "@/lib/domain/permissions/permissions";
 import { CreatePersonForm } from "@/features/persons/CreatePersonForm";
-import { PersonList } from "@/features/persons/PersonList";
+import { PaginatedPersonList } from "@/features/persons/PaginatedPersonList";
 import { CreateRelationForm } from "@/features/relations/CreateRelationForm";
 import { FamilyView } from "@/features/relations/FamilyView";
 import { SourceList } from "@/features/sources/SourceList";
@@ -120,7 +120,7 @@ export default async function TreeDetailPage({
         <p className="page-subtitle">{messages.trees.personsTitle}</p>
       </header>
       <CreatePersonForm treeId={tree.id} />
-      <PersonList persons={persons} />
+      <PaginatedPersonList treeId={tree.id} refreshKey={persons.length} />
 
       <h2 className="section-title">{messages.sources.treeSourcesTitle}</h2>
       <SourceList

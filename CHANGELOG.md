@@ -4,6 +4,17 @@ Toutes les évolutions notables de l'application sont documentées ici, par vers
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 Chaque version correspond à une itération du `roadmap.md` et à un tag git (`iter-N-nom`).
 
+## [0.12.0] — 2026-09-01 · itération 11 : Grands arbres & performance (`iter-11-large-trees-performance`)
+
+### Ajouté
+
+- **Pagination par curseur** : `parsePageParams`/`paginate` (stable sous ajouts), `GET /api/v1/trees/[id]/persons?cursor=&take=`.
+- **UI** : liste paginée avec chargement progressif (palier de 50), bouton « Charger plus », compteur de personnes.
+
+### Tests
+
+- 265 unitaires + 13 E2E verts.
+
 ## [0.11.0] — 2026-09-01 · itération 10 : Collaboration & notifications (`iter-10-collaboration-notifications`)
 
 ### Ajouté
