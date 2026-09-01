@@ -780,77 +780,79 @@ Ne pas commencer par une interface graphique complète avant stabilisation du mo
 
 # 23. Checklist V1
 
+État au 1er septembre 2026 (fin des itérations) : cases cochées = implémenté et testé.
+
 ## Données
 
-- [ ] Person ≠ User
-- [ ] Personnes liées aux arbres
-- [ ] Noms culturellement neutres
-- [ ] Formes originales conservées
-- [ ] Dates incertaines
-- [ ] Lieux historiques
-- [ ] Événements spécialisés
-- [ ] Assertions
-- [ ] Contradictions
-- [ ] Sources/Citations distinctes
+- [x] Person ≠ User
+- [x] Personnes liées aux arbres
+- [x] Noms culturellement neutres
+- [x] Formes originales conservées
+- [x] Dates incertaines
+- [ ] Lieux historiques (coordonnées/historique de noms → V2 ; hiérarchie implémentée)
+- [x] Événements spécialisés
+- [x] Assertions
+- [x] Contradictions
+- [x] Sources/Citations distinctes
 
 ## Historique
 
-- [ ] Provenance documentaire
-- [ ] Provenance applicative
-- [ ] Versionnement
-- [ ] Restauration
-- [ ] Fusion traçable
-- [ ] Corbeille
-- [ ] Purge contrôlée
+- [ ] Provenance documentaire (imports tracés, pas encore de lien source→fait systématique)
+- [x] Provenance applicative
+- [x] Versionnement
+- [x] Restauration
+- [ ] Fusion traçable (détection de doublons proposée, fusion manuelle → V2)
+- [x] Corbeille
+- [x] Purge contrôlée (RGPD)
 
 ## Sécurité
 
-- [ ] Permissions serveur
-- [ ] Données sensibles protégées
-- [ ] Personnes vivantes protégées
-- [ ] Médias protégés
-- [ ] Exports filtrés
-- [ ] Recherche filtrée
-- [ ] Audit
-- [ ] Chiffrement
+- [x] Permissions serveur
+- [x] Données sensibles protégées (badge vivant, accès membres)
+- [x] Personnes vivantes protégées
+- [x] Médias protégés (fichiers hors base, servis sous permission)
+- [x] Exports filtrés (permission EXPORT)
+- [x] Recherche filtrée (arbres membres uniquement)
+- [x] Audit (Changes)
+- [ ] Chiffrement au repos (hors périmètre V1 local ; transit HTTPS à la mise en prod)
 
 ## Interopérabilité
 
-- [ ] GEDCOM import
-- [ ] GEDCOM export
-- [ ] JSON
-- [ ] CSV
-- [ ] ZIP
-- [ ] Prévisualisation
-- [ ] Rollback
+- [x] GEDCOM import
+- [x] GEDCOM export
+- [x] JSON
+- [x] CSV
+- [ ] ZIP (bundling multi-fichiers → V2)
+- [x] Prévisualisation
+- [x] Rollback
 
 ## Collaboration
 
-- [ ] Rôles
-- [ ] Permissions
-- [ ] Conflits concurrents
-- [ ] Historique
-- [ ] Commentaires
-- [ ] Invitations
+- [x] Rôles
+- [x] Permissions
+- [ ] Conflits concurrents (versionnement, résolution → V2)
+- [x] Historique
+- [x] Commentaires
+- [ ] Invitations (ajout par e-mail de comptes existants ; envoi d'e-mail → V2)
 
 ## Médias
 
-- [ ] Originaux
-- [ ] Dérivés
-- [ ] Checksum
-- [ ] Métadonnées
-- [ ] Stockage abstrait
-- [ ] Confidentialité
+- [x] Originaux
+- [ ] Dérivés (miniatures → V2)
+- [x] Checksum
+- [ ] Métadonnées (EXIF → V2)
+- [x] Stockage abstrait
+- [x] Confidentialité
 
 ## UX
 
-- [ ] Responsive
-- [ ] Recherche
-- [ ] Arbre
-- [ ] Fiche personne
-- [ ] Chronologie
-- [ ] Incertitude
-- [ ] Accessibilité
+- [x] Responsive
+- [x] Recherche
+- [x] Arbre
+- [x] Fiche personne
+- [x] Chronologie
+- [x] Incertitude
+- [ ] Accessibilité avancée (audit complet → V2 ; focus visible et labels présents)
 
 # 24. État du transfert
 

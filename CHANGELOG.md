@@ -4,6 +4,17 @@ Toutes les évolutions notables de l'application sont documentées ici, par vers
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 Chaque version correspond à une itération du `roadmap.md` et à un tag git (`iter-N-nom`).
 
+## [1.0.0] — 2026-09-01 · itération 13 : Critères d'acceptation & revue finale (`iter-13-acceptance-final`)
+
+### Ajouté
+
+- **Critères d'acceptation** : jeu transversal dans `acceptance.md` couvrant le modèle métier, les permissions, le versionnement, l'import/export, l'UX, la sécurité/confidentialité et la performance.
+- **Checklist V1** : parcourue dans `plan.md` §23 (implémenté vs réservé V2).
+
+### Tests
+
+- 273 unitaires + 13 E2E verts (2 runs successifs), lint et `tsc` sans erreur — aucun test rouge.
+
 ## [0.13.0] — 2026-09-01 · itération 12 : Durcissement RGPD & sauvegardes (`iter-12-rgpd-backups`)
 
 ### Ajouté
@@ -193,10 +204,4 @@ Chaque version correspond à une itération du `roadmap.md` et à un tag git (`i
 
 ## Prochaines versions
 
-- [ ] Itération 7 — Médias
-- [ ] Itération 8 — Recherche
-- [ ] Itération 9 — Import / export
-- [ ] Itération 10 — Collaboration & notifications
-- [ ] Itération 11 — Grands arbres & performance
-- [ ] Itération 12 — Durcissement RGPD & sauvegardes
-- [ ] Itération 13 — Critères d'acceptation & revue finale
+- [ ] V2 — Lieux historiques (coordonnées, historique de noms), fusion de personnes, ZIP, invitations par e-mail, dérivés médias, métadonnées EXIF, conflits concurrents, accessibilité avancée, cartographie

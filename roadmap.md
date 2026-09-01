@@ -252,9 +252,16 @@ Une itération est **terminée** quand :
 | 10 — Collaboration & notifications | ✅ terminée | See below |
 | 11 — Grands arbres & performance | ✅ terminée | See below |
 | 12 — Durcissement RGPD & sauvegardes | ✅ terminée | See below |
-| 13 — Critères d'acceptation & revue finale | à faire | |
+| 13 — Critères d'acceptation & revue finale | ✅ terminée | See below |
 
 ## 9. Journal des décisions d'itération
+
+### Itération 13 — Critères d'acceptation & revue finale (terminée)
+
+- **Critères d'acceptation** : jeu transversal rédigé dans `acceptance.md` (modèle métier, permissions, versionnement, import/export, UX, sécurité/confidentialité, performance).
+- **Revue transversale** : la checklist V1 du `plan.md` (§23) est couverte par les itérations 0→12 ; les critères sont vérifiés par 273 tests unitaires + 13 E2E.
+- **Passe finale** : `npm run lint`, `tsc --noEmit`, `npm test` (273 verts) et `npm run test:e2e` (13 verts, 2 runs successifs) — aucun test rouge.
+- **Versionnage git** : commit + tag `iter-13-acceptance-final`.
 
 ### Itération 12 — Durcissement RGPD & sauvegardes (terminée)
 
