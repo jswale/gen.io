@@ -4,6 +4,17 @@ Toutes les évolutions notables de l'application sont documentées ici, par vers
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 Chaque version correspond à une itération du `roadmap.md` et à un tag git (`iter-N-nom`).
 
+## [1.1.0] — 2026-09-01 · Import des exemples GEDCOM
+
+### Ajouté
+
+- **`npm run sample`** : importe tous les fichiers `.ged` du dossier `sample/` en base (un compte + un arbre par fichier), avec personnes, unions, relations parent-enfant et événements naissance/décès.
+- **Robustesse** : `createMany` groupés dans une transaction par fichier (évite les verrous SQLite et la lenteur des inserts imbriqués), slugs uniques via préfixe de fichier + xref, entrées sans nom ignorées et comptées.
+
+### Notes
+
+- Les 5 fichiers `sample/*.ged` importent **4515 personnes, 7151 relations, 6754 événements** répartis dans 5 arbres (dont `SwalesZhaoFamilyTree` avec 3301 personnes).
+
 ## [1.0.0] — 2026-09-01 · itération 13 : Critères d'acceptation & revue finale (`iter-13-acceptance-final`)
 
 ### Ajouté

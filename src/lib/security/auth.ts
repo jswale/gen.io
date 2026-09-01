@@ -4,10 +4,23 @@ import { hashToken, generateToken } from "@/lib/security/password";
 
 export const SESSION_COOKIE = "genio_session";
 const SESSION_TTL_DAYS = 30;
+const SESSION_TTL_REMEMBER_DAYS = 30;
+const SESSION_TTL_SHORT_MS = 24 * 3600 * 1000; // 24h sans « se souvenir de moi »
 
-export async function createSession(userId: string): Promise<string> {
+export type SessionOptions = {
+  /** true = session longue (30 j), false = session de courte durée (24 h). */
+  remember?: boolean;
+};
+
+export async function createSession(
+  userId: string,
+  options: SessionOptions = {},
+): Promise<string> {
   const token = generateToken();
-  const expiresAt = new Date(Date.now() + SESSION_TTL_DAYS * 24 * 3600 * 1000);
+  const ttlMs = options.remember === false
+    ? SESSION_TTL_SHORT_MS
+    : SESSION_TTL_REMEMBER_DAYS * 24 * 3600 * 1000;
+  const expiresAt = new Date(Date.now() + ttlMs);
   await prisma.session.create({
     data: { userId, tokenHash: hashToken(token), expiresAt },
   });

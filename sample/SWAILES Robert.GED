@@ -1,0 +1,393 @@
+0 HEAD
+1 SOUR FTW
+2 VERS Family Tree Maker (16.0.350)
+2 NAME Family Tree Maker for Windows
+2 CORP MyFamily.com, Inc.
+3 ADDR 360 W 4800 N
+4 CONT Provo, UT 84604
+3 PHON (801) 705-7000
+1 DEST FTW
+1 DATE 1 JAN 2009
+1 CHAR ANSI
+1 SUBM Unknown
+1 FILE C:\Documents and Settings\Judy\My Documents\Geneology\Maternal\Swailes\Swailes.GED
+1 GEDC
+2 VERS 5.5
+2 FORM LINEAGE-LINKED
+1 _SCHEMA
+2 INDI
+3 _FA1
+4 LABL Fact 1
+3 _FA2
+4 LABL Fact 2
+3 _FA3
+4 LABL Fact 3
+3 _FA4
+4 LABL Fact 4
+3 _FA5
+4 LABL Fact 5
+3 _FA6
+4 LABL Fact 6
+3 _FA7
+4 LABL Fact 7
+3 _FA8
+4 LABL Fact 8
+3 _FA9
+4 LABL Fact 9
+3 _FA10
+4 LABL Fact 10
+3 _FA11
+4 LABL Fact 11
+3 _FA12
+4 LABL Fact 12
+3 _FA13
+4 LABL Fact 13
+3 _MREL
+4 LABL Relationship to Mother
+3 _FREL
+4 LABL Relationship to Father
+2 FAM
+3 _FA1
+4 LABL Marriage fact
+3 _FA2
+4 LABL Fact 2
+3 _MSTAT
+4 LABL Marriage Beginning Status
+3 _MEND
+4 LABL Marriage Ending Status
+0 @I003@ INDI
+1 NAME Catherine /Sweeney/
+1 SEX F
+1 BIRT
+2 DATE 4 NOV 1894
+2 PLAC Falkirk, Scotland
+2 SOUR @S4620@
+1 DEAT
+2 DATE 17 JUN 1958
+2 PLAC Victoria, BC, Canada
+1 FAMS @F1@
+1 NOTE @NI003@
+0 @NI003@ NOTE
+1 CONC 1907 Immigration
+1 CONT 1908 lived at 302 Higgins Winnipeg source Henderson Directory
+1 CONT 1908 Clerk T. Eaton Co source - Henderson Directory
+1 CONT 1910 Labeller Foley Bros Larson & Co. - source Henderson Directory
+1 CONT 1910 lived at 79 Pacific - source Henderson Directory
+1 CONT 1912 Cashier Unique Theatre lived at 3 Gordon Block
+1 CONT 1913 Manitoba Government Telephone - source paper receipt
+1 CONT 1945 Grandma Sweeney dies and had been living with Kay and George (where d
+1 CONC id this info come from???) 
+1 CONT 1946 daughter Irene marries
+1 CONT 1946? moves to Victoria
+1 CONT 1947 338 Davida Street Victoria, BC Canada
+1 CONT
+1 CONT Buried at Chapel Lawn Cemetery,  Winnipeg, Manitoba Canada
+1 CONT
+1 CONT
+1 CONT Marriage 
+1 CONT 20th day of April 1914 at Church of the Immaculate Conception in the Provi
+1 CONC nce of Manitoba, Canada, there was solemnized the Marriage of Kenneth R
+1 CONC oy Dusang son of Benjamin Aristide Dusang and of Sarah Ann Hayden to Cathe
+1 CONC rine Sweeney daughter of Thomas Sweeney and of Jane Doherty.  
+1 CONT Witnesses: Maurice Doiron and Hazel Dusang - Source Immaculate Concepti
+1 CONC on records.
+0 @I011@ INDI
+1 NAME George Frampton /Swailes/
+1 SEX M
+1 BIRT
+2 DATE 17 MAY 1890
+2 PLAC King Street Yeadon, York, England
+1 DEAT
+2 DATE 13 SEP 1968
+2 PLAC Winnipeg, Manitoba, Canada
+1 FAMS @F1@
+1 FAMC @F2@
+1 NOTE @NI011@
+0 @NI011@ NOTE
+1 CONC Winnipeg City Directory
+1 CONT 1920 -Emp Western Packing living at 378 Graham
+1 CONT 1925 -Forman W. Packers 739 Elgin
+1 CONT
+1 CONT 1958 - 2033 Milton Street Victoria - source Henderson Directory equilv.  
+1 CONT
+1 CONT
+1 CONT 1915 Attestation Paper
+1 CONT Next of kin: Robert Swailes 10a Armley Hythe, Leeds
+1 CONT DOB: 17 May 1880  (incorrect)
+1 CONT Trade: Musician
+1 CONT Marital status: unmarried
+1 CONT Death Announcement details
+1 CONT 1912 - immigrated
+1 CONT 1913 - joined Musicians Union
+1 CONT 1915 - Joined Army
+1 CONT Worked for Western Packers
+1 CONT Owner of Butcher Shop
+1 CONT
+1 CONT Siblings:
+1 CONT Harry ( Victoria)
+1 CONT Donovan (Wpg)
+1 CONT Florence (Scarbourough, England)1958 - 2033 Milton Street Victoria - sour
+1 CONC ce Henderson Directory equilv.  
+1 CONT
+0 @I146@ INDI
+1 NAME Robert (Swales) /Swailes/
+1 SEX M
+1 BIRT
+2 DATE ABT 1865
+2 PLAC Rawdon, Yorkshire, England
+2 SOUR @S3041@
+1 FAMS @F2@
+1 NOTE @NI146@
+0 @NI146@ NOTE
+1 CONC Woolen Power Loom overlooker - source George's birth record
+1 CONT lived on King street, Yeadon
+1 CONT
+1 CONT Married September quarter (Sept, Oct, Nov ) 1886
+1 CONT All of the children's info taken from 1901 UK Census 
+1 CONT Hunslet Road 
+1 CONT
+1 CONT 1891 UK Census - Hunslet, Leeds
+1 CONT Swales: Robert (26) Manager Cloth Weaving born Yorks Rawdon
+1 CONT Louisa (28) born Riddletown, Dorset
+1 CONT Harry (3)  Yeadon, Yorks
+1 CONT George F. (10 mon) Yeadon, Yorks
+1 CONT Mary J. Frampton sister born Riddletown, Dorset   - should be sister in l
+1 CONC aw to head
+1 CONT William H. French - boarder
+1 CONT
+1 CONT
+1 CONT 1901 UK Census
+1 CONT
+1 CONT Robert Swales
+1 CONT Age:36 
+1 CONT Estimated Birth Year:abt 1865
+1 CONT Relation:Head 
+1 CONT Spouse's Name:Louise
+1 CONT Gender:Male
+1 CONT Where born:Rawdon, Yorkshire, England
+1 CONT 
+1 CONT Civil Parish:Hunslet 
+1 CONT Ecclesiastical parish:St Jude 
+1 CONT County/Island:Yorkshire 
+1 CONT Country:England 
+1 CONT
+1 CONT NameAge
+1 CONT Ada Addy   17 servant
+1 CONT Donovan Swales  8 
+1 CONT Florence L Swales  3 
+1 CONT George T Swales  11 
+1 CONT Harry W Swales  13 
+1 CONT Louise Swales  38 
+1 CONT Robert Swales  36 
+1 CONT Robert B Swales 5 
+1 CONT Rose Swales 3 months 
+0 @I147@ INDI
+1 NAME Louise /Frampton/
+1 SEX F
+1 BIRT
+2 DATE ABT 1863
+2 PLAC Reddletown,Dorset, England
+2 SOUR @S3041@
+1 FAMS @F2@
+1 NOTE @NI147@
+0 @NI147@ NOTE
+1 CONC Reddletown could be, Puddletown, Dorset, England
+0 @I149@ INDI
+1 NAME Harry Wilson /Swailes/
+1 SEX M
+1 BIRT
+2 DATE ABT 1888
+2 PLAC Yeadon, Yorkshire, England
+1 FAMS @F3@
+1 FAMC @F2@
+1 NOTE @NI149@
+0 @NI149@ NOTE
+1 CONC Harry's middle name and marriage details are a guess.  I found a marria
+1 CONC ge for a Harry Wilson Swailes and Nellie Croft and thought it might be Geo
+1 CONC rge's brother.
+1 CONT
+1 CONT Vital Event Death Registration
+1 CONT
+1 CONT Name:     Harry Wilson Swailes
+1 CONT
+1 CONT Event Date:     1977 5 29 (Yr/Mo/Day)
+1 CONT Age:            89
+1 CONT Gender:         male
+1 CONT Event Place:    Victoria
+1 CONT                              
+1 CONT Reg. Number:    1977-09-008360
+1 CONT B.C. Archives Microfilm Number:  B13577
+1 CONT GSU Microfilm Number: 2050948
+1 CONT
+0 @I150@ INDI
+1 NAME Donovan /Swailes/
+1 SEX M
+1 BIRT
+2 DATE ABT 1892
+2 PLAC Leeds, Yorkshire, England
+2 SOUR @S3057@
+1 DEAT
+2 DATE 10 DEC 1984
+2 PLAC Victoria, BC, Canada
+1 FAMC @F2@
+1 NOTE @NI150@
+0 @NI150@ NOTE
+1 CONC Winnipeg City Directory
+1 CONT 1925 -Musician Walker Theatre living at 29 McPhillips
+1 CONT
+1 CONT From Donovan's obituary
+1 CONT Wife- Mary (Mamie)
+1 CONT Daughter- Shirley Peterson of Qualicum
+1 CONT Grandaughters - Nancy Johnson of Lantzville, Donna Hayward of Courtney a
+1 CONC nd Sheryl Peterson of Vancouver
+1 CONT
+1 CONT Saw active service WW1 in the Australian Navy before coming to Canada in 1
+1 CONC 920
+1 CONT
+1 CONT Vital Event Death Registration
+1 CONT
+1 CONT Name:     Donovan Swailes
+1 CONT
+1 CONT Event Date:     1984 12 10 (Yr/Mo/Day)
+1 CONT Age:            92
+1 CONT Gender:         male
+1 CONT Event Place:    View Royal
+1 CONT                              
+1 CONT Reg. Number:    1984-09-020049
+1 CONT B.C. Archives Microfilm Number:  B13644
+1 CONT GSU Microfilm Number: 2073302
+1 CONT
+0 @I151@ INDI
+1 NAME Florence Louise /Swailes/
+1 SEX F
+1 BIRT
+2 DATE ABT 1898
+2 PLAC Hunslet, York, England
+2 SOUR @S3057@
+1 FAMC @F2@
+1 NOTE @NI151@
+0 @NI151@ NOTE
+1 CONC according to her brother Robert's obit 6 June 1968 she "now" lives in Scar
+1 CONC borough England.  
+0 @I152@ INDI
+1 NAME Robert Blatchford /Swailes/
+1 SEX M
+1 BIRT
+2 DATE ABT 1898
+2 PLAC Hunslet, York, England
+1 DEAT
+2 DATE 6 JUN 1968
+2 PLAC Shaughnessy Vetern's Hospital, Vancouver, BC, Canada
+1 FAMS @F4@
+1 FAMC @F2@
+1 NOTE @NI152@
+0 @NI152@ NOTE
+1 CONC Obit
+1 CONT Born in Leeds England named after the famous socialist editor of the Clari
+1 CONC os, Robert Blatchford.  He served overseas in WW1 in the Royal Army Servi
+1 CONC ce Corps and came to Canada after the war in 1919.  
+1 CONT
+1 CONT Name:     Robert Blatchford Swailes
+1 CONT
+1 CONT Event Date:     1968 6 6 (Yr/Mo/Day)
+1 CONT Age:            72
+1 CONT Gender:         male
+1 CONT Event Place:    Vancouver
+1 CONT                              
+1 CONT Reg. Number:    1968-09-008006
+1 CONT B.C. Archives Microfilm Number:  B13290
+1 CONT GSU Microfilm Number: 2033943
+1 CONT
+1 CONT Came to Canada  in 1919.  Lived in Langley and operted a mink farm.  
+0 @I153@ INDI
+1 NAME Rose /Swailes/
+1 SEX F
+1 BIRT
+2 DATE ABT 1901
+2 PLAC Hunslet, York, England
+1 FAMC @F2@
+0 @I154@ INDI
+1 NAME Nellie /Croft/
+1 SEX F
+1 FAMS @F3@
+1 NOTE @NI154@
+0 @NI154@ NOTE
+1 CONC Vital Event Death Registration
+1 CONT
+1 CONT Name:     Nellie Swailes
+1 CONT
+1 CONT Event Date:     1964 11 6 (Yr/Mo/Day)
+1 CONT Age:            71
+1 CONT Gender:         female
+1 CONT Event Place:    Victoria
+1 CONT                              
+1 CONT Reg. Number:    1964-09-013896
+1 CONT B.C. Archives Microfilm Number:  B13269
+1 CONT GSU Microfilm Number: 2033722
+1 CONT
+0 @I234@ INDI
+1 NAME Sophie /Strobel/
+1 SEX F
+1 DEAT
+2 DATE 5 DEC 1975
+2 PLAC 344 Church Ave. Winnipeg, Manitoba
+2 SOUR @S3971@
+1 FAMS @F4@
+1 NOTE @NI234@
+0 @NI234@ NOTE
+1 CONC Obit
+1 CONT 5 Dec 1975
+1 CONT Sophie Swailes of 344 Church Ave wife of the late Robert B. Swailes
+0 @F1@ FAM
+1 HUSB @I011@
+1 WIFE @I003@
+1 MARR
+2 DATE 20 APR 1947
+2 SOUR @S2319@
+0 @F2@ FAM
+1 HUSB @I146@
+1 WIFE @I147@
+1 CHIL @I149@
+2 _FREL Natural
+2 _MREL Natural
+1 CHIL @I011@
+2 _FREL Natural
+2 _MREL Natural
+1 CHIL @I150@
+2 _FREL Natural
+2 _MREL Natural
+1 CHIL @I151@
+2 _FREL Natural
+2 _MREL Natural
+1 CHIL @I152@
+2 _FREL Natural
+2 _MREL Natural
+1 CHIL @I153@
+2 _FREL Natural
+2 _MREL Natural
+1 MARR
+2 DATE SEP 1886
+2 PLAC District of Warfedale, Yorkshire
+0 @F3@ FAM
+1 HUSB @I149@
+1 WIFE @I154@
+1 MARR
+2 DATE 28 AUG 1920
+2 PLAC Winnipeg, Manitoba
+0 @F4@ FAM
+1 HUSB @I152@
+1 WIFE @I234@
+0 @S3041@ SOUR
+1 TITL 1901 UK Census
+0 @S4620@ SOUR
+1 TITL Original Document
+1 REPO
+2 CALN 891
+3 MEDI Official Document
+0 @S3057@ SOUR
+1 TITL UK Civil Registration unconfirmed
+0 @S3971@ SOUR
+1 TITL Winnipeg Free Press Obituary
+0 @S2319@ SOUR
+1 TITL Irene Quinn's records
+0 TRLR

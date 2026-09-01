@@ -9,7 +9,9 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "seed": "node scripts/seed.cjs",
+    "sample": "node scripts/sample.cjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

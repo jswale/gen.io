@@ -50,3 +50,9 @@ next-env.d.ts
 
 # stockage local des médias
 /.storage/
+
+# fichiers de démonstration non-GEDCOM dans sample/
+sample/*.jpg
+sample/*.png
+sample/*.html
+sample/*.txt
