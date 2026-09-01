@@ -4,6 +4,19 @@ Toutes les évolutions notables de l'application sont documentées ici, par vers
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 Chaque version correspond à une itération du `roadmap.md` et à un tag git (`iter-N-nom`).
 
+## [0.11.0] — 2026-09-01 · itération 10 : Collaboration & notifications (`iter-10-collaboration-notifications`)
+
+### Ajouté
+
+- **Commentaires** : `Comment` attaché à un objet sans modifier les faits, API `POST/GET /api/v1/comments`, section de commentaires sur la fiche personne.
+- **Notifications** : types (invitation, mention, commentaire, collaboration, import, etc.), API liste + marquer comme lue.
+- **Activité** : flux d'activité par arbre (acteur, type, objet), page `/activite`.
+- **UI** : commentaires sur les fiches, notifications et activité sur la page Activité.
+
+### Tests
+
+- 255 unitaires + 13 E2E verts.
+
 ## [0.10.0] — 2026-09-01 · itération 9 : Import / export (`iter-9-import-export`)
 
 ### Ajouté

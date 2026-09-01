@@ -23,6 +23,9 @@ model User {
 
   sessions Session[]
   memberships TreeMember[]
+  comments Comment[]
+  activities Activity[]
+  notifications Notification[]
 }
 
 // Session d'authentification (itération 6). Le token est stocké en hash
@@ -76,6 +79,9 @@ model Tree {
   changes     Change[]
   media       Media[]
   imports     Import[]
+  comments    Comment[]
+  activities  Activity[]
+  notifications Notification[]
 }
 
 // Une personne généalogique, indépendante du compte utilisateur.
@@ -315,6 +321,55 @@ model Import {
   createdAt      DateTime @default(now())
 
   tree Tree @relation(fields: [treeId], references: [id], onDelete: Cascade)
+
+  @@index([treeId])
+}
+
+// Un commentaire attaché à une donnée, sans modifier les faits (itération 10).
+model Comment {
+  id        String   @id @default(cuid())
+  treeId    String
+  objectType String // PERSON | EVENT | SOURCE | ASSERTION
+  objectId  String
+  authorId  String
+  body      String
+  createdAt DateTime @default(now())
+
+  tree   Tree @relation(fields: [treeId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([treeId])
+  @@index([objectType, objectId])
+}
+
+// Une notification destinée à un utilisateur (itération 10).
+model Notification {
+  id        String   @id @default(cuid())
+  treeId    String
+  userId    String
+  type      String // INVITATION | MENTION | COMMENT | COLLABORATION | …
+  title     String
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  tree Tree @relation(fields: [treeId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+}
+
+// Une activité : ce qui s'est passé dans l'arbre (itération 10).
+model Activity {
+  id        String   @id @default(cuid())
+  treeId    String
+  actorId   String
+  type      String // COMMENT_CREATED | PERSON_CREATED | PERSON_UPDATED | …
+  objectType String
+  objectId  String
+  createdAt DateTime @default(now())
+
+  tree  Tree @relation(fields: [treeId], references: [id], onDelete: Cascade)
+  actor User @relation(fields: [actorId], references: [id], onDelete: Cascade)
 
   @@index([treeId])
 }

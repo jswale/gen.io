@@ -447,3 +447,31 @@ test("importer un GEDCOM puis l'annuler (rollback)", async ({ page }) => {
     page.getByTestId("person-list").getByText("Antoine Blanc"),
   ).toHaveCount(0);
 });
+
+test("commenter une personne sans altérer les faits", async ({ page }) => {
+  await login(page);
+  await createTree(page);
+
+  await expect(page.getByLabel("Prénoms")).toHaveValue("");
+  await page.getByLabel("Prénoms").fill("Lucie");
+  await page.getByLabel("Nom de famille").fill("Morel");
+  await page.getByRole("button", { name: "Ajouter" }).click();
+  await expect(
+    page.getByTestId("person-list").getByText("Lucie Morel"),
+  ).toBeVisible();
+
+  await page.getByTestId("person-list").getByText("Lucie Morel").click();
+  await expect(page).toHaveURL(/\/personnes\/[^/]+$/);
+
+  const comments = page.getByTestId("comment-section");
+  await expect(comments).toBeVisible();
+
+  await page
+    .getByLabel("Ajouter un commentaire")
+    .fill("Vérifier dans les archives municipales.");
+  await page.getByRole("button", { name: "Commenter" }).click();
+
+  await expect(
+    comments.getByText("Vérifier dans les archives municipales."),
+  ).toBeVisible();
+});

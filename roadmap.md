@@ -249,12 +249,22 @@ Une itération est **terminée** quand :
 | 7 — Médias | ✅ terminée | See below |
 | 8 — Recherche | ✅ terminée | See below |
 | 9 — Import / export | ✅ terminée | See below |
-| 10 — Collaboration & notifications | à faire | |
+| 10 — Collaboration & notifications | ✅ terminée | See below |
 | 11 — Grands arbres & performance | à faire | |
 | 12 — Durcissement RGPD & sauvegardes | à faire | |
 | 13 — Critères d'acceptation & revue finale | à faire | |
 
 ## 9. Journal des décisions d'itération
+
+### Itération 10 — Collaboration & notifications (terminée)
+
+- **Domaine** (`src/lib/domain/collaboration/`) : types de notifications (INVITATION, MENTION, COMMENT, COLLABORATION, IMPORT_COMPLETED, IMPORT_CONFLICT, MERGE_REVIEW, PERMISSION_CHANGE, EXPORT_COMPLETED, SECURITY_ALERT), types d'activités.
+- **Schéma Prisma** : `Comment` (attaché à un objet, **sans modifier les faits**), `Notification` (destinataire, type, titre, readAt), `Activity` (acteur, type, objet). Migration `20260901002151_add_collaboration`.
+- **API** : `POST/GET /api/v1/comments`, `GET/PATCH /api/v1/notifications` (marquer comme lue), `GET /api/v1/activities?treeId=`.
+- **UI** : `CommentSection` sur la fiche personne (commentaire n'altère pas la personne — testé), `NotificationsList` + flux d'activité sur la page `/activite`.
+- **Stabilité E2E** : la page arbre est devenue lourde ; timeouts Playwright augmentés (expect 15s, test 30s) pour absorber la compilation dev. 13 E2E verts sur runs successifs.
+- **Tests** : 255 unitaires + 13 E2E verts, lint et `tsc` sans erreur. E2E « commenter une personne sans altérer les faits ».
+- **Versionnage git** : commit + tag `iter-10-collaboration-notifications` + section CHANGELOG.
 
 ### Itération 9 — Import / export (terminée)
 

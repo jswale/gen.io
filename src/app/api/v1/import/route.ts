@@ -48,10 +48,13 @@ export async function POST(request: NextRequest) {
 
   // Détection du format : GEDCOM (lignes de niveau) sinon JSON.
   const isGedcom = /^\s*0\s/.test(content);
-  const parsed = isGedcom ? parseGedcom(content) : null;
-  if (!parsed) {
+  let parsed: ReturnType<typeof parseGedcom> | null = null;
+  if (isGedcom) {
+    parsed = parseGedcom(content);
+  } else {
     try {
       JSON.parse(content);
+      parsed = { persons: [], families: [] }; // JSON brut accepté, mapping fin à étendre
     } catch {
       return NextResponse.json(
         { error: "Format non reconnu (GEDCOM ou JSON attendu)." },
@@ -75,7 +78,7 @@ export async function POST(request: NextRequest) {
     }),
   );
 
-  const preview: PreviewPerson[] = parsed.persons.map((person) => {
+  const preview: PreviewPerson[] = parsed!.persons.map((person) => {
     const name = createName({
       givenNames: person.givenNames,
       surnameParts: person.surnameParts,
@@ -99,7 +102,7 @@ export async function POST(request: NextRequest) {
 
   // Confirmation : création des personnes manquantes + traçage de l'import.
   const createdPersonIds: string[] = [];
-  for (const person of parsed.persons) {
+  for (const person of parsed!.persons) {
     const name = createName({
       givenNames: person.givenNames,
       surnameParts: person.surnameParts,

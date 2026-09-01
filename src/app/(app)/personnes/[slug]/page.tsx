@@ -14,6 +14,7 @@ import { CreateSourceForm } from "@/features/sources/CreateSourceForm";
 import { CreateAssertionForm } from "@/features/sources/CreateAssertionForm";
 import { AssertionList } from "@/features/sources/AssertionList";
 import { MediaGallery } from "@/features/media/MediaGallery";
+import { CommentSection } from "@/features/collaboration/CommentSection";
 
 export const dynamic = "force-dynamic";
 
@@ -83,6 +84,12 @@ export default async function PersonPage({
   const living = isLiving({
     eventTypes: person.eventParticipations.map((p) => p.event.type),
     assertionPredicates: assertions.map((a) => a.predicate),
+  });
+
+  const comments = await prisma.comment.findMany({
+    where: { objectType: "PERSON", objectId: person.id },
+    include: { author: { select: { id: true, email: true, displayName: true } } },
+    orderBy: { createdAt: "asc" },
   });
 
   return (
@@ -185,6 +192,23 @@ export default async function PersonPage({
             : null,
         }))}
       />
+
+      {tree && (
+        <div className="comment-block">
+          <h2 className="section-title">{messages.collaboration.commentsTitle}</h2>
+          <CommentSection
+            treeId={tree.id}
+            objectType="PERSON"
+            objectId={person.id}
+            items={comments.map((c) => ({
+              id: c.id,
+              body: c.body,
+              author: c.author.displayName ?? c.author.email,
+              createdAt: c.createdAt.toISOString(),
+            }))}
+          />
+        </div>
+      )}
 
       <h2 className="section-title">{messages.persons.treesTitle}</h2>
       <ul className="list-clean">
