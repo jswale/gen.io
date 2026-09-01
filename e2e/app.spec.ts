@@ -124,6 +124,8 @@ test("créer une famille recomposée (union, enfants, demi-fratrie)", async ({
   await createTree(page);
 
   async function addPerson(given: string, surname: string) {
+    // attendre un formulaire stable (refresh précédent terminé)
+    await expect(page.getByLabel("Prénoms")).toHaveValue("");
     await page.getByLabel("Prénoms").fill(given);
     await page.getByLabel("Nom de famille").fill(surname);
     await page.getByRole("button", { name: "Ajouter" }).click();
@@ -407,4 +409,41 @@ test("retrouver une personne via la recherche avec une orthographe différente",
   const results = page.getByTestId("search-results");
   await expect(results).toBeVisible();
   await expect(results.getByText("Marie Jeanne de La Fontaine")).toBeVisible();
+});
+
+test("importer un GEDCOM puis l'annuler (rollback)", async ({ page }) => {
+  await login(page);
+  await createTree(page);
+
+  const panel = page.getByTestId("import-export-panel");
+  await expect(panel).toBeVisible();
+
+  const gedcom =
+    "0 HEAD\n0 @I1@ INDI\n1 NAME Antoine /Blanc/\n0 @I2@ INDI\n1 NAME Élise /Noir/";
+  await page
+    .getByLabel("Contenu GEDCOM ou JSON")
+    .fill(gedcom);
+  await page.getByRole("button", { name: "Prévisualiser" }).click();
+
+  const preview = page.getByTestId("import-preview");
+  await expect(preview).toBeVisible();
+  await expect(preview.getByText("Antoine Blanc")).toBeVisible();
+
+  await page.getByRole("button", { name: "Confirmer l'import" }).click();
+
+  // le message d'import réussi confirme que la création a abouti
+  await expect(page.getByTestId("import-created")).toBeVisible();
+  const rollbackButton = page.getByTestId("rollback-import");
+  await expect(rollbackButton).toBeVisible();
+
+  // les personnes apparaissent dans l'arbre
+  await expect(
+    page.getByTestId("person-list").getByText("Antoine Blanc"),
+  ).toBeVisible();
+
+  // rollback
+  await rollbackButton.click();
+  await expect(
+    page.getByTestId("person-list").getByText("Antoine Blanc"),
+  ).toHaveCount(0);
 });

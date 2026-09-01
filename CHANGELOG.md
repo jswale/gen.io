@@ -4,6 +4,19 @@ Toutes les évolutions notables de l'application sont documentées ici, par vers
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 Chaque version correspond à une itération du `roadmap.md` et à un tag git (`iter-N-nom`).
 
+## [0.10.0] — 2026-09-01 · itération 9 : Import / export (`iter-9-import-export`)
+
+### Ajouté
+
+- **Parsing GEDCOM 5.5** minimal (personnes, noms, dates, familles, liens) et export JSON / CSV / GEDCOM (avec rapport de pertes).
+- **API** : `POST /api/v1/import` (détection de format, prévisualisation, doublons **proposés jamais fusionnés**, confirmation), `POST /api/v1/import/[id]/rollback`, `GET /api/v1/export` (filtré par permission EXPORT).
+- **Modèle `Import`** : traçage des imports (source, version, mapping, statut, ids créés) pour l'annulation.
+- **UI** : panneau import/export sur la page arbre (prévisualisation, confirmation, annulation, export).
+
+### Tests
+
+- 247 unitaires + 12 E2E verts.
+
 ## [0.9.0] — 2026-09-01 · itération 8 : Recherche (`iter-8-search`)
 
 ### Ajouté

@@ -248,13 +248,23 @@ Une itération est **terminée** quand :
 | 6 — Comptes, permissions, confidentialité | ✅ terminée | See below |
 | 7 — Médias | ✅ terminée | See below |
 | 8 — Recherche | ✅ terminée | See below |
-| 9 — Import / export | à faire | |
+| 9 — Import / export | ✅ terminée | See below |
 | 10 — Collaboration & notifications | à faire | |
 | 11 — Grands arbres & performance | à faire | |
 | 12 — Durcissement RGPD & sauvegardes | à faire | |
 | 13 — Critères d'acceptation & revue finale | à faire | |
 
 ## 9. Journal des décisions d'itération
+
+### Itération 9 — Import / export (terminée)
+
+- **Domaine** (`src/lib/domain/import-export/`) : `parseGedcom` (GEDCOM 5.5 minimal : INDI/NAME/BIRT/DEAT/FAMS/FAMC), `serialize` (JSON complet, CSV personnes, GEDCOM avec rapport de pertes). Les doublons sont **proposés par nom normalisé, jamais fusionnés**.
+- **Schéma Prisma** : modèle `Import` (sourceFile, importedBy, importerVersion, mappingVersion, status PREVIEW/CONFIRMED/ROLLED_BACK, createdPersonIds pour le rollback). Migration `20260831235840_add_import`.
+- **API** : `POST /api/v1/import` (détection format GEDCOM/JSON, prévisualisation avec doublons proposés, confirmation créant les personnes manquantes + traçage), `POST /api/v1/import/[id]/rollback` (supprime les personnes créées, sans toucher au préexistant), `GET /api/v1/export?treeId=&format=json|csv|gedcom` (filtré par permission EXPORT).
+- **UI** : `ImportExportPanel` sur la page arbre — zone de collage, prévisualisation avec badge « Doublon proposé », confirmation, bouton d'annulation (rollback), export JSON/CSV/GEDCOM.
+- **Piège corrigé** : `router.refresh()` réinitialisait le state du panneau client (le bouton rollback disparaissait) → le dernier import CONFIRMED est chargé côté serveur (`recentImportId`) et passé en prop.
+- **Tests** : 247 unitaires + 12 E2E verts, lint et `tsc` sans erreur. E2E « importer un GEDCOM → prévisualiser → confirmer → voir les personnes → annuler (rollback) ».
+- **Versionnage git** : commit + tag `iter-9-import-export` + section CHANGELOG.
 
 ### Itération 8 — Recherche (terminée)
 

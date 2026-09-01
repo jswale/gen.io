@@ -887,6 +887,29 @@ a {
   margin-top: var(--space-2);
 }
 
+.import-textarea {
+  min-height: 8rem;
+  resize: vertical;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  margin-bottom: var(--space-3);
+}
+
+.subtitle {
+  font-family: var(--font-serif);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin: var(--space-4) 0 var(--space-2);
+}
+
+.section-title-inline {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-faint);
+  margin: var(--space-3) 0 var(--space-2);
+}
+
 /* ---------- État vide ---------- */
 
 .empty-state {

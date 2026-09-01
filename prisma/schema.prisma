@@ -75,6 +75,7 @@ model Tree {
   assertions  Assertion[]
   changes     Change[]
   media       Media[]
+  imports     Import[]
 }
 
 // Une personne généalogique, indépendante du compte utilisateur.
@@ -298,4 +299,22 @@ model Media {
 
   @@index([treeId])
   @@index([personId])
+}
+
+// Un import documenté (itération 9) : permet l'annulation (rollback) de tout
+// ce que l'import a créé, sans toucher aux données préexistantes.
+model Import {
+  id             String   @id @default(cuid())
+  treeId         String
+  sourceFile     String
+  importedBy     String
+  importerVersion String
+  mappingVersion String
+  status         String   @default("CONFIRMED") // PREVIEW | CONFIRMED | ROLLED_BACK
+  createdPersonIds Json? // ids des personnes créées (pour le rollback)
+  createdAt      DateTime @default(now())
+
+  tree Tree @relation(fields: [treeId], references: [id], onDelete: Cascade)
+
+  @@index([treeId])
 }

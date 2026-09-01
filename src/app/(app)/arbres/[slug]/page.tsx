@@ -13,6 +13,7 @@ import { CreateRelationForm } from "@/features/relations/CreateRelationForm";
 import { FamilyView } from "@/features/relations/FamilyView";
 import { SourceList } from "@/features/sources/SourceList";
 import { AddMemberForm } from "@/features/members/AddMemberForm";
+import { ImportExportPanel } from "@/features/import-export/ImportExportPanel";
 
 export const dynamic = "force-dynamic";
 
@@ -107,6 +108,11 @@ export default async function TreeDetailPage({
     orderBy: { title: "asc" },
   });
 
+  const recentImport = await prisma.import.findFirst({
+    where: { treeId: tree.id, status: "CONFIRMED" },
+    orderBy: { createdAt: "desc" },
+  });
+
   return (
     <section>
       <header className="page-header">
@@ -130,6 +136,12 @@ export default async function TreeDetailPage({
 
       <h2 className="section-title">{messages.relations.addTitle}</h2>
       <CreateRelationForm treeId={tree.id} persons={persons} />
+
+      <h2 className="section-title">{messages.importExport.title}</h2>
+      <ImportExportPanel
+        treeId={tree.id}
+        recentImportId={recentImport?.id ?? null}
+      />
 
       <h2 className="section-title">{messages.relations.title}</h2>
       <FamilyView units={familyUnits} />
