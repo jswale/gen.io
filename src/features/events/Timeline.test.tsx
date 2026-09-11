@@ -23,7 +23,7 @@ describe("Timeline", () => {
       {
         id: "2",
         type: "BIRTH",
-        date: { start: { year: 1800, approximate: true } },
+        date: { start: { year: 1800 } },
       },
       {
         id: "3",
@@ -37,9 +37,9 @@ describe("Timeline", () => {
     const items = screen.getAllByRole("listitem");
     expect(items).toHaveLength(3);
 
-    // tri : naissance (vers 1800) → mariage (juin 1820) → décès (1850)
+    // tri : naissance (1800) → mariage (juin 1820) → décès (1850)
     expect(items[0]).toHaveTextContent("Naissance");
-    expect(items[0]).toHaveTextContent("vers 1800");
+    expect(items[0]).toHaveTextContent("1800");
     expect(items[1]).toHaveTextContent("Mariage");
     expect(items[1]).toHaveTextContent("juin 1820");
     expect(items[2]).toHaveTextContent("Décès");

@@ -1,6 +1,7 @@
 import { messages } from "@/i18n/messages";
 import { Card } from "@/features/ui/Card";
 import { Badge } from "@/features/ui/Badge";
+import { EmptyState } from "@/features/ui/EmptyState";
 import { SOURCE_TYPES } from "@/lib/domain/sources/source";
 
 export type SourceListItem = {
@@ -27,9 +28,11 @@ const TYPE_LABELS: Record<string, string> = {
 export function SourceList({ sources }: { sources: SourceListItem[] }) {
   if (sources.length === 0) {
     return (
-      <div className="empty-state" data-testid="empty-sources">
-        <p>{messages.sources.sourceEmpty}</p>
-      </div>
+      <EmptyState
+        testId="empty-sources"
+        title={messages.sources.sourceEmpty}
+        subtitle={messages.sources.sourceEmptySubtitle}
+      />
     );
   }
 

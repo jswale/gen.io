@@ -104,7 +104,7 @@ Event
 
 Les spécialisations couvrent notamment naissance, mariage, décès, funérailles, sépulture, résidence, migration, profession, formation, service militaire, religion, citoyenneté/naturalisation, événements administratifs, événements judiciaires, héritage/succession, activités économiques, propriété et participation à des organisations.
 
-Les dates doivent pouvoir être approximatives, partielles ou représenter des intervalles.
+Les dates doivent pouvoir être partielles ou représenter des intervalles.
 
 ## 6. Participants
 

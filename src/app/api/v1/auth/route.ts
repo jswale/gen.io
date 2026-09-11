@@ -19,6 +19,10 @@ function invalidCredentials(): NextResponse {
   );
 }
 
+function rememberOption(body: unknown): { remember?: boolean } {
+  return { remember: typeof body?.remember === "boolean" ? body.remember : true };
+}
+
 export async function GET(request: NextRequest) {
   const user = await currentUserFromToken(
     request.cookies.get(SESSION_COOKIE)?.value,
@@ -65,10 +69,10 @@ export async function POST(request: NextRequest) {
     },
   });
 
-  const token = await createSession(user.id);
+  const token = await createSession(user.id, rememberOption(body));
   return NextResponse.json(
     { user: { id: user.id, email: user.email, displayName: user.displayName } },
-    { status: 201, headers: { "Set-Cookie": sessionCookie(token) } },
+    { status: 201, headers: { "Set-Cookie": sessionCookie(token, rememberOption(body)) } },
   );
 }
 
@@ -83,10 +87,10 @@ export async function PATCH(request: NextRequest) {
     return invalidCredentials();
   }
 
-  const token = await createSession(user.id);
+  const token = await createSession(user.id, rememberOption(body));
   return NextResponse.json(
     { user: { id: user.id, email: user.email, displayName: user.displayName } },
-    { headers: { "Set-Cookie": sessionCookie(token) } },
+    { headers: { "Set-Cookie": sessionCookie(token, rememberOption(body)) } },
   );
 }
 

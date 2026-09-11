@@ -61,6 +61,26 @@ function makeName({ givenNames, surnameParts, prefix, suffix, originalForm }) {
   };
 }
 
+/**
+ * Lit un fichier GEDCOM en respectant son charset déclaré (ligne `1 CHAR`).
+ * La plupart des exports (MyHeritage, Geneanet…) déclarent `ANSI` — le
+ * codepage Windows-1252, un encodage 8 bits, pas de l'UTF-8 : le décoder en
+ * UTF-8 corrompt tout caractère accentué (é/è/à/ç…) en '�'. Les octets
+ * 0xA0-0xFF de Windows-1252 coïncident avec Latin-1 (ISO-8859-1), que Node
+ * sait décoder nativement ('latin1') sans dépendance supplémentaire — un
+ * choix pragmatique qui couvre les caractères français usuels (ANSEL, plus
+ * rare et non strictement identique, est traité de la même façon en repli).
+ */
+function readGedcomText(filePath) {
+  const buffer = readFileSync(filePath);
+  // L'en-tête GEDCOM (avant la déclaration du charset) est toujours en ASCII,
+  // donc lisible sans erreur quel que soit l'encodage réel du corps.
+  const header = buffer.slice(0, 2000).toString("ascii");
+  const charset = /^\s*1\s+CHAR\s+(\S+)/im.exec(header)?.[1]?.toUpperCase();
+  const encoding = charset === "UTF-8" || charset === "UNICODE" ? "utf-8" : "latin1";
+  return buffer.toString(encoding);
+}
+
 const XREF_RE = /^@([A-Za-z0-9_]+)@$/;
 const YEAR_RE = /(\d{4})/;
 
@@ -90,6 +110,7 @@ function parseGedcom(content) {
             xref: XREF_RE.exec(parts[1])[1],
             givenNames: [],
             surnameParts: [],
+            gender: "UNKNOWN",
             birthYear: undefined,
             deathYear: undefined,
             familySpouses: [],
@@ -118,6 +139,9 @@ function parseGedcom(content) {
           } else {
             current.givenNames = value ? value.split(/\s+/) : [];
           }
+        } else if (tag === "SEX") {
+          if (value === "M") current.gender = "MALE";
+          else if (value === "F") current.gender = "FEMALE";
         } else if (tag === "BIRT") {
           dateSection = "birth";
         } else if (tag === "DEAT") {
@@ -179,4 +203,4 @@ async function purge() {
   await prisma.user.deleteMany();
 }
 
-module.exports = { prisma, hashPassword, slugify, makeName, parseGedcom, purge, XREF_RE };
+module.exports = { prisma, hashPassword, slugify, makeName, parseGedcom, readGedcomText, purge, XREF_RE };

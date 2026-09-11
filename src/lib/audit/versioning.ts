@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import {
   CHANGE_ACTIONS,
@@ -9,17 +10,20 @@ import {
 // applicative). La restauration créera une nouvelle version, jamais une
 // réécriture de l'historique.
 
-export async function recordChange(entry: {
-  treeId: string;
-  objectType: ObjectType;
-  objectId: string;
-  action: ChangeAction;
-  actor?: string;
-  previousValue?: unknown;
-  newValue?: unknown;
-  reason?: string;
-}) {
-  return prisma.change.create({
+export async function recordChange(
+  entry: {
+    treeId: string;
+    objectType: ObjectType;
+    objectId: string;
+    action: ChangeAction;
+    actor?: string;
+    previousValue?: unknown;
+    newValue?: unknown;
+    reason?: string;
+  },
+  db: Prisma.TransactionClient | typeof prisma = prisma,
+) {
+  return db.change.create({
     data: {
       treeId: entry.treeId,
       objectType: entry.objectType,

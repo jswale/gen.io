@@ -11,7 +11,7 @@ Chaque critère est vérifiable (manuellement ou par test automatisé).
 - [ ] Une même personne peut apparaître dans plusieurs arbres.
 - [ ] Les noms sont culturellement neutres (prénoms, parties de nom, particule, suffixe).
 - [ ] La forme originale d'un nom est toujours conservée (jamais détruite par la normalisation).
-- [ ] Les dates partielles, approximatives et les intervalles sont représentés et affichés correctement.
+- [ ] Les dates partielles et les intervalles sont représentés et affichés correctement.
 - [ ] Les lieux sont hiérarchiques (pays → région → ville…).
 - [ ] Les événements sont typés et peuvent avoir des participants avec rôle.
 - [ ] Une source est distincte d'une citation, elle-même distincte d'une assertion.

@@ -13,6 +13,7 @@ export function AuthForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [remember, setRemember] = useState(true);
   const [error, setError] = useState("");
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -25,6 +26,7 @@ export function AuthForm() {
       body: JSON.stringify({
         email,
         password,
+        remember,
         ...(mode === "register" && displayName.trim()
           ? { displayName: displayName.trim() }
           : {}),
@@ -35,7 +37,7 @@ export function AuthForm() {
       // Redirection complète : le layout serveur (protégé) relit le cookie
       // de session, sinon le RSC préfetché garderait l'état non connecté.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      window.location.href = "/arbres";
+      window.location.href = "/trees";
     } else {
       const body = (await response.json().catch(() => null)) as
         | { error?: string }
@@ -73,6 +75,17 @@ export function AuthForm() {
           onChange={(event) => setPassword(event.target.value)}
           required
         />
+        {mode === "login" && (
+          <label className="remember-row">
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(event) => setRemember(event.target.checked)}
+              className="input-check"
+            />
+            {messages.auth.remember}
+          </label>
+        )}
         {error && (
           <p role="alert" className="status-msg status-error">
             {error}

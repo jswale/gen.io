@@ -24,7 +24,7 @@ export function PersonList({ persons }: { persons: PersonListItem[] }) {
       {persons.map((person) => (
         <li key={person.id}>
           <Link
-            href={`/personnes/${person.slug}`}
+            href={`/people/${person.slug}`}
             className="person-link"
           >
             <Card padded={false} className="list-item">

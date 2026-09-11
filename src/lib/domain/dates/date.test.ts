@@ -17,19 +17,10 @@ describe("isDateValue", () => {
     expect(isDateValue({ year: 1800 })).toBe(true);
   });
 
-  it("accepte une date approximative", () => {
-    expect(isDateValue({ year: 1800, approximate: true })).toBe(true);
-    expect(isDateValue({ year: 1800, qualifier: "before" })).toBe(true);
-  });
-
   it("rejette une année non entière ou un mois hors bornes", () => {
     expect(isDateValue({ year: 1800.5 })).toBe(false);
     expect(isDateValue({ year: 1800, month: 13 })).toBe(false);
     expect(isDateValue({ year: 1800, day: 0 })).toBe(false);
-  });
-
-  it("rejette un qualifier inconnu", () => {
-    expect(isDateValue({ year: 1800, qualifier: "bizarre" })).toBe(false);
   });
 });
 
@@ -65,18 +56,6 @@ describe("formatDateValue", () => {
     );
   });
 
-  it("formate une date approximative", () => {
-    expect(formatDateValue({ year: 1800, approximate: true })).toBe("vers 1800");
-  });
-
-  it("formate avant/après", () => {
-    expect(formatDateValue({ year: 1800, qualifier: "before" })).toBe(
-      "avant 1800",
-    );
-    expect(formatDateValue({ year: 1800, qualifier: "after" })).toBe(
-      "après 1800",
-    );
-  });
 });
 
 describe("formatDateRange", () => {

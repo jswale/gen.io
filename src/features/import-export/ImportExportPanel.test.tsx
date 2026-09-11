@@ -2,12 +2,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ImportExportPanel } from "./ImportExportPanel";
+import { LocaleProvider } from "@/i18n/locale-context";
 
 const refresh = vi.fn();
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh }),
 }));
+
+function renderWithLocale(ui: React.ReactNode) {
+  render(<LocaleProvider locale="fr">{ui}</LocaleProvider>);
+}
 
 describe("ImportExportPanel", () => {
   beforeEach(() => {
@@ -36,7 +41,7 @@ describe("ImportExportPanel", () => {
     );
 
     const user = userEvent.setup();
-    render(<ImportExportPanel treeId="t1" recentImportId={null} />);
+    renderWithLocale(<ImportExportPanel treeId="t1" recentImportId={null} />);
 
     await user.type(
       screen.getByLabelText("Contenu GEDCOM ou JSON"),
@@ -52,7 +57,7 @@ describe("ImportExportPanel", () => {
   });
 
   it("affiche le bouton d'annulation quand un import récent existe", async () => {
-    render(
+    renderWithLocale(
       <ImportExportPanel treeId="t1" recentImportId="imp1" />,
     );
 

@@ -1,15 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
-import { validateEvent, type EventInput } from "@/lib/domain/events/event";
+import { validateEvent, type EventInput, type EventType } from "@/lib/domain/events/event";
 import { parseEventInput } from "@/lib/domain/events/persist";
+import { FACT_TYPES_WITH_PARTNER } from "@/lib/domain/events/fact-groups";
 import { isDateRange } from "@/lib/domain/dates/date";
 import { parseName } from "@/lib/domain/names/persist";
+import { ensureUnionRelation } from "@/lib/domain/relations/ensure-union";
 import { requirePermission } from "@/lib/security/guard";
 import { PERMISSIONS } from "@/lib/domain/permissions/permissions";
 
 function serialize(event: {
   id: string;
   type: string;
+  title: string | null;
   date: unknown;
   description: string | null;
   place: { id: string; name: string; type: string } | null;
@@ -22,6 +25,7 @@ function serialize(event: {
   return {
     id: event.id,
     type: event.type,
+    title: event.title ?? undefined,
     date: isDateRange(event.date) ? event.date : undefined,
     description: event.description ?? undefined,
     place: event.place,
@@ -118,6 +122,7 @@ export async function POST(request: NextRequest) {
     data: {
       treeId: input.treeId,
       type: input.type,
+      title: input.title ?? undefined,
       date: input.date ?? undefined,
       placeId: input.placeId ?? undefined,
       description: input.description ?? undefined,
@@ -128,6 +133,15 @@ export async function POST(request: NextRequest) {
       participations: { include: { person: true } },
     },
   });
+
+  if (FACT_TYPES_WITH_PARTNER.has(input.type as EventType)) {
+    const partner = input.participants.find(
+      (p) => p.role === "SPOUSE" && p.personId !== input.personId,
+    );
+    if (partner) {
+      await ensureUnionRelation(input.treeId, input.personId, partner.personId);
+    }
+  }
 
   return NextResponse.json({ event: serialize(event) }, { status: 201 });
 }

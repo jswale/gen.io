@@ -1,38 +1,47 @@
 :root,
 [data-theme="light"] {
-  /* Palette « Papier & encre » — thème clair */
-  --paper: #fbf8f1;
-  --paper-elevated: #ffffff;
-  --paper-sunken: #f4efe4;
-  --ink: #3a332b;
-  --ink-muted: #6f675c;
-  --ink-faint: #a89f92;
-  --line: #ece6d9;
-  --line-strong: #ddd4c2;
+  /* Palette « Racines » — thème clair */
+  --page-bg: oklch(0.985 0.003 255);
+  --paper: oklch(1 0 0);
+  --paper-elevated: oklch(1 0 0);
+  --paper-sunken: oklch(0.96 0.006 255);
+  --ink: oklch(0.28 0.02 255);
+  --ink-muted: oklch(0.48 0.015 255);
+  --ink-faint: oklch(0.6 0.012 255);
+  --line: oklch(0.9 0.008 255);
+  --line-strong: oklch(0.82 0.01 255);
 
-  --accent: #a9822f;
-  --accent-strong: #8a6a24;
-  --accent-soft: #f5ecd8;
-  --accent-contrast: #ffffff;
+  --accent: oklch(0.52 0.1 260);
+  --accent-strong: oklch(0.4 0.1 260);
+  --accent-soft: oklch(0.97 0.015 260);
+  --accent-contrast: oklch(0.98 0.005 260);
 
-  --danger: #b34a33;
-  --danger-soft: #f8ebe6;
-  --success: #4a7d5f;
-  --success-soft: #e9f1ec;
+  /* Gris pur (chroma 0, aucune teinte) pour les liens parent → enfant de
+     l'arbre généalogique : les distingue nettement du bleu/rose des liens
+     d'union, portés par le genre de chaque conjoint (voir `FamilyUnionEdge`
+     et `FamilyChildEdge` dans `GenealogyTree.tsx`). */
+  --genealogy-descent-line: oklch(0.55 0 0);
+
+  --danger: oklch(0.55 0.1 25);
+  --danger-soft: oklch(0.95 0.03 25);
+  --success: oklch(0.55 0.1 150);
+  --success-soft: oklch(0.95 0.03 150);
 
   /* Typographie */
-  --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-lora), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-work-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
+  /* Chevron des sélecteurs */
+  --select-arrow: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%233d54a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
   /* Échelle */
-  --radius-sm: 6px;
+  --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 16px;
-  --shadow-card: 0 1px 2px rgb(58 51 43 / 0.05),
-    0 6px 16px rgb(58 51 43 / 0.06);
-  --shadow-lift: 0 2px 4px rgb(58 51 43 / 0.06),
-    0 10px 28px rgb(58 51 43 / 0.1);
+  --shadow-card: 0 1px 2px oklch(0.28 0.02 255 / 0.05),
+    0 6px 16px oklch(0.28 0.02 255 / 0.06);
+  --shadow-lift: 0 12px 32px oklch(0.28 0.02 255 / 0.12);
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -47,28 +56,33 @@
 }
 
 [data-theme="dark"] {
-  /* Palette « Papier & encre » — thème sombre */
-  --paper: #1a1713;
-  --paper-elevated: #221e18;
-  --paper-sunken: #14110d;
-  --ink: #ece5d6;
-  --ink-muted: #b3a896;
-  --ink-faint: #7d7466;
-  --line: #2e2a22;
-  --line-strong: #3e392e;
+  /* Palette « Racines » — thème sombre */
+  --page-bg: oklch(0.16 0.012 255);
+  --paper: oklch(0.22 0.015 255);
+  --paper-elevated: oklch(0.26 0.015 255);
+  --paper-sunken: oklch(0.18 0.015 255);
+  --ink: oklch(0.92 0.006 255);
+  --ink-muted: oklch(0.72 0.012 255);
+  --ink-faint: oklch(0.55 0.012 255);
+  --line: oklch(0.32 0.012 255);
+  --line-strong: oklch(0.4 0.012 255);
 
-  --accent: #d6b36a;
-  --accent-strong: #e6c98a;
-  --accent-soft: #332a17;
-  --accent-contrast: #1a150e;
+  --accent: oklch(0.72 0.09 260);
+  --accent-strong: oklch(0.8 0.08 260);
+  --accent-soft: oklch(0.28 0.05 260);
+  --accent-contrast: oklch(0.15 0.02 260);
 
-  --danger: #e08a72;
-  --danger-soft: #3a211a;
-  --success: #8ec4a4;
-  --success-soft: #1d2f26;
+  --genealogy-descent-line: oklch(0.65 0 0);
+
+  --danger: oklch(0.7 0.1 25);
+  --danger-soft: oklch(0.28 0.05 25);
+  --success: oklch(0.7 0.1 150);
+  --success-soft: oklch(0.26 0.05 150);
+
+  --select-arrow: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23b9c4ec' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 6px 16px rgb(0 0 0 / 0.3);
-  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.35), 0 10px 28px rgb(0 0 0 / 0.4);
+  --shadow-lift: 0 12px 32px rgb(0 0 0 / 0.45);
 }
 
 html {
@@ -91,7 +105,7 @@ body {
   display: flex;
   flex-direction: column;
   color: var(--ink);
-  background: var(--paper);
+  background: var(--page-bg);
   font-family: var(--font-sans);
   font-size: 0.9375rem;
   line-height: 1.55;
@@ -132,8 +146,7 @@ a {
   top: 0;
   z-index: 20;
   height: var(--header-height);
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
-  backdrop-filter: blur(10px);
+  background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
 
@@ -157,58 +170,43 @@ a {
 .nav-brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
   font-family: var(--font-serif);
-  font-size: 1.125rem;
+  font-size: 1.375rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.2px;
   color: var(--ink);
   white-space: nowrap;
-}
-
-.nav-brand-mark {
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: var(--radius-sm);
-  background: var(--accent);
-  color: var(--accent-contrast);
-  font-family: var(--font-serif);
-  font-size: 1rem;
-  font-weight: 600;
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-6);
   list-style: none;
-  margin-left: auto;
+  margin-left: var(--space-8);
 }
 
 .nav-link {
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  font-size: 0.875rem;
-  font-weight: 500;
+  padding: var(--space-2) 2px;
+  border-bottom: 2px solid transparent;
+  font-size: 0.9375rem;
+  font-weight: 600;
   color: var(--ink-muted);
-  transition: color 120ms ease, background 120ms ease;
+  transition: color 120ms ease, border-color 120ms ease;
 }
 
 .nav-link:hover {
   color: var(--ink);
-  background: var(--paper-sunken);
 }
 
 .nav-link-active {
-  color: var(--accent-strong);
-  background: var(--accent-soft);
+  color: var(--ink);
+  border-bottom-color: var(--accent);
 }
 
 .nav-link-active:hover {
-  color: var(--accent-strong);
-  background: var(--accent-soft);
+  color: var(--ink);
+  border-bottom-color: var(--accent);
 }
 
 .theme-toggle {
@@ -265,6 +263,161 @@ a {
   background: var(--danger-soft);
 }
 
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.nav-notification {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: color 120ms ease, background 120ms ease;
+  text-decoration: none;
+}
+
+.nav-notification:hover {
+  color: var(--ink);
+  background: var(--paper-sunken);
+}
+
+.nav-notification-bell {
+  display: grid;
+  place-items: center;
+  line-height: 0;
+}
+
+.nav-notification-badge {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  min-width: 1rem;
+  height: 1rem;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: var(--accent-contrast);
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.nav-user {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: 50%;
+  overflow: hidden;
+  padding: 0;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 120ms ease, transform 120ms ease;
+}
+
+.nav-user:hover {
+  background: var(--accent-strong);
+  transform: scale(1.05);
+}
+
+.nav-user[aria-expanded="true"] {
+  background: var(--accent-strong);
+}
+
+.nav-user-avatar {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.nav-user-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nav-user-menu {
+  position: relative;
+}
+
+.nav-user-dropdown {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 40;
+  min-width: 12rem;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper-elevated);
+  box-shadow: var(--shadow-lift);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.nav-user-item {
+  display: flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 120ms ease, background 120ms ease;
+}
+
+.nav-user-item:hover {
+  background: var(--paper-sunken);
+  color: var(--ink);
+}
+
+.nav-user-item-danger {
+  color: var(--danger);
+}
+
+.nav-user-item-icon {
+  width: 1.25rem;
+  margin-right: var(--space-2);
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+.nav-user-divider {
+  height: 1px;
+  margin: var(--space-1) var(--space-2);
+  background: var(--line);
+}
+
+.nav-user-item-danger:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
 /* ---------- Authentification ---------- */
 
 .auth-page {
@@ -304,6 +457,15 @@ a {
   text-decoration: underline;
 }
 
+.remember-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
 .app-main {
   flex: 1;
   width: 100%;
@@ -334,6 +496,23 @@ a {
   font-size: 0.9375rem;
   color: var(--ink-muted);
   max-width: 42rem;
+}
+
+.page-header .danger-button {
+  align-self: flex-end;
+}
+
+.page-header-with-actions {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.page-header-actions {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
 }
 
 /* ---------- Boutons ---------- */
@@ -384,6 +563,52 @@ a {
   border-color: var(--ink-faint);
 }
 
+.btn-outline {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.btn-outline:hover:not(:disabled) {
+  border-color: var(--ink-faint);
+  background: var(--paper-sunken);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: var(--accent-contrast);
+  border-color: var(--danger);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.btn-danger-soft {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: var(--danger-soft);
+}
+
+.btn-danger-soft:hover:not(:disabled) {
+  background: var(--danger);
+  color: var(--accent-contrast);
+}
+
+.btn-accent-soft {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border-color: var(--accent-soft);
+  border-radius: 999px;
+}
+
+.btn-accent-soft:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
 /* ---------- Formulaires ---------- */
 
 .field {
@@ -398,9 +623,51 @@ a {
   color: var(--ink-muted);
 }
 
+.required-mark {
+  color: var(--danger);
+}
+
+.tree-new-required-note {
+  margin-bottom: var(--space-4);
+  font-size: 0.8125rem;
+  color: var(--ink-faint);
+}
+
 .field-hint {
   font-size: 0.8125rem;
   color: var(--ink-faint);
+}
+
+/* Regroupe deux champs sur une même ligne (nom/prénom, particule/suffixe...)
+ * dans un popup assez large pour ça — voir `PersonQuickAddForm`/`NewTreeWizard`.
+ * S'empile en une colonne sous 30rem pour rester utilisable en popup étroit. */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.form-row > .field {
+  min-width: 0;
+}
+
+@media (max-width: 30rem) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.search-hint {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper-sunken);
+  color: var(--ink-faint);
+  font-size: 0.8125rem;
+  line-height: 1.4;
 }
 
 .input {
@@ -429,15 +696,241 @@ a {
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
+select.input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.5rem;
+  line-height: 1.4;
+  cursor: pointer;
+  background-image: var(--select-arrow);
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 1.1rem;
+}
+
 .inline-form {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--space-3);
+  margin-bottom: var(--space-4);
 }
 
 .inline-form .field {
   flex: 1 1 16rem;
+}
+
+.inline-form .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* ---------- Compte ---------- */
+
+.account-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.inline-form-inline {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.inline-form-inline .field-grow {
+  flex: 1;
+}
+
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.delete-title {
+  color: var(--danger);
+}
+
+.delete-card {
+  border-color: var(--danger-soft);
+  background: var(--danger-soft);
+}
+
+.delete-card .card-title {
+  color: var(--danger);
+}
+
+.delete-body {
+  color: var(--danger);
+}
+
+.profile-preview-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pref-section-title {
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+
+.pref-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-3);
+}
+
+.pref-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.pref-option:hover {
+  border-color: var(--ink-faint);
+}
+
+.pref-option:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.pref-option input {
+  accent-color: var(--accent);
+}
+
+/* ---------- Modale ---------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  background: rgb(58 51 43 / 0.4);
+  backdrop-filter: blur(2px);
+}
+
+.modal {
+  width: 100%;
+  max-width: 28rem;
+  padding: var(--space-6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper-elevated);
+  box-shadow: var(--shadow-lift);
+}
+
+.modal-lg {
+  max-width: 34rem;
+  max-height: calc(100vh - var(--space-12));
+  overflow-y: auto;
+}
+
+.modal-title {
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+  color: var(--danger);
+}
+
+.modal-body {
+  font-size: 0.9375rem;
+  color: var(--ink-muted);
+  margin-bottom: var(--space-6);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.modal-backdrop .modal-actions .btn {
+  flex: none;
+  width: auto;
+}
+
+.fact-delete-button {
+  margin-right: auto;
+}
+
+.fact-delete-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-md);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.fact-delete-toast svg {
+  flex: none;
+  margin-top: 0.125rem;
+}
+
+.fact-delete-toast p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
 }
 
 .status-msg {
@@ -530,6 +1023,15 @@ a {
   color: var(--ink);
 }
 
+/* Titre principal d'un onglet de la fiche d'un arbre (voir la maquette :
+ * chaque écran — Personnes, Chronologie, etc. — porte un grand titre en
+ * haut de page) — plus gros que les sous-titres de section ordinaires, et
+ * sans marge supérieure puisqu'il suit directement la barre d'onglets. */
+.tree-tab-title {
+  margin-top: 0;
+  font-size: 1.75rem;
+}
+
 .identity-card {
   max-width: 40rem;
 }
@@ -562,18 +1064,31 @@ a {
   color: var(--ink);
 }
 
-.living-badge {
+/* Étoile « personne centrale de l'arbre » (voir aussi `PersonBlock.isCenter`,
+   l'équivalent sur l'arbre généalogique, et `.person-popup-center-*`, la
+   même notion dans le popup détail) : vide et cliquable pour la définir,
+   pleine et statique si c'est déjà elle. */
+.root-person-star {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--line);
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: pointer;
 }
 
-.living-hint {
-  font-size: 0.8125rem;
-  color: var(--ink-faint);
+.root-person-star:hover:not(:disabled) {
+  color: var(--accent-strong);
+}
+
+.root-person-star:disabled {
+  cursor: default;
+}
+
+.root-person-star-active {
+  color: var(--accent-strong);
 }
 
 /* ---------- Badges ---------- */
@@ -785,13 +1300,14 @@ a {
 .timeline-item::before {
   content: "";
   position: absolute;
-  left: 0.4rem;
+  left: 0.35rem;
   top: 1.15rem;
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 999px;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  border: 2px solid var(--paper);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .timeline-card {
@@ -821,6 +1337,29 @@ a {
 .timeline-desc {
   margin-top: var(--space-2);
   font-size: 0.875rem;
+  color: var(--ink-muted);
+}
+
+.timeline-plain .timeline-item {
+  padding-bottom: var(--space-6);
+}
+
+.timeline-plain-date {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 1.125rem;
+  color: var(--accent-strong);
+}
+
+.timeline-plain-text {
+  margin-top: var(--space-1);
+  font-size: 0.90625rem;
+  color: var(--ink);
+}
+
+.timeline-plain-meta {
+  margin-top: 2px;
+  font-size: 0.8125rem;
   color: var(--ink-muted);
 }
 
@@ -957,6 +1496,777 @@ a {
   margin-bottom: var(--space-4);
 }
 
+/* ---------- Grille des arbres ---------- */
+
+.tree-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: var(--space-6);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.tree-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  transition: box-shadow 120ms ease, transform 120ms ease;
+}
+
+.tree-card:hover {
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-2px);
+}
+
+.tree-card-cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 8.75rem;
+}
+
+.tree-card-cover-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.03em;
+  color: oklch(1 0 0);
+  background: oklch(0.28 0.02 255 / 0.35);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+}
+
+.tree-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5, 1.25rem);
+  flex: 1;
+}
+
+.tree-card-name {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 1.1875rem;
+}
+
+.tree-card-meta {
+  font-size: 0.84375rem;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.tree-card-updated {
+  font-size: 0.78125rem;
+  color: var(--ink-faint);
+}
+
+.tree-card-footer {
+  display: flex;
+  align-items: center;
+  margin-top: auto;
+  padding-top: var(--space-3);
+}
+
+.tree-card-collaborators {
+  display: flex;
+}
+
+.tree-card-collaborator {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-left: -0.5rem;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.tree-card-collaborator:first-child {
+  margin-left: 0;
+}
+
+.tree-card-collaborator-more {
+  background: var(--paper-sunken);
+  color: var(--ink-muted);
+}
+
+.tree-card-open {
+  margin-left: auto;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  font-size: 0.84375rem;
+  font-weight: 600;
+  color: var(--accent-strong);
+}
+
+/* ---------- Détail d'un arbre ---------- */
+
+.tree-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.tree-detail-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.tree-detail-back {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-md);
+  color: var(--ink-muted);
+  font-size: 1.25rem;
+  text-decoration: none;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.tree-detail-back:hover {
+  background: var(--paper-sunken);
+  color: var(--ink);
+}
+
+.tree-detail-meta {
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  margin-top: var(--space-1);
+}
+
+.tree-detail-actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.tree-more-trigger {
+  display: grid;
+  place-items: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink-muted);
+  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.tree-more-trigger:hover {
+  background: var(--paper-sunken);
+  color: var(--ink);
+  border-color: var(--ink-faint);
+}
+
+.tree-tabs {
+  display: flex;
+  gap: var(--space-6);
+  overflow-x: auto;
+  margin-bottom: var(--space-6);
+  border-bottom: 1px solid var(--line);
+}
+
+.tree-tab {
+  padding: var(--space-3) 2px;
+  border-bottom: 2px solid transparent;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+
+.tree-tab:hover {
+  color: var(--ink);
+  border-bottom-color: var(--line-strong);
+}
+
+.tree-tab-active,
+.tree-tab-active:hover {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+.tree-dev-tools {
+  margin-top: var(--space-12);
+  padding-top: var(--space-6);
+  border-top: 1px dashed var(--line-strong);
+}
+
+.tree-dev-tools summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-bottom: var(--space-4);
+}
+
+/* ---------- Vue d'ensemble d'un arbre ---------- */
+
+.tree-overview-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.tree-overview-subtitle {
+  font-style: italic;
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+}
+
+.tree-overview-actions {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.tree-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.75rem, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
+.tree-stat-card {
+  padding: var(--space-5, 1.25rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+}
+
+.tree-stat-value {
+  font-family: var(--font-serif);
+  font-size: 1.625rem;
+  font-weight: 600;
+}
+
+.tree-stat-label {
+  margin-top: var(--space-1);
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+.tree-overview-columns {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (max-width: 64rem) {
+  .tree-overview-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tree-overview-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.tree-overview-card-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 1.125rem;
+  margin-bottom: var(--space-1);
+}
+
+.tree-overview-card-subtitle {
+  font-size: 0.84375rem;
+  color: var(--ink-muted);
+  margin-bottom: var(--space-4);
+}
+
+.tree-preview-rows {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.tree-preview-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.tree-preview-divider {
+  width: 1px;
+  height: 1rem;
+  background: var(--line-strong);
+}
+
+.tree-preview-pill {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper-sunken);
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+.tree-preview-center {
+  padding: var(--space-3) var(--space-5, 1.25rem);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--accent-strong);
+}
+
+.tree-preview-explore {
+  margin-top: var(--space-2);
+}
+
+.tree-completion-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.tree-completion-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+.tree-completion-item:first-child {
+  border-top: none;
+}
+
+.tree-completion-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.tree-activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.tree-activity-item {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.tree-activity-avatar {
+  display: grid;
+  place-items: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.tree-activity-text {
+  font-size: 0.84375rem;
+  line-height: 1.5;
+}
+
+.tree-activity-time {
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+}
+
+/* ---------- Activité d'un arbre (groupée par jour) ---------- */
+
+.activity-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.activity-group-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: var(--space-3);
+}
+
+.activity-group-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.activity-group-item {
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.activity-group-item:first-child {
+  border-top: none;
+}
+
+/* ---------- Lieux d'un arbre ---------- */
+
+.place-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-4);
+  list-style: none;
+  padding: 0;
+  margin: var(--space-4) 0 0;
+}
+
+.place-card {
+  padding: var(--space-5, 1.25rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+}
+
+.place-card-name {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 1.0625rem;
+}
+
+.place-card-meta {
+  display: flex;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+/* ---------- Liste des personnes d'un arbre ---------- */
+
+.person-list-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+
+.person-list-head .section-title {
+  margin-bottom: var(--space-1);
+}
+
+.person-list-count {
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+}
+
+.person-list-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.person-search {
+  flex: 1;
+  min-width: 14rem;
+}
+
+.view-toggle {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.view-toggle-btn {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.view-toggle-btn:hover {
+  border-color: var(--ink-faint);
+}
+
+.view-toggle-active,
+.view-toggle-active:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.media-filter-tabs {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.media-filter-tab {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper-sunken);
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.media-filter-tab:hover {
+  border-color: var(--ink-faint);
+}
+
+.media-filter-tab-active,
+.media-filter-tab-active:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.person-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-4);
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+}
+
+.person-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: var(--space-2);
+  padding: var(--space-5, 1.25rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  transition: box-shadow 120ms ease, transform 120ms ease;
+}
+
+.person-card:hover {
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-2px);
+}
+
+.person-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.person-card-heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.person-card-avatar {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  color: oklch(0.98 0.005 260);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  flex-shrink: 0;
+}
+
+.person-card-name {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.person-card-years {
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+.person-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+.person-card-generation {
+  font-size: 0.71875rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--paper-sunken);
+  color: var(--ink-muted);
+}
+
+.person-card-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  color: var(--accent-strong);
+}
+
+.person-card-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.person-card-status-deceased {
+  color: var(--ink-faint);
+}
+
+.person-table {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  overflow: hidden;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+}
+
+.person-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background 120ms ease;
+}
+
+.person-table li:first-child .person-row {
+  border-top: none;
+}
+
+.person-row:hover {
+  background: var(--paper-sunken);
+}
+
+.person-row-avatar {
+  display: grid;
+  place-items: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: 50%;
+  color: oklch(0.98 0.005 260);
+  font-weight: 600;
+  font-size: 0.78125rem;
+  flex-shrink: 0;
+}
+
+.person-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.person-row-name {
+  display: block;
+  font-weight: 600;
+  font-size: 0.90625rem;
+}
+
+.person-row-years {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+.gedcom-import-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.gedcom-dropzone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--paper-sunken);
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.gedcom-dropzone-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.btn-spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: var(--space-2);
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.15em;
+  animation: btn-spinner-spin 700ms linear infinite;
+}
+
+@keyframes btn-spinner-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* ---------- État vide ---------- */
 
 .empty-state {
@@ -973,4 +2283,1753 @@ a {
 
 .empty-state p {
   margin: 0;
+}
+
+.empty-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-12) var(--space-8);
+  text-align: center;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.empty-panel-title {
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.empty-panel-subtitle {
+  max-width: 28rem;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+}
+
+/* ---------- Erreurs (404 / 403) ---------- */
+
+.error-page {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: var(--space-8) var(--space-6);
+}
+
+.error-card {
+  width: 100%;
+  max-width: 26rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-8);
+  text-align: center;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.error-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.error-status {
+  font-family: var(--font-mono);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--accent-strong);
+}
+
+.error-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.error-body {
+  margin: 0;
+  max-width: 18rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* ---------- Assistant « Nouvel arbre » ---------- */
+
+.tree-new-wizard {
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.tree-new-plan {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+.tree-new-box {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  cursor: pointer;
+  transition: border-color 120ms ease, box-shadow 120ms ease,
+    transform 120ms ease;
+}
+
+.tree-new-box-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--accent-strong);
+}
+
+.tree-new-box-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.tree-new-box:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-2px);
+}
+
+/* La souche porte toujours une bordure pleine. */
+.tree-new-box-root {
+  border-style: solid;
+  border-color: var(--line);
+}
+
+/* Père / mère : pointillés quand vides, pleins une fois renseignés. */
+.tree-new-box-child::before {
+  content: "";
+  position: absolute;
+  top: -1.125rem;
+  left: 50%;
+  width: 2px;
+  height: 1.125rem;
+  background: var(--line-strong);
+  transform: translateX(-50%);
+}
+
+.tree-new-box-done {
+  border-style: solid;
+  border-color: var(--accent-soft);
+}
+
+/* Trait reliant la souche aux parents : descente, barre horizontale,
+   puis deux descentes au-dessus de chaque boîte parent. */
+.tree-new-connector {
+  position: relative;
+  height: 2.25rem;
+}
+
+.tree-new-connector::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: 50%;
+  background: var(--line-strong);
+  transform: translateX(-50%);
+}
+
+.tree-new-connector::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 25%;
+  width: 50%;
+  height: 2px;
+  background: var(--line-strong);
+  transform: translateY(-50%);
+}
+
+.tree-new-box-title {
+  font-family: var(--font-serif);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.tree-new-box-name {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: center;
+}
+
+.tree-new-children {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
+}
+
+.tree-new-success {
+  margin-top: var(--space-6);
+  font-size: 0.9375rem;
+}
+
+.tree-new-success a {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.tree-new-modal {
+  max-width: 34rem;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.tree-new-modal .card-title {
+  margin-bottom: var(--space-4);
+}
+
+.tree-new-modal .field {
+  margin-bottom: var(--space-3);
+}
+
+.tree-new-section {
+  margin: var(--space-4) 0 var(--space-2);
+  font-family: var(--font-serif);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--accent-strong);
+}
+
+.field-hint {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 40rem) {
+  .tree-new-children {
+    grid-template-columns: 1fr;
+  }
+
+  /* Sur une colonne, on garde une seule descente verticale : on masque la
+     barre horizontale et les deux pattes latérales. */
+  .tree-new-connector::after {
+    display: none;
+  }
+
+  .tree-new-box-child::before {
+    display: none;
+  }
+
+  .tree-new-connector {
+    height: 1.5rem;
+  }
+}
+
+/* ---------- Arbre généalogique (page de détail d'un arbre) ---------- */
+
+/* Vue d'ensemble : chart family-chart (d3), au-dessus de l'arbre React Flow.
+   `.family-chart-flow` porte aussi la classe `f3` posée par le composant ;
+   la paire de classes surcharge les variables de la bibliothèque pour
+   s'adapter au thème (canevas = papier, cartes colorées F/M, traits accent). */
+.family-chart-flow {
+  width: 100%;
+  height: 720px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper-elevated);
+}
+
+.family-chart-flow.f3 {
+  --background-color: transparent;
+  --text-color: #fff;
+  --female-color: #f685b4;
+  --male-color: #4f8ef7;
+  --genderless-color: #9aa5b1;
+  font-family: inherit;
+}
+
+/* les liens (couple, parent → enfant) sont dessinés en blanc par la
+   bibliothèque : on force la couleur d'accent pour rester lisible. */
+.family-chart-flow path.link {
+  stroke: var(--accent);
+}
+
+.family-chart-flow div.card-main .card-inner {
+  outline-color: var(--accent-strong);
+}
+
+/* masque la navigation historique de la bibliothèque (inutile ici : un clic
+   navigue vers la fiche de la personne). */
+.family-chart-flow .f3-history-controls {
+  display: none;
+}
+
+/* Généalogie : canevas interactif (React Flow) avec pan/zoom */
+.genealogy-flow {
+  width: 100%;
+  height: 620px;
+  background: transparent;
+  overflow: hidden;
+}
+
+/* `react-family-tree` (relatives-tree) n'a pas de pan/zoom intégré : son
+   conteneur peut largement dépasser 620px sur un arbre réel — défilement
+   plutôt que découpage, contrairement à `.genealogy-flow` seul (React Flow
+   gère lui-même le pan/zoom dans une fenêtre fixe). */
+.genealogy-flow-scroll {
+  overflow: auto;
+}
+
+/* `react-family-tree` ne rend qu'une composante connexe par instance (voir
+   `GenealogyTreeRelativesTree`) : plusieurs instances empilées avec un
+   espacement visuel entre chaque arbre disjoint. */
+.genealogy-flow-stack > * + * {
+  margin-top: var(--space-4);
+  border-top: 1px dashed var(--line);
+  padding-top: var(--space-4);
+}
+
+.genealogy-load-all-btn {
+  margin-bottom: var(--space-2);
+}
+
+.genealogy-flow .react-flow__attribution {
+  background: transparent;
+  color: var(--ink-faint);
+}
+
+/* conteneur du bloc personne : même empreinte que la boîte (100 × 140),
+   sert de repère de positionnement aux boutons d'extension en overlay
+   (haut/bas) sans changer la taille utilisée par le calcul de mise en page. */
+.genealogy-person-cell {
+  position: relative;
+  width: 6.25rem;
+  height: 8.75rem;
+  /* Interligne entre deux générations (voir `GENERATION_GAP` moins
+     `NODE_HEIGHT` dans `layout.ts`, à garder synchronisé) : sert aussi de
+     référence pour la moitié basse de `.genealogy-add-parents-trunk`
+     (voir `--genealogy-add-parents-trunk-height`), afin que le point de
+     jonction du tronc reste aligné avec `.genealogy-top-controls`, qui
+     utilise le même réglage. */
+  --genealogy-generation-whitespace: 5rem;
+  /* Hauteur totale du tronc des boîtes d'ajout de parent : plus grande que
+     `--genealogy-generation-whitespace` (utilisée pour un vrai ascendant)
+     pour remonter les deux boîtes plus haut au-dessus de la fiche —
+     demande utilisateur. Seule la moitié haute (boîtes → jonction) est
+     allongée ; la moitié basse (jonction → bouton de bascule) garde
+     `--genealogy-generation-whitespace` / 2 pour ne pas désaligner le
+     bouton (voir le tracé SVG dans `PersonBlock`). */
+  --genealogy-add-parents-trunk-height: 6.5rem;
+}
+
+/* conteneurs haut/bas d'une carte : regroupent en ligne le bouton de
+   bascule d'affichage (parents/enfants déjà chargés) et le bouton « + »
+   d'extension (données absentes), pour qu'ils ne se chevauchent jamais même
+   quand les deux sont présents en même temps. */
+.genealogy-top-controls,
+.genealogy-bottom-controls {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.genealogy-top-controls {
+  /* Collé au ras de la carte (comme `.genealogy-bottom-controls`), pas au
+     milieu de l'interligne entre générations — demande utilisateur. */
+  top: -0.625rem;
+}
+
+.genealogy-bottom-controls {
+  bottom: -0.625rem;
+}
+
+/* bouton rond « + » : signale des ascendants ou descendants existants mais
+   non chargés (itération 15, chargement borné). */
+.genealogy-expand-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: 1px solid var(--accent-strong);
+  border-radius: 50%;
+  background: var(--paper-elevated);
+  color: var(--accent-strong);
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.genealogy-expand-btn:hover:not(:disabled) {
+  background: var(--accent);
+  color: #fff;
+}
+
+.genealogy-expand-btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* bouton rond de bascule d'affichage (chevron) : cache/affiche des données
+   déjà chargées (parents/enfants/fratrie), sans requête réseau — bordure en
+   pointillés pour se distinguer visuellement du bouton « + » d'extension. */
+.genealogy-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: 1px dashed var(--ink-muted);
+  border-radius: 50%;
+  background: var(--paper-elevated);
+  color: var(--ink-muted);
+  font-size: 0.65rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.genealogy-toggle-btn:hover {
+  border-color: var(--accent-strong);
+  color: var(--accent-strong);
+}
+
+/* deux boîtes « Ajouter le père »/« Ajouter la mère » affichées au-dessus
+   d'une personne sans aucun parent connu (ni chargé, ni restant à charger),
+   ouvertes par le dernier cran du bouton unique « Afficher les parents »
+   (voir `VisibilityToggleButton`, direction="parents") : remplacent, dans ce
+   cas précis, ce qu'aurait montré l'ancien bouton « + » d'extension des
+   ascendants. Même empreinte que `.genealogy-person-box` (100 × 140,
+   demande utilisateur) pour s'aligner visuellement avec les boîtes
+   personne, reliées par un tronc (`.genealogy-add-parents-trunk`) jusqu'au
+   bouton de bascule. */
+.genealogy-add-parents-row {
+  position: absolute;
+  /* Remontées plus haut qu'un vrai ascendant (`--genealogy-add-parents-trunk-height`
+     plutôt que `--genealogy-generation-whitespace` seul) : plus d'air entre
+     les boîtes en pointillés et la fiche personne — demande utilisateur. */
+  bottom: calc(100% + var(--genealogy-add-parents-trunk-height));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  gap: 0.75rem;
+}
+
+.genealogy-add-parent-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  width: 6.25rem;
+  height: 8.75rem;
+  padding: 1.5rem 0.5rem 0;
+  border: 1.5px dashed var(--ink-muted);
+  border-radius: var(--radius-md);
+  background: var(--paper-elevated);
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.genealogy-add-parent-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--paper-sunken);
+  color: var(--ink-muted);
+}
+
+.genealogy-add-parent-box:hover {
+  border-color: var(--accent-strong);
+  color: var(--accent-strong);
+}
+
+.genealogy-add-parent-box:hover .genealogy-add-parent-icon {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+/* tronc reliant les deux boîtes d'ajout (bas de chaque boîte) à un palier
+   commun, puis au bouton de bascule (`.genealogy-top-controls`) juste
+   au-dessus de la boîte personne — même esprit, et même style (couleur,
+   épaisseur, coins arrondis), que le tronc parent → enfant
+   (`FamilyChildEdge`/`.genealogy-child-edge`) — demande utilisateur, en CSS
+   pur ici : géométrie fixe (deux boîtes de taille connue, cote à côte), pas
+   besoin du calcul de mise en page React Flow. Largeur du viewBox alignée
+   sur celle de `.genealogy-add-parents-row` (deux boîtes de 100px + 12px
+   d'écart = 212), hauteur alignée en 1:1 sur `--genealogy-add-parents-trunk-height`
+   (voir le tracé SVG dans `PersonBlock`) : pas de `preserveAspectRatio="none"`
+   nécessaire, la mise à l'échelle est uniforme donc les arcs restent des
+   quarts de cercle. */
+.genealogy-add-parents-trunk {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  width: 13.25rem;
+  height: var(--genealogy-add-parents-trunk-height);
+  color: var(--genealogy-descent-line);
+  overflow: visible;
+}
+
+/* bouton de bascule de la fratrie : par défaut à droite de la carte,
+   mi-hauteur — affiché une seule fois par groupe (sur le premier enfant),
+   pas sur chaque frère/sœur. Quand la personne a un conjoint affiché,
+   `.genealogy-toggle-siblings-left`/`-right` (voir `VisibilityToggleButton`)
+   le place plutôt du côté EXTÉRIEUR du couple, jamais du côté du conjoint —
+   sinon, pour le membre gauche d'un couple, il atterrit exactement sur le
+   lien d'union entre les deux conjoints. */
+.genealogy-toggle-siblings {
+  position: absolute;
+  top: 50%;
+  right: -0.625rem;
+  transform: translateY(-50%);
+  z-index: 5;
+}
+
+.genealogy-toggle-siblings-right {
+  left: auto;
+  right: -0.625rem;
+}
+
+.genealogy-toggle-siblings-left {
+  left: -0.625rem;
+  right: auto;
+}
+
+/* conteneur du bouton « ⇄ » en haut à gauche d'une carte : bascule entre
+   les conjoints connus d'une personne mariée plusieurs fois (un seul
+   affiché à la fois dans l'arbre, voir buildGenealogyForest/activeSpouseOf).
+   Ancre aussi le menu déroulant (voir plus bas) quand plusieurs conjoints
+   sont connus — un simple clic ne suffit alors plus à choisir lequel. */
+.genealogy-switch-spouse-wrap {
+  position: absolute;
+  top: -0.625rem;
+  left: -0.625rem;
+  z-index: 5;
+}
+
+.genealogy-switch-spouse-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: 1px solid var(--accent-strong);
+  border-radius: 50%;
+  background: var(--paper-elevated);
+  color: var(--accent-strong);
+  font-size: 0.7rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.genealogy-switch-spouse-btn:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* menu déroulant listant chaque conjoint alternatif par son nom, affiché
+   sous le bouton quand il y en a plusieurs (voir `SwitchSpouseButton`). */
+.genealogy-switch-spouse-menu {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  /* Élevé : chaque nœud React Flow (`.react-flow__node`) porte son propre
+     `transform`, donc sa propre pile d'empilement — un `z-index` interne ne
+     suffit qu'à passer au-dessus du reste de LA MÊME fiche, jamais des
+     fiches voisines (nœuds frères), qui s'affichent selon l'ordre du DOM
+     indépendamment de ce z-index local. Élève donc aussi le nœud entier via
+     `:has()` ci-dessous, sans quoi le menu passe sous les boîtes voisines. */
+  z-index: 1000;
+  margin: 0;
+  padding: 0.25rem;
+  min-width: 8rem;
+  list-style: none;
+  background: var(--paper-elevated);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* Élève le nœud React Flow entier (pas seulement le menu) au-dessus de ses
+   voisins pendant que son menu de bascule de conjoint est ouvert — un
+   `z-index` posé seulement sur le menu ne suffit pas, chaque nœud ayant sa
+   propre pile d'empilement (voir commentaire ci-dessus). */
+.react-flow__node:has(.genealogy-switch-spouse-menu) {
+  z-index: 1000 !important;
+}
+
+.genealogy-switch-spouse-menu-title {
+  padding: 0.2rem 0.5rem 0.35rem;
+  margin-bottom: 0.15rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.genealogy-switch-spouse-menu-item {
+  display: block;
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.8rem;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.genealogy-switch-spouse-menu-item:hover {
+  background: var(--paper);
+  color: var(--accent-strong);
+}
+
+/* nœud personne (bloc vertical : icône sexe, prénoms, nom, années)
+   — taille fixe et identique pour toutes les boîtes (100 × 140). */
+.genealogy-person-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 6.25rem;
+  height: 8.75rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper-elevated);
+  color: var(--ink);
+  text-decoration: none;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Discriminant visuel de la personne centrale de l'arbre (voir
+   `PersonBlock.isCenter`) : la personne autour de laquelle le voisinage
+   n-2/n+2 initial a été calculé, pas forcément celle attendue par
+   l'utilisateur si l'arbre n'a pas de personne souche définie. */
+.genealogy-person-box-center {
+  border-color: var(--accent-strong);
+  border-width: 2px;
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.genealogy-person-center-badge {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--accent-strong);
+  color: #fff;
+}
+
+/* moitié supérieure : icône du sexe sur fond bleu/rose */
+.genealogy-person-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 4rem;
+  width: 100%;
+  background: var(--paper-sunken);
+}
+
+.genealogy-person-head svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--ink-strong);
+}
+
+.genealogy-person-male {
+  background: #4f8ef7;
+}
+
+.genealogy-person-male svg {
+  color: #fff;
+}
+
+.genealogy-person-female {
+  background: #f685b4;
+}
+
+.genealogy-person-female svg {
+  color: #fff;
+}
+
+/* zone texte : prénoms / nom / années, tronqués si trop longs */
+.genealogy-person-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  justify-content: center;
+  gap: 2px;
+  min-height: 0;
+  padding: var(--space-1);
+  box-sizing: border-box;
+}
+
+.genealogy-person-name,
+.genealogy-person-surname,
+.genealogy-person-years {
+  display: block;
+  width: 100%;
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.15;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.genealogy-person-name {
+  font-weight: 600;
+}
+
+.genealogy-person-surname {
+  font-weight: 600;
+}
+
+.genealogy-person-years {
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+}
+
+.genealogy-person-box:hover {
+  color: var(--ink);
+  text-decoration: none;
+  border-color: var(--accent-strong);
+}
+
+.genealogy-person-box:hover .genealogy-person-name,
+.genealogy-person-box:hover .genealogy-person-surname {
+  color: var(--accent-strong);
+  text-decoration: underline;
+}
+
+/* arêtes : lien parent → enfant et union (époux) */
+.genealogy-child-edge .react-flow__edge-path {
+  stroke: var(--genealogy-descent-line);
+  stroke-width: 2;
+}
+
+/* couleur du trait fixée en inline (dégradé à deux couleurs selon le genre
+   de chaque conjoint, voir `FamilyUnionEdge`) : seule l'épaisseur/le
+   pointillé restent définis ici. */
+.genealogy-union-edge .react-flow__edge-path {
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+/* Popup détail au clic sur une fiche (voir `PersonPopup`) : photo/icône +
+   nom, lignes naissance/décès, puis une rangée « Profil » (bouton de
+   couleur foncée) + menu déroulant « Ajouter ». */
+.person-popup {
+  position: relative;
+  max-width: 34rem;
+}
+
+.person-popup-close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.person-popup-close:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.person-popup-center-star {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+
+.person-popup-center-star:hover:not(:disabled) {
+  background: var(--paper);
+  color: var(--accent-strong);
+}
+
+.person-popup-center-star:disabled {
+  cursor: default;
+}
+
+.person-popup-center-star-active {
+  color: var(--accent-strong);
+}
+
+.person-popup-center-error {
+  position: absolute;
+  top: calc(var(--space-3) + 1.75rem + var(--space-1));
+  left: var(--space-3);
+  margin: 0;
+  font-size: 0.75rem;
+  max-width: 10rem;
+}
+
+.person-popup-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.person-popup-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink-muted);
+}
+
+.person-popup-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.person-popup-name {
+  margin: 0;
+}
+
+.person-popup-line {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+.person-popup-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.person-popup-profile {
+  text-decoration: none;
+}
+
+/* Ancre positionnée pour le menu déroulant (voir `.person-popup-add-menu`
+   ci-dessous), même mécanique que `.genealogy-switch-spouse-wrap` mais sans
+   avoir besoin d'élever un `.react-flow__node` : le popup n'est pas dans le
+   canevas React Flow, l'ordre naturel du DOM suffit à passer au-dessus du
+   reste du contenu de la modale. */
+.person-popup-add-wrap {
+  position: relative;
+}
+
+.person-popup-add-menu {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  z-index: 5;
+  margin: 0;
+  padding: 0.25rem;
+  min-width: 10rem;
+  list-style: none;
+  background: var(--paper-elevated);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.person-popup-add-menu-title {
+  padding: 0.2rem 0.5rem 0.35rem;
+  margin-bottom: 0.15rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.person-popup-add-menu-item {
+  display: block;
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.8rem;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.person-popup-add-menu-item:hover {
+  background: var(--paper);
+  color: var(--accent-strong);
+}
+
+/* ---------- Fiche personne : résumé (photo, informations, relations) ---------- */
+
+.person-summary {
+  display: grid;
+  grid-template-columns: 17.5rem 1fr;
+  gap: var(--space-6);
+  align-items: start;
+  margin-top: var(--space-6);
+}
+
+@media (max-width: 56rem) {
+  .person-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+.person-summary-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.person-summary-card {
+  position: relative;
+  border: none;
+}
+
+/* Étoile « personne centrale de l'arbre » ancrée en haut à gauche de la
+   tuile (voir `.root-person-star`), au-dessus de la photo. */
+.person-summary-root-star {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: var(--paper-elevated);
+  box-shadow: var(--shadow-lift);
+}
+
+.person-summary-photo-frame {
+  position: relative;
+}
+
+.person-summary-photo {
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--accent-soft),
+    var(--accent-soft) 0.5rem,
+    var(--paper-sunken) 0.5rem,
+    var(--paper-sunken) 1rem
+  );
+  display: grid;
+  place-items: center;
+}
+
+.person-summary-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Icône « modifier la photo », à cheval sur le coin bas-droit de l'image
+   — elle déborde de la tuile photo, comme l'étoile « personne centrale »
+   déborde en haut à gauche (voir `.person-summary-root-star`). */
+.person-summary-photo-edit {
+  position: absolute;
+  bottom: -0.5rem;
+  right: -0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--paper-elevated);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: var(--shadow-lift);
+}
+
+.person-summary-photo-edit:hover {
+  background: var(--accent-soft);
+}
+
+.person-portrait-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.person-portrait-picker-thumb {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  cursor: pointer;
+  background: none;
+}
+
+.person-portrait-picker-thumb:hover {
+  border-color: var(--accent);
+}
+
+.person-portrait-picker-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.person-summary-photo-placeholder {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0.55;
+}
+
+.person-summary-name {
+  margin-top: var(--space-3);
+  font-family: var(--font-serif);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.person-summary-years {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.person-summary-place {
+  color: var(--ink-faint);
+  font-size: 0.8125rem;
+}
+
+.badge-neutral {
+  align-self: flex-start;
+  background: var(--paper-sunken);
+  color: var(--ink-muted);
+  border: 1px solid var(--line);
+}
+
+/* Même forme que les chips de la chronologie (lieu, source, etc. — voir
+   `.person-chronology-chip`), plutôt que la pastille arrondie par défaut
+   des badges. */
+.person-summary-gender-badge {
+  margin-top: var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 400;
+}
+
+.person-summary-edit {
+  margin-top: var(--space-3);
+}
+
+.person-summary-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.person-summary-card-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  margin-bottom: var(--space-4);
+}
+
+.person-summary-card-title svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.person-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4) var(--space-6);
+}
+
+@media (max-width: 32rem) {
+  .person-info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.person-info-item-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 0.2rem;
+}
+
+.person-info-item-value {
+  font-size: 0.9375rem;
+  color: var(--ink);
+}
+
+.person-relations-group {
+  margin-bottom: var(--space-4);
+}
+
+.person-relations-group:last-child {
+  margin-bottom: 0;
+}
+
+.person-relations-group-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-bottom: var(--space-2);
+}
+
+.person-relations-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.person-relation-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.3rem 0.7rem 0.3rem 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 0.84375rem;
+  color: var(--ink);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.person-relation-chip:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.person-relation-chip-avatar {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  color: oklch(0.98 0.005 260);
+  font-weight: 600;
+  font-size: 0.6875rem;
+}
+
+.person-relations-empty {
+  font-size: 0.84375rem;
+  color: var(--ink-faint);
+}
+
+/* ---------- Chronologie personne ---------- */
+
+.person-chronology-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.person-chronology-subtitle {
+  font-size: 0.84375rem;
+  color: var(--ink-muted);
+  margin-top: calc(var(--space-4) * -0.75);
+  margin-bottom: var(--space-4);
+}
+
+.person-chronology {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5, 1.25rem);
+  list-style: none;
+  border-left: 2px solid var(--line);
+  margin-left: 0.3rem;
+  padding-left: var(--space-5, 1.25rem);
+}
+
+.person-chronology-item {
+  position: relative;
+  list-style: none;
+}
+
+.person-chronology-dot {
+  position: absolute;
+  left: calc(var(--space-5, 1.25rem) * -1 - 0.45rem);
+  top: 0.1rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--paper);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.person-chronology-dot-death {
+  background: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
+.person-chronology-year {
+  font-weight: 600;
+  margin-right: var(--space-2);
+}
+
+.person-chronology-label {
+  color: var(--ink-muted);
+}
+
+.person-chronology-edit-link {
+  margin-left: var(--space-2);
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 0.8125rem;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.person-chronology-edit-link:hover {
+  color: var(--accent-hover, var(--accent));
+}
+
+.person-chronology-name-link {
+  color: inherit;
+  background: var(--accent-soft);
+  border-radius: 0.15em;
+  text-decoration: none;
+}
+
+.person-chronology-name-link:hover {
+  text-decoration: underline;
+}
+
+.person-chronology-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.person-chronology-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.2rem 0.6rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--paper-sunken);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  transition: background 120ms ease;
+}
+
+a.person-chronology-chip:hover {
+  background: var(--line);
+}
+
+.person-chronology-chip-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.person-chronology-chip-edit {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.35rem;
+  display: grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink-muted);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 120ms ease;
+}
+
+.person-chronology-chip-wrap:hover .person-chronology-chip-edit,
+.person-chronology-chip-edit:focus-visible {
+  opacity: 1;
+}
+
+.person-chronology-chip-popup {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 16rem;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper-elevated);
+  box-shadow: var(--shadow-lift);
+}
+
+.person-chronology-chip-popup-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.person-chronology-chip-popup-confirm {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+.person-chronology-story {
+  cursor: pointer;
+}
+
+.person-chronology-story summary {
+  list-style: none;
+}
+
+.person-chronology-story p {
+  margin-top: var(--space-2);
+  font-size: 0.84375rem;
+  color: var(--ink-muted);
+}
+
+.person-chronology-add-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 0.84375rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.person-chronology-add-link:hover {
+  text-decoration: underline;
+}
+
+.event-content-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Formulaire de saisie rapide d'une personne (voir `PersonQuickAddForm`) :
+ * espace les champs entre eux (sans quoi chaque étiquette touche le champ
+ * précédent) et laisse une marge avant les boutons du popup qui le suivent
+ * (`.modal-actions`, non imbriqués dans un même conteneur flex ici). */
+.person-quick-add-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.person-quick-add-form .tree-new-section {
+  margin: 0 0 var(--space-1);
+}
+
+.event-content-modal-title {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+
+.event-content-modal-subtitle {
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  margin-bottom: var(--space-5, 1.25rem);
+}
+
+.content-type-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+}
+
+.content-type-tab {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.content-type-tab:hover {
+  border-color: var(--line-strong);
+}
+
+.content-type-tab-active,
+.content-type-tab-active:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.fact-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+/* Champ de date flexible (année seule, mois/année ou jour/mois/année) —
+ * voir `DateValueField`, partagé par tous les formulaires qui saisissent
+ * une date (faits, ajout rapide de personne, assistant de création
+ * d'arbre). */
+.date-value-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.date-value-row .input {
+  flex: 0 1 auto;
+  width: 8rem;
+  min-width: 0;
+}
+
+.fact-partner-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.fact-partner-row .searchable-combobox {
+  flex: 1;
+}
+
+.fact-partner-create-button {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fact-partner-create-button:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.fact-partner-new {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ---------- Combobox avec recherche (type de fait, personne…) ---------- */
+
+.searchable-combobox {
+  position: relative;
+}
+
+.searchable-combobox-menu {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + var(--space-1, 0.25rem));
+  left: 0;
+  right: 0;
+  max-height: 16rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--space-2) 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper-elevated);
+  box-shadow: var(--shadow-lift);
+}
+
+.searchable-combobox-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.searchable-combobox-group-label {
+  margin: 0;
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.searchable-combobox-option {
+  display: block;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: 0.875rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.searchable-combobox-option-highlighted,
+.searchable-combobox-option:hover {
+  background: var(--accent-soft);
+}
+
+.searchable-combobox-empty {
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.84375rem;
+  color: var(--ink-faint);
+}
+
+.fact-existing-media-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.fact-existing-media-item {
+  position: relative;
+  width: 4.5rem;
+  height: 4.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--paper-sunken);
+}
+
+.fact-existing-media-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fact-existing-media-file {
+  padding: var(--space-2);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.fact-existing-media-remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 1.125rem;
+  height: 1.125rem;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  color: white;
+  font-size: 0.875rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fact-existing-media-remove:hover {
+  background: rgb(0 0 0 / 0.75);
+}
+
+.content-dropzone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-6);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--paper-sunken);
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.content-dropzone:hover,
+.content-dropzone-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.person-content-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+}
+
+.person-content-stat {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--paper-sunken);
+  text-align: center;
+}
+
+.person-content-stat-value {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.person-content-stat-label {
+  margin-top: 0.2rem;
+  font-size: 0.78125rem;
+  color: var(--ink-muted);
+}
+
+.person-sources-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.person-sources-list li {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+}
+
+.person-sources-list li:last-child {
+  border-bottom: none;
+}
+
+/* flèche des liens parent → enfant assortie aux traits */
+.react-flow .react-flow__marker .arrowclosed {
+  stroke: var(--accent);
+  fill: var(--accent);
 }

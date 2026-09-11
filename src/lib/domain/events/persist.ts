@@ -16,6 +16,7 @@ import { PLACE_TYPES, type PlaceType } from "@/lib/domain/places/place";
 export type EventRecord = {
   treeId: string;
   type: string;
+  title?: string;
   date?: DateRange;
   placeId?: string;
   description?: string;
@@ -57,6 +58,9 @@ export function parseEventInput(value: unknown): EventRecord | null {
   ) {
     return null;
   }
+  if (record.title !== undefined && typeof record.title !== "string") {
+    return null;
+  }
   if (typeof record.personId !== "string" || record.personId.length === 0) {
     return null;
   }
@@ -82,6 +86,7 @@ export function parseEventInput(value: unknown): EventRecord | null {
   return {
     treeId: record.treeId,
     type: record.type,
+    ...(record.title !== undefined ? { title: record.title } : {}),
     ...(record.date !== undefined ? { date: record.date } : {}),
     ...(record.placeId !== undefined ? { placeId: record.placeId } : {}),
     ...(record.description !== undefined

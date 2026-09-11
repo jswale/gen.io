@@ -17,14 +17,16 @@ model User {
   email        String   @unique
   passwordHash String
   displayName  String?
+  avatarUrl    String?
+  language     String   @default("fr") // fr | en
   status       String   @default("ACTIVE") // ACTIVE | SUSPENDED | DISABLED | DELETED
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  sessions Session[]
-  memberships TreeMember[]
-  comments Comment[]
-  activities Activity[]
+  sessions      Session[]
+  memberships   TreeMember[]
+  comments      Comment[]
+  activities    Activity[]
   notifications Notification[]
 }
 
@@ -62,25 +64,30 @@ model TreeMember {
 // Les rôles/permissions de collaboration arrivent à l'itération 6.
 // `slug` est l'identifiant lisible utilisé dans les URL publiques (/arbres/famille-martin).
 model Tree {
-  id          String       @id @default(cuid())
-  name        String
-  slug        String       @unique
-  status      String       @default("ACTIVE") // ACTIVE | DELETED | PURGED
-  deletedAt   DateTime?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  memberships Membership[]
-  treeMembers TreeMember[]
-  relations   Relation[]
-  events      Event[]
-  places      Place[]
-  sources     Source[]
-  assertions  Assertion[]
-  changes     Change[]
-  media       Media[]
-  imports     Import[]
-  comments    Comment[]
-  activities  Activity[]
+  id            String         @id @default(cuid())
+  name          String
+  slug          String         @unique
+  visibility    String         @default("PRIVATE") // PRIVATE | PUBLIC
+  // Personne pivot de l'arbre généalogique (itération 15) : centre de la
+  // fenêtre chargée par défaut (n-2/n+2). Référence simple (pas de relation
+  // Prisma) : aucune intégrité référentielle requise, seul l'id est utile à
+  // la lecture ; à défaut, l'API retombe sur le premier membre de l'arbre.
+  rootPersonId  String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  memberships   Membership[]
+  treeMembers   TreeMember[]
+  relations     Relation[]
+  events        Event[]
+  places        Place[]
+  sources       Source[]
+  assertions    Assertion[]
+  changes       Change[]
+  media         Media[]
+  stories       Story[]
+  imports       Import[]
+  comments      Comment[]
+  activities    Activity[]
   notifications Notification[]
 }
 
@@ -88,18 +95,24 @@ model Tree {
 // Une même personne peut apparaître dans plusieurs arbres (Membership).
 // `slug` est l'identifiant lisible utilisé dans les URL publiques (/personnes/marie-martin).
 model Person {
-  id        String       @id @default(cuid())
-  name      Json // Name : givenNames[], surnameParts[], prefix?, suffix?, originalForm?, displayForm, normalized
-  slug      String       @unique
-  status    String       @default("ACTIVE") // ACTIVE | DELETED | PURGED
-  deletedAt DateTime?
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
-  memberships Membership[]
-  participations RelationParticipation[]
+  id                  String                  @id @default(cuid())
+  name                Json // Name : givenNames[], surnameParts[], prefix?, suffix?, originalForm?, displayForm, normalized
+  slug                String                  @unique
+  gender              String                  @default("UNKNOWN") // MALE | FEMALE | NONBINARY | UNKNOWN
+  status              String                  @default("ACTIVE") // ACTIVE | DELETED | PURGED
+  deletedAt           DateTime?
+  // Photo de profil choisie explicitement (voir PersonPortraitPicker) —
+  // jamais déduite automatiquement d'une photo ajoutée à un fait, pour ne
+  // pas changer la photo de la fiche sans action volontaire de l'utilisateur.
+  portraitMediaId     String?
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @updatedAt
+  memberships         Membership[]
+  participations      RelationParticipation[]
   eventParticipations EventParticipation[]
-  assertions Assertion[]
-  media Media[]
+  assertions          Assertion[]
+  media               Media[]
+  portraitMedia       Media?                  @relation("PersonPortrait", fields: [portraitMediaId], references: [id], onDelete: SetNull)
 }
 
 // Rattachement d'une personne à un arbre (itération 1).
@@ -127,7 +140,7 @@ model Relation {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  tree           Tree                   @relation(fields: [treeId], references: [id], onDelete: Cascade)
+  tree           Tree                    @relation(fields: [treeId], references: [id], onDelete: Cascade)
   participations RelationParticipation[]
 
   @@index([treeId])
@@ -159,21 +172,25 @@ model Place {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  tree         Tree   @relation(fields: [treeId], references: [id], onDelete: Cascade)
-  parentPlace  Place? @relation("PlaceTree", fields: [parentPlaceId], references: [id], onDelete: SetNull)
-  childPlaces  Place[] @relation("PlaceTree")
-  events       Event[]
+  tree        Tree    @relation(fields: [treeId], references: [id], onDelete: Cascade)
+  parentPlace Place?  @relation("PlaceTree", fields: [parentPlaceId], references: [id], onDelete: SetNull)
+  childPlaces Place[] @relation("PlaceTree")
+  events      Event[]
 
   @@index([treeId])
 }
 
 // Un événement (naissance, mariage, décès…) rattaché à un arbre (itération 3).
 // `date` est un JSON DateRange : { start?, end? } avec DateValue
-// (year, month?, day?, approximate?, qualifier?).
+// (year, month?, day?).
 model Event {
   id          String   @id @default(cuid())
   treeId      String
-  type        String // BIRTH | DEATH | MARRIAGE | RESIDENCE | OCCUPATION | MILITARY | BURIAL | OTHER
+  type        String // BIRTH | DEATH | MARRIAGE | RESIDENCE | OCCUPATION | MILITARY | BURIAL | OTHER | CUSTOM_EVENT | …
+  // Nom du fait, saisi par l'utilisateur — utilisé pour les événements
+  // personnalisés (CUSTOM_EVENT), dont le type seul ne dit rien de la nature
+  // du fait (contrairement à « Naissance » ou « Mariage »).
+  title       String?
   date        Json?
   placeId     String?
   description String?
@@ -183,6 +200,9 @@ model Event {
   tree           Tree                 @relation(fields: [treeId], references: [id], onDelete: Cascade)
   place          Place?               @relation(fields: [placeId], references: [id], onDelete: SetNull)
   participations EventParticipation[]
+  media          Media[]
+  assertions     Assertion[]
+  stories        Story[]
 
   @@index([treeId])
 }
@@ -215,7 +235,7 @@ model Source {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
-  tree       Tree       @relation(fields: [treeId], references: [id], onDelete: Cascade)
+  tree       Tree        @relation(fields: [treeId], references: [id], onDelete: Cascade)
   citations  Citation[]
   assertions Assertion[]
 
@@ -246,34 +266,37 @@ model Assertion {
   value      String
   sourceId   String
   citationId String?
+  eventId    String?
   confidence String // UNKNOWN | LOW | MEDIUM | HIGH
   notes      String?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
-  tree     Tree     @relation(fields: [treeId], references: [id], onDelete: Cascade)
-  subject  Person   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
-  source   Source   @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  tree     Tree      @relation(fields: [treeId], references: [id], onDelete: Cascade)
+  subject  Person    @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  source   Source    @relation(fields: [sourceId], references: [id], onDelete: Cascade)
   citation Citation? @relation(fields: [citationId], references: [id], onDelete: SetNull)
+  event    Event?    @relation(fields: [eventId], references: [id], onDelete: SetNull)
 
   @@index([treeId])
   @@index([subjectId])
   @@index([sourceId])
+  @@index([eventId])
 }
 
 // Provenance applicative : qui a modifié quoi, quand (itération 5).
 // Une restauration crée une nouvelle version, jamais de réécriture.
 model Change {
-  id           String   @id @default(cuid())
-  treeId       String
-  objectType   String // TREE | PERSON | RELATION | EVENT | SOURCE | ASSERTION
-  objectId     String
-  action       String // CREATE | UPDATE | DELETE | RESTORE | PURGE
-  actor        String?
+  id            String   @id @default(cuid())
+  treeId        String
+  objectType    String // TREE | PERSON | RELATION | EVENT | SOURCE | ASSERTION
+  objectId      String
+  action        String // CREATE | UPDATE | DELETE | RESTORE | PURGE
+  actor         String?
   previousValue Json?
-  newValue     Json?
-  reason       String?
-  createdAt    DateTime @default(now())
+  newValue      Json?
+  reason        String?
+  createdAt     DateTime @default(now())
 
   tree Tree @relation(fields: [treeId], references: [id], onDelete: Cascade)
 
@@ -288,6 +311,7 @@ model Media {
   id               String   @id @default(cuid())
   treeId           String
   personId         String?
+  eventId          String?
   type             String // PHOTO | DOCUMENT | SCAN | AUDIO | VIDEO | PDF | OTHER
   filename         String
   mimeType         String
@@ -302,23 +326,46 @@ model Media {
 
   tree   Tree    @relation(fields: [treeId], references: [id], onDelete: Cascade)
   person Person? @relation(fields: [personId], references: [id], onDelete: SetNull)
+  event  Event?  @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  // Personnes dont c'est la photo de profil (voir Person.portraitMediaId).
+  portraitOf Person[] @relation("PersonPortrait")
 
   @@index([treeId])
   @@index([personId])
+  @@index([eventId])
+}
+
+// Un récit libre (anecdote, histoire familiale) attaché à un événement précis
+// de la chronologie d'une personne.
+model Story {
+  id        String   @id @default(cuid())
+  treeId    String
+  eventId   String
+  title     String?
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tree  Tree  @relation(fields: [treeId], references: [id], onDelete: Cascade)
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([treeId])
+  @@index([eventId])
 }
 
 // Un import documenté (itération 9) : permet l'annulation (rollback) de tout
 // ce que l'import a créé, sans toucher aux données préexistantes.
 model Import {
-  id             String   @id @default(cuid())
-  treeId         String
-  sourceFile     String
-  importedBy     String
-  importerVersion String
-  mappingVersion String
-  status         String   @default("CONFIRMED") // PREVIEW | CONFIRMED | ROLLED_BACK
+  id               String   @id @default(cuid())
+  treeId           String
+  sourceFile       String
+  importedBy       String
+  importerVersion  String
+  mappingVersion   String
+  status           String   @default("CONFIRMED") // PREVIEW | CONFIRMED | ROLLED_BACK
   createdPersonIds Json? // ids des personnes créées (pour le rollback)
-  createdAt      DateTime @default(now())
+  createdAt        DateTime @default(now())
 
   tree Tree @relation(fields: [treeId], references: [id], onDelete: Cascade)
 
@@ -327,13 +374,13 @@ model Import {
 
 // Un commentaire attaché à une donnée, sans modifier les faits (itération 10).
 model Comment {
-  id        String   @id @default(cuid())
-  treeId    String
+  id         String   @id @default(cuid())
+  treeId     String
   objectType String // PERSON | EVENT | SOURCE | ASSERTION
-  objectId  String
-  authorId  String
-  body      String
-  createdAt DateTime @default(now())
+  objectId   String
+  authorId   String
+  body       String
+  createdAt  DateTime @default(now())
 
   tree   Tree @relation(fields: [treeId], references: [id], onDelete: Cascade)
   author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
@@ -344,13 +391,13 @@ model Comment {
 
 // Une notification destinée à un utilisateur (itération 10).
 model Notification {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   treeId    String
   userId    String
   type      String // INVITATION | MENTION | COMMENT | COLLABORATION | …
   title     String
   readAt    DateTime?
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
 
   tree Tree @relation(fields: [treeId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -360,13 +407,13 @@ model Notification {
 
 // Une activité : ce qui s'est passé dans l'arbre (itération 10).
 model Activity {
-  id        String   @id @default(cuid())
-  treeId    String
-  actorId   String
-  type      String // COMMENT_CREATED | PERSON_CREATED | PERSON_UPDATED | …
+  id         String   @id @default(cuid())
+  treeId     String
+  actorId    String
+  type       String // COMMENT_CREATED | PERSON_CREATED | PERSON_UPDATED | …
   objectType String
-  objectId  String
-  createdAt DateTime @default(now())
+  objectId   String
+  createdAt  DateTime @default(now())
 
   tree  Tree @relation(fields: [treeId], references: [id], onDelete: Cascade)
   actor User @relation(fields: [actorId], references: [id], onDelete: Cascade)

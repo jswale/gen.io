@@ -20,7 +20,7 @@ describe("validateEvent", () => {
       type: EVENT_TYPES.MARRIAGE,
       personId: "a",
       treeId: "t1",
-      date: { start: { year: 1800, approximate: true } },
+      date: { start: { year: 1800 } },
       placeId: "p1",
       participants: [
         { personId: "a", role: EVENT_ROLES.PRIMARY },

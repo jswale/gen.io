@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db/prisma";
 import { hashToken } from "@/lib/security/password";
 import { SESSION_COOKIE } from "@/lib/security/auth";
 import { NavBar } from "@/features/shell/NavBar";
+import { LocaleProvider } from "@/i18n/locale-context";
 
 export const dynamic = "force-dynamic";
 
@@ -12,20 +13,24 @@ export default async function AppLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
-  if (!token) redirect("/connexion");
+  if (!token) redirect("/login");
 
   const session = await prisma.session.findUnique({
     where: { tokenHash: hashToken(token) },
     include: { user: true },
   });
   if (!session || session.expiresAt < new Date() || session.user.status !== "ACTIVE") {
-    redirect("/connexion");
+    redirect("/login");
   }
 
+  const locale = session.user.language === "en" ? "en" : "fr";
+
   return (
-    <div className="app-shell">
-      <NavBar />
-      <main className="app-main">{children}</main>
-    </div>
+    <LocaleProvider locale={locale}>
+      <div className="app-shell">
+        <NavBar user={session.user} locale={locale} />
+        <main className="app-main">{children}</main>
+      </div>
+    </LocaleProvider>
   );
 }

@@ -24,7 +24,7 @@ describe("CreatePersonForm", () => {
 
     await user.type(screen.getByLabelText("Prénoms"), "Marie Jeanne");
     await user.type(screen.getByLabelText("Nom de famille"), "La Fontaine");
-    await user.type(screen.getByLabelText("Particule (optionnel)"), "de");
+    await user.type(screen.getByLabelText("Particule"), "de");
     await user.click(screen.getByRole("button", { name: "Ajouter" }));
 
     expect(fetchMock).toHaveBeenCalledWith(

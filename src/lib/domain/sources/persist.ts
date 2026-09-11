@@ -70,8 +70,13 @@ export type AssertionRecord = {
   subjectId: string;
   predicate: string;
   value: string;
-  sourceId: string;
+  sourceId?: string;
+  /** Titre libre : si `sourceId` est absent, la source est retrouvée (ou
+   * créée) par ce titre dans l'arbre — évite d'imposer le choix d'une source
+   * existante pour une simple référence saisie à la volée. */
+  sourceTitle?: string;
   citationId?: string;
+  eventId?: string;
   confidence: string;
   notes?: string;
 };
@@ -95,7 +100,10 @@ export function parseAssertionInput(value: unknown): AssertionRecord | null {
   if (typeof record.value !== "string" || record.value.trim().length === 0) {
     return null;
   }
-  if (typeof record.sourceId !== "string" || record.sourceId.length === 0) {
+  const hasSourceId = typeof record.sourceId === "string" && record.sourceId.length > 0;
+  const hasSourceTitle =
+    typeof record.sourceTitle === "string" && record.sourceTitle.trim().length > 0;
+  if (!hasSourceId && !hasSourceTitle) {
     return null;
   }
   if (
@@ -110,9 +118,15 @@ export function parseAssertionInput(value: unknown): AssertionRecord | null {
     subjectId: record.subjectId,
     predicate: record.predicate,
     value: record.value.trim(),
-    sourceId: record.sourceId,
+    ...(hasSourceId ? { sourceId: record.sourceId } : {}),
+    ...(!hasSourceId && hasSourceTitle
+      ? { sourceTitle: (record.sourceTitle as string).trim() }
+      : {}),
     ...(record.citationId !== undefined && typeof record.citationId === "string"
       ? { citationId: record.citationId }
+      : {}),
+    ...(record.eventId !== undefined && typeof record.eventId === "string"
+      ? { eventId: record.eventId }
       : {}),
     confidence: record.confidence,
     ...(record.notes !== undefined && typeof record.notes === "string"

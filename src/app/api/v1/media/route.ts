@@ -45,6 +45,7 @@ export async function POST(request: NextRequest) {
 
   const treeId = formData.get("treeId");
   const personId = formData.get("personId");
+  const eventId = formData.get("eventId");
   const title = formData.get("title");
   const visibility = formData.get("visibility");
   const sensitivity = formData.get("sensitivity");
@@ -58,6 +59,16 @@ export async function POST(request: NextRequest) {
 
   if (!(file instanceof File)) {
     return NextResponse.json({ error: "Fichier requis." }, { status: 400 });
+  }
+
+  if (typeof eventId === "string" && eventId) {
+    const event = await prisma.event.findUnique({ where: { id: eventId } });
+    if (!event || event.treeId !== treeId) {
+      return NextResponse.json(
+        { error: "Événement introuvable dans cet arbre." },
+        { status: 400 },
+      );
+    }
   }
 
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -77,6 +88,9 @@ export async function POST(request: NextRequest) {
       storageReference,
       ...(typeof personId === "string" && personId
         ? { personId }
+        : {}),
+      ...(typeof eventId === "string" && eventId
+        ? { eventId }
         : {}),
       ...(typeof title === "string" && title.trim()
         ? { title: title.trim() }

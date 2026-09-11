@@ -26,9 +26,39 @@ export async function POST(
 
   const createdPersonIds = (importRecord.createdPersonIds as string[]) ?? [];
   if (createdPersonIds.length > 0) {
+    // Relations touchées par au moins une personne créée par cet import :
+    // repérées AVANT suppression, car `Person.deleteMany` cascade la
+    // suppression de leurs `RelationParticipation` (mais pas de la
+    // `Relation` elle-même, qui peut rester avec moins de 2 participants —
+    // invalide selon `validateRelation` — si l'autre participant est un
+    // doublon préexistant non supprimé, ou disparaître entièrement sinon).
+    const touchedRelationIds = [
+      ...new Set(
+        (
+          await prisma.relationParticipation.findMany({
+            where: { personId: { in: createdPersonIds } },
+            select: { relationId: true },
+          })
+        ).map((p) => p.relationId),
+      ),
+    ];
+
     await prisma.person.deleteMany({
       where: { id: { in: createdPersonIds } },
     });
+
+    if (touchedRelationIds.length > 0) {
+      const remaining = await prisma.relation.findMany({
+        where: { id: { in: touchedRelationIds } },
+        select: { id: true, _count: { select: { participations: true } } },
+      });
+      const orphanedIds = remaining
+        .filter((r) => r._count.participations < 2)
+        .map((r) => r.id);
+      if (orphanedIds.length > 0) {
+        await prisma.relation.deleteMany({ where: { id: { in: orphanedIds } } });
+      }
+    }
   }
 
   await prisma.import.update({

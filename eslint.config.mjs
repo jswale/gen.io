@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Scripts Node autonomes en CJS (seed, sample) : hors du lint applicatif.
+    "scripts/**",
   ]),
 ]);
 

@@ -22,7 +22,7 @@ describe("AuthForm", () => {
     });
   });
 
-  it("connecte via PATCH /api/v1/auth puis navigue vers /arbres", async () => {
+  it("connecte via PATCH /api/v1/auth puis navigue vers /trees", async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true });
     vi.stubGlobal("fetch", fetchMock);
 
@@ -37,10 +37,38 @@ describe("AuthForm", () => {
       "/api/v1/auth",
       expect.objectContaining({
         method: "PATCH",
-        body: JSON.stringify({ email: "a@b.com", password: "motdepasse123" }),
+        body: JSON.stringify({
+          email: "a@b.com",
+          password: "motdepasse123",
+          remember: true,
+        }),
       }),
     );
-    await waitFor(() => expect(hrefValue).toBe("/arbres"));
+    await waitFor(() => expect(hrefValue).toBe("/trees"));
+  });
+
+  it("envoie remember=false quand la case est décochée", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const user = userEvent.setup();
+    render(<AuthForm />);
+
+    await user.type(screen.getByLabelText("Adresse e-mail"), "a@b.com");
+    await user.type(screen.getByLabelText("Mot de passe"), "motdepasse123");
+    await user.click(screen.getByLabelText("Se souvenir de moi"));
+    await user.click(screen.getByRole("button", { name: "Se connecter" }));
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/v1/auth",
+      expect.objectContaining({
+        body: JSON.stringify({
+          email: "a@b.com",
+          password: "motdepasse123",
+          remember: false,
+        }),
+      }),
+    );
   });
 
   it("bascule en inscription et envoie POST avec nom affiché", async () => {
@@ -63,11 +91,12 @@ describe("AuthForm", () => {
         body: JSON.stringify({
           email: "a@b.com",
           password: "motdepasse123",
+          remember: true,
           displayName: "Jean",
         }),
       }),
     );
-    await waitFor(() => expect(hrefValue).toBe("/arbres"));
+    await waitFor(() => expect(hrefValue).toBe("/trees"));
   });
 
   it("affiche une erreur quand l'API échoue", async () => {

@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { messages } from "@/i18n/messages";
+import { useMessages } from "@/i18n/locale-context";
 import { Button } from "@/features/ui/Button";
 import { Card } from "@/features/ui/Card";
 import { Badge } from "@/features/ui/Badge";
+import { readImportStream } from "@/features/import-export/import-stream";
 
 type PreviewPerson = {
   givenNames: string[];
@@ -14,7 +15,7 @@ type PreviewPerson = {
   duplicate?: { slug: string; displayForm: string };
 };
 
-type Status = "idle" | "created" | "error";
+type Status = "idle" | "importing" | "created" | "error";
 
 export function ImportExportPanel({
   treeId,
@@ -24,12 +25,14 @@ export function ImportExportPanel({
   recentImportId: string | null;
 }) {
   const router = useRouter();
+  const t = useMessages();
   const [content, setContent] = useState("");
   const [preview, setPreview] = useState<PreviewPerson[] | null>(null);
   const [format, setFormat] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [createdCount, setCreatedCount] = useState<number | null>(null);
   const [pendingRollback, setPendingRollback] = useState<string | null>(null);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
 
   async function handlePreview() {
     const response = await fetch("/api/v1/import", {
@@ -51,22 +54,27 @@ export function ImportExportPanel({
   }
 
   async function handleConfirm() {
+    setStatus("importing");
+    setProgress(null);
     const response = await fetch("/api/v1/import", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ treeId, content, confirm: true }),
     });
     if (response.ok) {
-      const body = (await response.json()) as {
-        import: { id: string; created: number };
-      };
-      setCreatedCount(body.import.created);
-      setStatus("created");
-      setPreview(null);
-      router.refresh();
+      try {
+        const result = await readImportStream(response, (done, total) => setProgress({ done, total }));
+        setCreatedCount(result?.created ?? null);
+        setStatus("created");
+        setPreview(null);
+        router.refresh();
+      } catch {
+        setStatus("error");
+      }
     } else {
       setStatus("error");
     }
+    setProgress(null);
   }
 
   async function handleRollback() {
@@ -90,31 +98,39 @@ export function ImportExportPanel({
 
   return (
     <Card data-testid="import-export-panel">
-      <h3 className="card-title">{messages.importExport.title}</h3>
+      <h3 className="card-title">{t.importExport.title}</h3>
 
-      <h4 className="subtitle">{messages.importExport.importTitle}</h4>
+      <h4 className="subtitle">{t.importExport.importTitle}</h4>
       <textarea
         className="input import-textarea"
         value={content}
         onChange={(event) => setContent(event.target.value)}
-        placeholder={messages.importExport.importContentPlaceholder}
-        aria-label={messages.importExport.importContentLabel}
+        placeholder={t.importExport.importContentPlaceholder}
+        aria-label={t.importExport.importContentLabel}
       />
       <div className="media-upload">
         <Button onClick={handlePreview} disabled={!content.trim()}>
-          {messages.importExport.importPreview}
+          {t.importExport.importPreview}
         </Button>
         {preview && (
-          <Button onClick={handleConfirm}>
-            {messages.importExport.importConfirm}
+          <Button onClick={handleConfirm} disabled={status === "importing"} aria-busy={status === "importing"}>
+            {status === "importing" ? t.importExport.importing : t.importExport.importConfirm}
           </Button>
         )}
       </div>
 
+      {status === "importing" && progress && (
+        <p role="status" className="list-item-meta">
+          {t.importExport.importingProgress
+            .replace("{done}", String(progress.done))
+            .replace("{total}", String(progress.total))}
+        </p>
+      )}
+
       {preview && (
         <div data-testid="import-preview">
           <p className="section-title-inline">
-            {messages.importExport.previewTitle} ({format})
+            {t.importExport.previewTitle} ({format})
           </p>
           <ul className="list-clean">
             {preview.map((person, index) => (
@@ -122,7 +138,7 @@ export function ImportExportPanel({
                 <Card padded={false} className="list-item">
                   <span className="list-item-name">{person.displayForm}</span>
                   {person.duplicate && (
-                    <Badge>{messages.importExport.duplicate}</Badge>
+                    <Badge>{t.importExport.duplicate}</Badge>
                   )}
                 </Card>
               </li>
@@ -133,12 +149,12 @@ export function ImportExportPanel({
 
       {status === "created" && createdCount !== null && (
         <p role="status" data-testid="import-created" className="status-msg status-success">
-          {messages.importExport.created.replace("{count}", String(createdCount))}
+          {t.importExport.created.replace("{count}", String(createdCount))}
         </p>
       )}
       {status === "error" && (
         <p role="alert" className="status-msg status-error">
-          {messages.importExport.importError}
+          {t.importExport.importError}
         </p>
       )}
       {(pendingRollback ?? recentImportId) && (
@@ -147,20 +163,20 @@ export function ImportExportPanel({
           onClick={handleRollback}
           data-testid="rollback-import"
         >
-          {messages.importExport.rollback}
+          {t.importExport.rollback}
         </Button>
       )}
 
-      <h4 className="subtitle">{messages.importExport.exportTitle}</h4>
+      <h4 className="subtitle">{t.importExport.exportTitle}</h4>
       <div className="media-upload">
         <Button variant="ghost" onClick={() => handleExport("json")}>
-          {messages.importExport.exportJson}
+          {t.importExport.exportJson}
         </Button>
         <Button variant="ghost" onClick={() => handleExport("csv")}>
-          {messages.importExport.exportCsv}
+          {t.importExport.exportCsv}
         </Button>
         <Button variant="ghost" onClick={() => handleExport("gedcom")}>
-          {messages.importExport.exportGedcom}
+          {t.importExport.exportGedcom}
         </Button>
       </div>
     </Card>

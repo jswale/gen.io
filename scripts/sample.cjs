@@ -1,19 +1,20 @@
 // Import de tous les fichiers GEDCOM du dossier sample/ en base.
 // Usage : npm run sample
+//         npm run sample -- Swale.ged   (un seul fichier, filtre insensible à la casse)
 // Optimisé : tous les inserts via createMany (groupés), en une seule
 // transaction par fichier pour éviter les verrous SQLite et la lenteur.
 require("dotenv/config");
 
-const { readdirSync, readFileSync } = require("node:fs");
+const { readdirSync } = require("node:fs");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
-const { prisma, hashPassword, slugify, makeName, parseGedcom, purge } = require("./sample-lib.cjs");
+const { prisma, hashPassword, slugify, makeName, parseGedcom, readGedcomText, purge } = require("./sample-lib.cjs");
 
 // ---------- Import d'un fichier ----------
 
-async function importFile(filePath) {
+async function importFile(filePath, userId) {
   const fileName = path.basename(filePath, ".ged");
-  const content = readFileSync(filePath, "utf-8");
+  const content = readGedcomText(filePath);
   const parsed = parseGedcom(content);
 
   console.log(`\n=== ${fileName} : ${parsed.persons.length} personnes, ${parsed.families.length} familles ===`);
@@ -40,7 +41,7 @@ async function importFile(filePath) {
     slugSeen.add(slug);
 
     const personId = randomUUID();
-    personRows.push({ id: personId, name, slug });
+    personRows.push({ id: personId, name, slug, gender: p.gender });
     membershipRows.push({ treeId: "__TREE__", personId });
     personByXref.set(p.xref, { id: personId, slug });
 
@@ -100,23 +101,16 @@ async function importFile(filePath) {
     }
   }
 
-  // Une transaction par fichier : compte, arbre, puis createMany groupés
+  // Une transaction par fichier : arbre (compte unique), puis createMany groupés
   const filePrefix = slugify(fileName).slice(0, 14) || "ged";
   const treeName = fileName.replace(/[-_.]/g, " ").trim() || "Arbre importé";
 
   const result = await prisma.$transaction(async (tx) => {
-    const user = await tx.user.create({
-      data: {
-        email: `sample-${filePrefix}-${Date.now()}@exemple.fr`,
-        passwordHash: hashPassword("sample-1234"),
-        displayName: `Sample ${fileName}`,
-      },
-    });
     const tree = await tx.tree.create({
       data: {
         name: treeName,
         slug: `${slugify(treeName)}-${Date.now().toString(36)}`,
-        treeMembers: { create: [{ userId: user.id, role: "OWNER" }] },
+        treeMembers: { create: [{ userId, role: "OWNER" }] },
       },
     });
 
@@ -124,7 +118,7 @@ async function importFile(filePath) {
 
     if (personRows.length > 0) {
       await tx.person.createMany({
-        data: personRows.map((r) => ({ id: r.id, name: r.name, slug: r.slug })),
+        data: personRows.map((r) => ({ id: r.id, name: r.name, slug: r.slug, gender: r.gender })),
       });
       await tx.membership.createMany({
         data: membershipRows.map((r) => ({ treeId, personId: r.personId })),
@@ -174,18 +168,45 @@ async function main() {
   console.log("Base purgée.");
 
   const dir = path.resolve(process.cwd(), "sample");
-  const files = readdirSync(dir).filter((f) => f.toLowerCase().endsWith(".ged"));
+  let files = readdirSync(dir).filter((f) => f.toLowerCase().endsWith(".ged"));
+
+  const filter = process.argv[2];
+  if (filter) {
+    // Comparaison exacte (insensible à la casse, extension .ged optionnelle) :
+    // plusieurs fichiers du dossier partagent "swale" en sous-chaîne
+    // (jswale-*.ged, SwalesZhaoFamilyTree.ged…), une correspondance partielle
+    // en sélectionnerait donc plusieurs par erreur.
+    const wanted = filter.toLowerCase().endsWith(".ged")
+      ? filter.toLowerCase()
+      : `${filter.toLowerCase()}.ged`;
+    files = files.filter((f) => f.toLowerCase() === wanted);
+    if (files.length === 0) {
+      console.log(`Aucun fichier .ged ne correspond exactement à « ${filter} » dans sample/`);
+      return;
+    }
+  }
+
   if (files.length === 0) {
     console.log("Aucun fichier .ged dans sample/");
     return;
   }
+
+  // Un compte unique auquel tous les arbres sample sont rattachés.
+  const user = await prisma.user.create({
+    data: {
+      email: "sample@exemple.fr",
+      passwordHash: hashPassword("sample-1234"),
+      displayName: "Arbres d'exemple",
+    },
+  });
+  console.log("Compte unique : sample@exemple.fr / sample-1234");
 
   console.log(`${files.length} fichier(s) GEDCOM trouvé(s) dans sample/`);
 
   const summary = [];
   for (const file of files) {
     try {
-      const result = await importFile(path.join(dir, file));
+      const result = await importFile(path.join(dir, file), user.id);
       summary.push(result);
     } catch (error) {
       console.error(`  ✗ Erreur sur ${file} :`, error.message);

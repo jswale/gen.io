@@ -20,7 +20,7 @@ export function RgpdPanel() {
     if (response.ok) {
       setDone(true);
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      window.location.href = "/connexion";
+      window.location.href = "/login";
     } else {
       setError(true);
     }

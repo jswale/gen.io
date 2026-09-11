@@ -21,6 +21,67 @@ const GEDCOM = `0 HEAD
 1 NAME Marie /Durand/
 `;
 
+const GEDCOM_WITH_FAMILY = `0 HEAD
+0 @I1@ INDI
+1 NAME Jean /Martin/
+0 @I2@ INDI
+1 NAME Marie /Durand/
+0 @I3@ INDI
+1 NAME Paul /Martin/
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 CHIL @I3@
+`;
+
+// Un fils portant le même nom que son père (courant en généalogie) : deux
+// INDI distincts (xref différents) mais un nom normalisé identique.
+const GEDCOM_SAME_NAME_ACROSS_GENERATIONS = `0 HEAD
+0 @I1@ INDI
+1 NAME Nicolas /Louvet/
+0 @I2@ INDI
+1 NAME Louise /Denis/
+0 @I3@ INDI
+1 NAME Nicolas /Louvet/
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 CHIL @I3@
+`;
+
+type ConfirmedImport = { id: string; created: number; skippedDuplicates: number };
+
+// POST /api/v1/import (confirm: true) répond en NDJSON (progression + événement
+// final "done") plutôt qu'en JSON simple — voir readImportStream côté client.
+async function readConfirmedImport(response: Response): Promise<ConfirmedImport> {
+  const reader = response.body?.getReader();
+  if (!reader) {
+    const body = (await response.json()) as { import: ConfirmedImport };
+    return body.import;
+  }
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let result: ConfirmedImport | undefined;
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let newlineIndex = buffer.indexOf("\n");
+    while (newlineIndex !== -1) {
+      const line = buffer.slice(0, newlineIndex).trim();
+      buffer = buffer.slice(newlineIndex + 1);
+      if (line) {
+        const event = JSON.parse(line) as { type: string; import?: ConfirmedImport; message?: string };
+        if (event.type === "done" && event.import) result = event.import;
+        if (event.type === "error") throw new Error(event.message);
+      }
+      newlineIndex = buffer.indexOf("\n");
+    }
+  }
+  if (!result) throw new Error("import stream did not complete");
+  return result;
+}
+
 function authed(url: string, body?: unknown): NextRequest {
   return new NextRequest(url, {
     method: "POST",
@@ -97,13 +158,82 @@ describe("API v1 — import / export", () => {
     );
     expect(response.status).toBe(201);
 
-    const body = (await response.json()) as {
-      import: { id: string; created: number; skippedDuplicates: number };
-    };
-    expect(body.import.created).toBe(2);
-    expect(body.import.skippedDuplicates).toBe(0);
+    const importResult = await readConfirmedImport(response);
+    expect(importResult.created).toBe(2);
+    expect(importResult.skippedDuplicates).toBe(0);
     expect(await prisma.person.count()).toBe(2);
     expect(await prisma.import.count()).toBe(1);
+  });
+
+  it("confirme l'import en créant aussi l'union et les liens parent-enfant du GEDCOM", async () => {
+    const tree = await createTestTree(userId);
+
+    const response = await doImport(
+      authed("http://localhost/api/v1/import", {
+        treeId: tree.id,
+        content: GEDCOM_WITH_FAMILY,
+        confirm: true,
+      }),
+    );
+    expect(response.status).toBe(201);
+    await readConfirmedImport(response);
+    expect(await prisma.person.count()).toBe(3);
+
+    const unions = await prisma.relation.findMany({ where: { treeId: tree.id, type: "UNION" } });
+    expect(unions).toHaveLength(1);
+    const parentChild = await prisma.relation.findMany({
+      where: { treeId: tree.id, type: "PARENT_CHILD" },
+    });
+    // Un lien PARENT_CHILD par (parent, enfant) : 2 parents × 1 enfant.
+    expect(parentChild).toHaveLength(2);
+  });
+
+  it("confirme l'import même quand un parent et son enfant portent le même nom", async () => {
+    // Régression : deux INDI du même fichier avec un nom identique (père et
+    // fils) ne doivent jamais être fusionnés en une seule personne — sinon
+    // la famille les liant produit une relation PARENT_CHILD dont le parent
+    // et l'enfant seraient la même personne, ce qui viole l'unicité en base
+    // et faisait échouer tout l'import.
+    const tree = await createTestTree(userId);
+
+    const response = await doImport(
+      authed("http://localhost/api/v1/import", {
+        treeId: tree.id,
+        content: GEDCOM_SAME_NAME_ACROSS_GENERATIONS,
+        confirm: true,
+      }),
+    );
+    expect(response.status).toBe(201);
+
+    const importResult = await readConfirmedImport(response);
+    expect(importResult.created).toBe(3);
+    expect(await prisma.person.count()).toBe(3);
+    const parentChild = await prisma.relation.findMany({
+      where: { treeId: tree.id, type: "PARENT_CHILD" },
+    });
+    expect(parentChild).toHaveLength(2);
+  });
+
+  it("annule (rollback) un import avec relations sans laisser de relation orpheline", async () => {
+    const tree = await createTestTree(userId);
+
+    const confirmed = await doImport(
+      authed("http://localhost/api/v1/import", {
+        treeId: tree.id,
+        content: GEDCOM_WITH_FAMILY,
+        confirm: true,
+      }),
+    );
+    const importRecord = await readConfirmedImport(confirmed);
+    expect(await prisma.relation.count({ where: { treeId: tree.id } })).toBe(3);
+
+    const rb = await rollback(
+      authed(`http://localhost/api/v1/import/${importRecord.id}/rollback`),
+      { params: Promise.resolve({ id: importRecord.id }) },
+    );
+    expect(rb.status).toBe(200);
+    expect(await prisma.person.count()).toBe(0);
+    expect(await prisma.relation.count({ where: { treeId: tree.id } })).toBe(0);
   });
 
   it("annule (rollback) un import sans toucher aux données préexistantes", async () => {
@@ -128,9 +258,7 @@ describe("API v1 — import / export", () => {
         confirm: true,
       }),
     );
-    const { import: importRecord } = (await confirmed.json()) as {
-      import: { id: string };
-    };
+    const importRecord = await readConfirmedImport(confirmed);
     expect(await prisma.person.count()).toBe(3);
 
     const rb = await rollback(

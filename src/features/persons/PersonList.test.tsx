@@ -51,7 +51,7 @@ describe("PersonList", () => {
     const link = screen.getByRole("link", {
       name: "Marie de La Fontaine",
     });
-    expect(link).toHaveAttribute("href", "/personnes/marie-de-la-fontaine");
+    expect(link).toHaveAttribute("href", "/people/marie-de-la-fontaine");
   });
 
   it("affiche la forme originale en badge quand elle diffère", () => {

@@ -3,7 +3,6 @@ import { prisma } from "@/lib/db/prisma";
 import { hashToken, generateToken } from "@/lib/security/password";
 
 export const SESSION_COOKIE = "genio_session";
-const SESSION_TTL_DAYS = 30;
 const SESSION_TTL_REMEMBER_DAYS = 30;
 const SESSION_TTL_SHORT_MS = 24 * 3600 * 1000; // 24h sans « se souvenir de moi »
 
@@ -12,15 +11,18 @@ export type SessionOptions = {
   remember?: boolean;
 };
 
+function rememberTtlMs(options: SessionOptions): number {
+  return options.remember === false
+    ? SESSION_TTL_SHORT_MS
+    : SESSION_TTL_REMEMBER_DAYS * 24 * 3600 * 1000;
+}
+
 export async function createSession(
   userId: string,
   options: SessionOptions = {},
 ): Promise<string> {
   const token = generateToken();
-  const ttlMs = options.remember === false
-    ? SESSION_TTL_SHORT_MS
-    : SESSION_TTL_REMEMBER_DAYS * 24 * 3600 * 1000;
-  const expiresAt = new Date(Date.now() + ttlMs);
+  const expiresAt = new Date(Date.now() + rememberTtlMs(options));
   await prisma.session.create({
     data: { userId, tokenHash: hashToken(token), expiresAt },
   });
@@ -44,8 +46,9 @@ export async function currentUserFromToken(token: string | undefined) {
   return { id: session.user.id, email: session.user.email, displayName: session.user.displayName };
 }
 
-export function sessionCookie(token: string): string {
-  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_TTL_DAYS * 24 * 3600}`;
+export function sessionCookie(token: string, options: SessionOptions = {}): string {
+  const maxAge = Math.floor(rememberTtlMs(options) / 1000);
+  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}`;
 }
 
 export function clearSessionCookie(): string {

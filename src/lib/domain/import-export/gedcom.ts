@@ -6,6 +6,7 @@ export type GedcomPerson = {
   xref: string;
   givenNames: string[];
   surnameParts: string[];
+  gender: "MALE" | "FEMALE" | "UNKNOWN";
   birthYear?: number;
   deathYear?: number;
   familySpouses: string[];
@@ -60,6 +61,7 @@ export function parseGedcom(content: string): GedcomParsed {
             xref: XREF_RE.exec(parts[1])![1],
             givenNames: [],
             surnameParts: [],
+            gender: "UNKNOWN",
             familySpouses: [],
             familyChild: "",
           };
@@ -87,6 +89,9 @@ export function parseGedcom(content: string): GedcomParsed {
           } else {
             current.givenNames = value ? value.split(/\s+/) : [];
           }
+        } else if (tag === "SEX") {
+          if (value === "M") current.gender = "MALE";
+          else if (value === "F") current.gender = "FEMALE";
         } else if (tag === "BIRT") {
           dateSection = "birth";
         } else if (tag === "DEAT") {

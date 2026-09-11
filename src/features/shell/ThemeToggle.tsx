@@ -13,11 +13,6 @@ function readStoredTheme(): Theme {
   return localStorage.getItem(STORAGE_KEY) === "dark" ? "dark" : "light";
 }
 
-function subscribe(callback: () => void) {
-  window.addEventListener(THEME_EVENT, callback);
-  return () => window.removeEventListener(THEME_EVENT, callback);
-}
-
 function applyTheme(theme: Theme) {
   document.documentElement.setAttribute("data-theme", theme);
   try {
@@ -28,11 +23,20 @@ function applyTheme(theme: Theme) {
   window.dispatchEvent(new Event(THEME_EVENT));
 }
 
-export function ThemeToggle() {
+/**
+ * Hook partagé pour lire et basculer le thème clair/sombre (persisté dans
+ * localStorage). Utilisé par le menu utilisateur (NavBar) et le bouton autonome.
+ */
+export function useTheme(): {
+  theme: Theme;
+  isDark: boolean;
+  toggle: () => void;
+  setTheme: (theme: Theme) => void;
+} {
   const theme = useSyncExternalStore(
     subscribe,
     readStoredTheme,
-    () => "light",
+    (): Theme => "light",
   );
 
   // Le script inline pose l'attribut avant le premier paint ; le remontage
@@ -43,14 +47,27 @@ export function ThemeToggle() {
 
   const isDark = theme === "dark";
 
-  function toggleTheme() {
-    applyTheme(isDark ? "light" : "dark");
-  }
+  return {
+    theme,
+    isDark,
+    toggle: () => applyTheme(isDark ? "light" : "dark"),
+    setTheme: (next: Theme) => applyTheme(next),
+  };
+}
+
+function subscribe(callback: () => void) {
+  window.addEventListener(THEME_EVENT, callback);
+  return () => window.removeEventListener(THEME_EVENT, callback);
+}
+
+export function ThemeToggle() {
+  const { theme, toggle } = useTheme();
+  const isDark = theme === "dark";
 
   return (
     <button
       type="button"
-      onClick={toggleTheme}
+      onClick={toggle}
       aria-pressed={isDark}
       aria-label={isDark ? messages.theme.toLight : messages.theme.toDark}
       title={isDark ? messages.theme.toLight : messages.theme.toDark}

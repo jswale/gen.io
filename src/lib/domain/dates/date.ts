@@ -1,14 +1,10 @@
-// Modèle de dates : valeurs partielles (jour/mois/année), approximatives
-// (avant/après/vers) et intervalles. Voir plan.md §5 et §21 (Dates).
+// Modèle de dates : valeurs partielles (jour/mois/année) et intervalles.
+// Voir plan.md §5 et §21 (Dates).
 
 export type DateValue = {
   year: number;
   month?: number;
   day?: number;
-  /** Marque une date approximative (« vers »). */
-  approximate?: boolean;
-  /** Position de l'incertitude par rapport à la valeur. */
-  qualifier?: "before" | "after" | "around";
 };
 
 export type DateRange = {
@@ -42,12 +38,6 @@ export function isDateValue(value: unknown): value is DateValue {
       return false;
     }
   }
-  if (
-    record.qualifier !== undefined &&
-    !["before", "after", "around"].includes(record.qualifier)
-  ) {
-    return false;
-  }
   return true;
 }
 
@@ -74,26 +64,17 @@ const MONTHS_FR = [
   "décembre",
 ];
 
-/** Formate une valeur de date en français (« 3 mars 1800 », « vers 1800 »). */
+/** Formate une valeur de date en français (« 3 mars 1800 »). */
 export function formatDateValue(value: DateValue): string {
-  const prefix =
-    value.qualifier === "before"
-      ? "avant "
-      : value.qualifier === "after"
-        ? "après "
-        : value.approximate
-          ? "vers "
-          : "";
-
   if (value.year === 0) return "date inconnue";
 
   if (value.month && value.day) {
-    return `${prefix}${value.day} ${MONTHS_FR[value.month - 1]} ${value.year}`;
+    return `${value.day} ${MONTHS_FR[value.month - 1]} ${value.year}`;
   }
   if (value.month) {
-    return `${prefix}${MONTHS_FR[value.month - 1]} ${value.year}`;
+    return `${MONTHS_FR[value.month - 1]} ${value.year}`;
   }
-  return `${prefix}${value.year}`;
+  return `${value.year}`;
 }
 
 /** Formate un intervalle (« 1800–1815 », « mars 1800 – vers 1805 »). */

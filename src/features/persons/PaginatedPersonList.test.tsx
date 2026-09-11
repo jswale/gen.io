@@ -29,12 +29,13 @@ describe("PaginatedPersonList", () => {
       }),
     );
 
-    render(<PaginatedPersonList treeId="t1" refreshKey={1} />);
+    render(<PaginatedPersonList treeId="t1" refreshKey={1} totalCount={1} />);
 
     await waitFor(() => {
       expect(screen.getByText("Jean Martin")).toBeInTheDocument();
     });
     expect(screen.getByText("1 personnes affichées")).toBeInTheDocument();
+    expect(screen.getByText("1 personnes dans l'arbre")).toBeInTheDocument();
   });
 
   it("affiche le bouton charger plus et charge la page suivante", async () => {
@@ -66,7 +67,7 @@ describe("PaginatedPersonList", () => {
     );
 
     const user = userEvent.setup();
-    render(<PaginatedPersonList treeId="t1" refreshKey={1} />);
+    render(<PaginatedPersonList treeId="t1" refreshKey={1} totalCount={2} />);
 
     await waitFor(() => {
       expect(screen.getByText("Alice")).toBeInTheDocument();

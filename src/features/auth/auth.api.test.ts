@@ -95,6 +95,52 @@ describe("API v1 — auth", () => {
     expect(response.headers.get("set-cookie")).toContain("genio_session=");
   });
 
+  it("crée une session longue avec remember=true (30 jours)", async () => {
+    const { user } = await createTestUser("remember@example.com");
+    const { hashPassword } = await import("@/lib/security/password");
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: hashPassword("secret-123") },
+    });
+
+    const response = await login(
+      authedRequest("http://localhost/api/v1/auth", "x", {
+        email: "remember@example.com",
+        password: "secret-123",
+        remember: true,
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("set-cookie")).toContain("Max-Age=2592000");
+
+    const session = await prisma.session.findFirst({ orderBy: { createdAt: "desc" } });
+    const ttlMs = session!.expiresAt.getTime() - session!.createdAt.getTime();
+    expect(ttlMs).toBeGreaterThan(29 * 24 * 3600 * 1000);
+  });
+
+  it("crée une session courte avec remember=false (24 heures)", async () => {
+    const { user } = await createTestUser("noremember@example.com");
+    const { hashPassword } = await import("@/lib/security/password");
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: hashPassword("secret-123") },
+    });
+
+    const response = await login(
+      authedRequest("http://localhost/api/v1/auth", "x", {
+        email: "noremember@example.com",
+        password: "secret-123",
+        remember: false,
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("set-cookie")).toContain("Max-Age=86400");
+
+    const session = await prisma.session.findFirst({ orderBy: { createdAt: "desc" } });
+    const ttlMs = session!.expiresAt.getTime() - session!.createdAt.getTime();
+    expect(ttlMs).toBeLessThanOrEqual(24 * 3600 * 1000);
+  });
+
   it("refuse une connexion au mauvais mot de passe", async () => {
     const { user } = await createTestUser("refus@example.com");
     const { hashPassword } = await import("@/lib/security/password");

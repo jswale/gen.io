@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Info } from "lucide-react";
 import { messages } from "@/i18n/messages";
 import { TextField } from "@/features/ui/TextField";
 import { Button } from "@/features/ui/Button";
@@ -37,6 +38,12 @@ export function SearchBox() {
         <TextField
           label={messages.search.title}
           value={query}
+          hint={
+            <span className="search-hint">
+              <Info size={14} aria-hidden="true" />
+              <span>{messages.search.examplesHint}</span>
+            </span>
+          }
           onChange={(event) => setQuery(event.target.value)}
           placeholder={messages.search.placeholder}
         />
@@ -56,7 +63,7 @@ export function SearchBox() {
           {results.map((result) => (
             <li key={`${result.type}-${result.id}`}>
               {result.type === "person" ? (
-                <Link href={`/personnes/${result.slug}`} className="person-link">
+                <Link href={`/people/${result.slug}`} className="person-link">
                   <Card padded={false} className="list-item">
                     <span className="list-item-name">{result.name}</span>
                     <Badge>{messages.search.person}</Badge>

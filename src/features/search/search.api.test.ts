@@ -70,6 +70,59 @@ describe("API v1 — recherche", () => {
     expect(body.results).toHaveLength(0);
   });
 
+  it("inclut les arbres publics dont on n'est pas membre", async () => {
+    const other = await createTestUser();
+    const publicTree = await prisma.tree.create({
+      data: {
+        name: "Arbre public",
+        slug: `arbre-public-${Date.now()}`,
+        visibility: "PUBLIC",
+        treeMembers: { create: [{ userId: other.user.id, role: "OWNER" }] },
+      },
+    });
+    await prisma.person.create({
+      data: {
+        name: {
+          givenNames: ["Claire"],
+          surnameParts: ["Bernard"],
+          displayForm: "Claire Bernard",
+          normalized: "claire bernard",
+        },
+        slug: `claire-bernard-${Date.now()}`,
+        memberships: { create: [{ treeId: publicTree.id }] },
+      },
+    });
+
+    const response = await GET(search("claire bernard"));
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as {
+      results: { type: string; name: string }[];
+    };
+    expect(body.results).toHaveLength(1);
+    expect(body.results[0].name).toBe("Claire Bernard");
+  });
+
+  it("exclut un arbre privé dont on n'est pas membre", async () => {
+    const other = await createTestUser();
+    const privateTree = await createTestTree(other.user.id);
+    await prisma.person.create({
+      data: {
+        name: {
+          givenNames: ["Victor"],
+          surnameParts: ["Hugo"],
+          displayForm: "Victor Hugo",
+          normalized: "victor hugo",
+        },
+        slug: `victor-hugo-${Date.now()}`,
+        memberships: { create: [{ treeId: privateTree.id }] },
+      },
+    });
+
+    const response = await GET(search("victor hugo"));
+    const body = (await response.json()) as { results: unknown[] };
+    expect(body.results).toHaveLength(0);
+  });
+
   it("filtre par arbre (treeId)", async () => {
     const tree = await createTestTree(userId);
     await prisma.person.create({
@@ -115,5 +168,32 @@ describe("API v1 — recherche", () => {
     };
     expect(body.results).toHaveLength(1);
     expect(body.results[0].type).toBe("source");
+  });
+
+  it("retrouve toutes les personnes portant le même nom de famille", async () => {
+    const tree = await createTestTree(userId);
+    // Plus de 50 personnes du même patronyme : sans filtre en base, le
+    // `take: 50` tronquerait avant la notation et ne renverrait qu'une partie.
+    for (let i = 0; i < 60; i++) {
+      await prisma.person.create({
+        data: {
+          name: {
+            givenNames: [`Prénom${i + 1}`],
+            surnameParts: ["Swale"],
+            displayForm: `Prénom${i + 1} Swale`,
+            normalized: `prenom${i + 1} swale`,
+          },
+          slug: `swale-${i}-${Date.now()}`,
+          memberships: { create: [{ treeId: tree.id }] },
+        },
+      });
+    }
+
+    const response = await GET(search("swale"));
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as {
+      results: { type: string; name: string }[];
+    };
+    expect(body.results).toHaveLength(60);
   });
 });

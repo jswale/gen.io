@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db/prisma";
 import { hashToken } from "@/lib/security/password";
 import { SESSION_COOKIE } from "@/lib/security/auth";
 import { parseName } from "@/lib/domain/names/persist";
-import { matchScore } from "@/lib/domain/search/search";
+import { matchScore, tokenize } from "@/lib/domain/search/search";
 import { isDateRange } from "@/lib/domain/dates/date";
 
 export async function GET(request: NextRequest) {
@@ -23,12 +23,19 @@ export async function GET(request: NextRequest) {
   const treeId = request.nextUrl.searchParams.get("treeId");
   const type = request.nextUrl.searchParams.get("type") ?? "person";
 
-  // L'utilisateur ne cherche que dans les arbres dont il est membre.
+  // L'utilisateur cherche dans ses arbres (dont il est membre) ainsi que dans
+  // tous les arbres publics.
   const memberTrees = await prisma.treeMember.findMany({
     where: { userId: session.userId },
     select: { treeId: true },
   });
-  const allowedTreeIds = memberTrees.map((m) => m.treeId);
+  const memberTreeIds = memberTrees.map((m) => m.treeId);
+  const publicTrees = await prisma.tree.findMany({
+    where: { visibility: "PUBLIC" },
+    select: { id: true },
+  });
+  const publicTreeIds = publicTrees.map((t) => t.id);
+  const allowedTreeIds = [...new Set([...memberTreeIds, ...publicTreeIds])];
   if (treeId && !allowedTreeIds.includes(treeId)) {
     return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
   }
@@ -36,18 +43,25 @@ export async function GET(request: NextRequest) {
   if (scope.length === 0) return NextResponse.json({ results: [] });
 
   const results: unknown[] = [];
+  // Filtrer en base d'abord (tokens OR) pour scorer tous les résultats
+  // candidats — sinon le `take` limite la collecte avant la notation.
+  const tokens = tokenize(query);
+  const tokenFilter = tokens.map((token) => ({
+    name: { path: "normalized", string_contains: token },
+  }));
 
   if (type === "person" || type === "all") {
     const persons = await prisma.person.findMany({
       where: {
         status: "ACTIVE",
         memberships: { some: { treeId: { in: scope } } },
+        ...(tokenFilter.length > 0 ? { OR: tokenFilter } : {}),
       },
       include: {
         memberships: { select: { treeId: true } },
         assertions: { where: { predicate: "OCCUPATION" }, take: 1, select: { value: true } },
       },
-      take: 50,
+      take: 500,
     });
 
     for (const person of persons) {
@@ -70,8 +84,13 @@ export async function GET(request: NextRequest) {
 
   if (type === "source" || type === "all") {
     const sources = await prisma.source.findMany({
-      where: { treeId: { in: scope } },
-      take: 50,
+      where: {
+        treeId: { in: scope },
+        ...(tokens.length > 0
+          ? { OR: tokens.map((token) => ({ title: { contains: token } })) }
+          : {}),
+      },
+      take: 500,
     });
     for (const source of sources) {
       const score = matchScore(query, source.title);
@@ -83,9 +102,19 @@ export async function GET(request: NextRequest) {
 
   if (type === "event" || type === "all") {
     const events = await prisma.event.findMany({
-      where: { treeId: { in: scope } },
+      where: {
+        treeId: { in: scope },
+        ...(tokens.length > 0
+          ? {
+              OR: [
+                ...tokens.map((token) => ({ type: { contains: token } })),
+                ...tokens.map((token) => ({ description: { contains: token } })),
+              ],
+            }
+          : {}),
+      },
       include: { participations: { include: { person: true } } },
-      take: 50,
+      take: 500,
     });
     for (const event of events) {
       const date = isDateRange(event.date) ? JSON.stringify(event.date) : "";

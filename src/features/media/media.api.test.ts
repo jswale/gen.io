@@ -147,6 +147,38 @@ describe("API v1 — media", () => {
     expect(await prisma.media.count()).toBe(0);
   });
 
+  it("efface la photo de profil d'une personne quand le média correspondant est supprimé", async () => {
+    const tree = await createTestTree(userId);
+    const person = await prisma.person.create({
+      data: {
+        name: { givenNames: ["Jean"], surnameParts: ["Martin"], displayForm: "Jean Martin", normalized: "jean martin" },
+        slug: `jean-martin-${Date.now()}`,
+        memberships: { create: [{ treeId: tree.id }] },
+      },
+    });
+    const media = await prisma.media.create({
+      data: {
+        treeId: tree.id,
+        personId: person.id,
+        type: "PHOTO",
+        filename: "photo.jpg",
+        mimeType: "image/jpeg",
+        size: 5,
+        checksum: "abc",
+        storageReference: "test-ref-portrait",
+      },
+    });
+    await prisma.person.update({ where: { id: person.id }, data: { portraitMediaId: media.id } });
+
+    await DELETE(
+      authedGet("http://localhost/api/v1/media/" + media.id, token),
+      { params: Promise.resolve({ id: media.id }) },
+    );
+
+    const updated = await prisma.person.findUnique({ where: { id: person.id } });
+    expect(updated?.portraitMediaId).toBeNull();
+  });
+
   it("exige l'authentification", async () => {
     const response = await GET(
       new NextRequest("http://localhost/api/v1/media?treeId=x"),
