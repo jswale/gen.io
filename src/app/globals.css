@@ -2267,6 +2267,48 @@ select.input {
   }
 }
 
+/* Barre de progression de l'import GEDCOM (voir `GedcomImport.tsx`) : le
+   texte d'avancement (« Import en cours… X/Y ») s'affiche À L'INTÉRIEUR de
+   la barre plutôt qu'à côté, pour qu'un seul élément porte l'information —
+   demande utilisateur. Le remplissage (`.gedcom-progress-fill`) est un
+   enfant absolument positionné (pas de %), sinon son propre texte se
+   répéterait visuellement une fois par-dessus le fond ET une fois par-dessus
+   le remplissage à des offsets différents. */
+.gedcom-progress {
+  position: relative;
+  margin: var(--space-3) 0;
+  height: 1.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--paper-sunken);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.gedcom-progress-fill {
+  position: absolute;
+  inset: 0;
+  width: var(--gedcom-progress-percent, 0%);
+  /* `--accent-soft` seul est presque indistinguable de `--paper-sunken`
+     (fond de la barre, même luminosité) — le mélange avec `--accent` donne
+     un remplissage visiblement teinté, dans les deux thèmes. */
+  background: color-mix(in oklch, var(--accent) 25%, var(--paper-sunken));
+  border-right: 1px solid var(--accent);
+  transition: width 200ms ease;
+}
+
+.gedcom-progress-label {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
 /* ---------- État vide ---------- */
 
 .empty-state {
@@ -2634,6 +2676,18 @@ select.input {
   color: var(--ink-faint);
 }
 
+/* Mini-carte de navigation (React Flow `<MiniMap>`) : couleurs alignées sur
+   la palette de l'app (light/dark) plutôt que le rendu par défaut de la
+   librairie, qui ne suit pas le thème. Le cadre `.react-flow__minimap-mask`
+   (zone hors du viewport visible actuel) reste assombri par la lib elle-même
+   (comportement voulu, indique la portion actuellement affichée). */
+.genealogy-minimap.react-flow__minimap {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background-color: var(--paper-elevated);
+}
+
 /* conteneur du bloc personne : même empreinte que la boîte (100 × 140),
    sert de repère de positionnement aux boutons d'extension en overlay
    (haut/bas) sans changer la taille utilisée par le calcul de mise en page. */
@@ -2972,6 +3026,25 @@ select.input {
   box-shadow: 0 0 0 2px var(--accent-soft);
 }
 
+/* Zone de texte (bas de la carte) de la personne centrale : même couleur que
+   la bordure plutôt que le fond blanc par défaut, pour la distinguer plus
+   nettement des autres fiches (demande utilisateur) — texte en blanc pour
+   rester lisible sur ce fond foncé. */
+.genealogy-person-box-center .genealogy-person-text {
+  background: var(--accent-strong);
+}
+
+/* `--accent-contrast` (pas un blanc fixe) : conçue pour rester lisible sur
+   `--accent-strong` dans LES DEUX thèmes — sombre presque noir en thème
+   clair (où `--accent-strong` est sombre), clair presque blanc en thème
+   sombre (où `--accent-strong` est au contraire clair). Un blanc fixe
+   resterait illisible en thème sombre (texte clair sur fond déjà clair). */
+.genealogy-person-box-center .genealogy-person-name,
+.genealogy-person-box-center .genealogy-person-surname,
+.genealogy-person-box-center .genealogy-person-years {
+  color: var(--accent-contrast);
+}
+
 .genealogy-person-center-badge {
   position: absolute;
   top: 2px;
@@ -3070,10 +3143,26 @@ select.input {
   text-decoration: underline;
 }
 
+/* Doit rester APRÈS la règle générale ci-dessus (même spécificité — l'ordre
+   dans la feuille de style tranche) : sans quoi le survol de la carte
+   centrale repasserait le texte en `--accent-strong`, exactement la couleur
+   du fond de cette carte (voir `.genealogy-person-box-center`), le rendant
+   illisible. */
+.genealogy-person-box-center:hover .genealogy-person-name,
+.genealogy-person-box-center:hover .genealogy-person-surname {
+  color: var(--accent-contrast);
+}
+
 /* arêtes : lien parent → enfant et union (époux) */
 .genealogy-child-edge .react-flow__edge-path {
   stroke: var(--genealogy-descent-line);
   stroke-width: 2;
+}
+
+/* Rond à la jonction entre le tronc partagé et le lien d'union (voir
+   `FamilyChildEdge`, `trunk.touchesUnionLine`) — demande utilisateur. */
+.genealogy-union-junction-dot {
+  fill: var(--genealogy-descent-line);
 }
 
 /* couleur du trait fixée en inline (dégradé à deux couleurs selon le genre
@@ -3081,7 +3170,6 @@ select.input {
    pointillé restent définis ici. */
 .genealogy-union-edge .react-flow__edge-path {
   stroke-width: 2;
-  stroke-dasharray: 6 4;
 }
 
 /* Popup détail au clic sur une fiche (voir `PersonPopup`) : photo/icône +

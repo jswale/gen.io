@@ -171,11 +171,27 @@ export function GedcomImport({ onClose }: { onClose: () => void }) {
         </div>
 
         {status === "importing" && progress && (
-          <p role="status" className="list-item-meta">
-            {t.importExport.importingProgress
-              .replace("{done}", String(progress.done))
-              .replace("{total}", String(progress.total))}
-          </p>
+          <div
+            className="gedcom-progress"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={progress.total}
+            aria-valuenow={progress.done}
+            style={
+              {
+                "--gedcom-progress-percent": `${
+                  progress.total > 0 ? (progress.done / progress.total) * 100 : 0
+                }%`,
+              } as React.CSSProperties
+            }
+          >
+            <div className="gedcom-progress-fill" aria-hidden="true" />
+            <span className="gedcom-progress-label" role="status">
+              {t.importExport.importingProgress
+                .replace("{done}", String(progress.done))
+                .replace("{total}", String(progress.total))}
+            </span>
+          </div>
         )}
 
         {status === "error" && (

@@ -23,6 +23,7 @@ vi.mock("@xyflow/react", () => ({
   Background: () => null,
   BackgroundVariant: { Dots: "dots" },
   Controls: () => null,
+  MiniMap: () => null,
   Handle: ({ id, type }: any) => (
     <span data-testid="person-handle" data-handle-id={id} data-handle-type={type} />
   ),

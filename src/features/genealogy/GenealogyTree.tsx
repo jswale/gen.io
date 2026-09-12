@@ -17,6 +17,7 @@ import {
   BaseEdge,
   Controls,
   Handle,
+  MiniMap,
   Position,
   ReactFlow,
   useReactFlow,
@@ -573,7 +574,7 @@ function GenealogyPersonNode({ data }: NodeProps<GenealogyFlowNode>) {
 const nodeTypes = { person: GenealogyPersonNode } satisfies NodeTypes;
 
 type ChildEdgeData = {
-  trunk?: { x: number; bottomY: number; busY: number };
+  trunk?: { x: number; bottomY: number; busY: number; touchesUnionLine: boolean };
 } & Record<string, unknown>;
 type ChildFlowEdge = Edge<ChildEdgeData, "child">;
 
@@ -626,6 +627,10 @@ function roundedTrunkPath(
  * famille partagent le même tronc, qui se superpose visuellement en une
  * seule ligne au lieu d'un trait par adulte.
  */
+/** Rayon (px) du rond marquant la jonction entre le tronc partagé et le lien
+ * d'union (voir `ChildEdgeData.trunk.touchesUnionLine`). */
+const UNION_JUNCTION_DOT_RADIUS = 4;
+
 function FamilyChildEdge({
   sourceX,
   sourceY,
@@ -640,7 +645,25 @@ function FamilyChildEdge({
   const bottomY = trunk?.bottomY ?? sourceY;
   const busY = trunk?.busY ?? (bottomY + targetY) / 2;
   const path = roundedTrunkPath(x, bottomY, busY, targetX, targetY);
-  return <BaseEdge path={path} markerEnd={markerEnd} style={style} />;
+  return (
+    <>
+      <BaseEdge path={path} markerEnd={markerEnd} style={style} />
+      {/* Marque la jonction où ce tronc partagé se détache du lien d'union
+          (demande utilisateur) — uniquement quand `bottomY` tombe réellement
+          sur ce lien (`touchesUnionLine`, voir `unionAnchorBottomY`), jamais
+          quand le tronc part du bas d'une carte (parent seul, ou enfant
+          scindé sur un seul parent réel), où il n'y a pas de lien d'union à
+          rejoindre à cet endroit précis. */}
+      {trunk?.touchesUnionLine && (
+        <circle
+          className="genealogy-union-junction-dot"
+          cx={x}
+          cy={bottomY}
+          r={UNION_JUNCTION_DOT_RADIUS}
+        />
+      )}
+    </>
+  );
 }
 
 type UnionEdgeData = {
@@ -821,6 +844,14 @@ function toFlowGraph(
         onOpenPopup: controls.onOpenPopup,
         isCenter: controls.centerId !== undefined && node.id === controls.centerId,
       },
+      // Taille déclarée explicitement (toujours fixe, voir `PersonBlock`) au
+      // lieu de compter sur la mesure automatique du DOM après montage :
+      // sans elle, `node.measured` reste indéfini pour des consommateurs qui
+      // lisent la taille directement sur le nœud plutôt que sur le rendu HTML
+      // (ex. `<MiniMap>`, qui n'affichait alors aucun rectangle — voir
+      // `nodeHasDimensions` dans `@xyflow/system`).
+      width: NODE_WIDTH,
+      height: NODE_HEIGHT,
       draggable: true,
     };
   });
@@ -945,6 +976,14 @@ export function GenealogyTree({
         deleteKeyCode={null}
       >
         <Controls position="bottom-right" />
+        <MiniMap
+          position="bottom-left"
+          pannable
+          zoomable
+          nodeColor={(node) => genderLineColor((node as GenealogyFlowNode).data.person.gender)}
+          nodeBorderRadius={4}
+          className="genealogy-minimap"
+        />
         <FocusController focusRequest={controls.focusRequest} nodes={nodes} />
       </ReactFlow>
     </div>

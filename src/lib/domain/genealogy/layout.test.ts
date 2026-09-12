@@ -398,6 +398,222 @@ describe("layoutGenealogy", () => {
     );
   });
 
+  it("ne fait pas chevaucher les boîtes d'ajout de parent d'un conjoint avec le père de son mari, quand celui-ci a lui-même une sœur", () => {
+    // Bug utilisateur (Catherine Lemoyne / Joachim Leconte) : Catherine,
+    // épouse de Jean Grégoire Leconte et sans parent connu (boîtes d'ajout
+    // ouvertes), voit ses boîtes chevaucher Joachim Leconte — le PÈRE de Jean
+    // Grégoire, affiché comme ascendant. Contrairement au cas Etienne
+    // Denis/Eustache Becu déjà couvert, ce chevauchement n'apparaît QUE
+    // lorsque Jean Grégoire a lui-même une sœur (Marie) dans la fratrie de
+    // Joachim/Marguerite : `orderAdults` retourne alors le couple Jean
+    // Grégoire/Catherine pour que Jean Grégoire fasse face à sa sœur,
+    // plaçant Catherine du côté extérieur — exposant son débord vers
+    // l'ascendant. La fratrie de l'ascendant (ici Marie, un enfant
+    // "elsewhere" avec réservation asymétrique) ne doit jamais servir de
+    // référence de centrage à la place d'un vrai enfant simple.
+    const jeanGregoire = person("jeanGregoire");
+    const catherine = person("catherine", "FEMALE");
+    const marieJeanne = person("marieJeanne", "FEMALE");
+    const gregoireFrancois = person("gregoireFrancois");
+    const joachim = person("joachim");
+    const marguerite = person("marguerite", "FEMALE");
+    const marieLeconte = person("marieLeconte", "FEMALE");
+    const rose = person("rose", "FEMALE");
+    const pierre = person("pierre");
+
+    const layout = layoutGenealogy(
+      [
+        family("rose,pierre", [rose, pierre], {
+          parents: [
+            {
+              adult: rose,
+              family: family("jeanGregoire,catherine", [jeanGregoire, catherine], {
+                children: [
+                  { kind: "leaf", person: marieJeanne },
+                  { kind: "elsewhere", person: rose },
+                  { kind: "leaf", person: gregoireFrancois },
+                ],
+                parents: [
+                  {
+                    adult: jeanGregoire,
+                    family: family("joachim,marguerite", [joachim, marguerite], {
+                      children: [
+                        { kind: "leaf", person: marieLeconte },
+                        { kind: "elsewhere", person: jeanGregoire },
+                      ],
+                    }),
+                  },
+                ],
+              }),
+            },
+          ],
+        }),
+      ],
+      new Set(["catherine"]),
+    );
+
+    const catherineNode = layout.nodes.find((n) => n.id === "catherine")!;
+    const joachimNode = layout.nodes.find((n) => n.id === "joachim")!;
+    const margueriteNode = layout.nodes.find((n) => n.id === "marguerite")!;
+    const marieLeconteNode = layout.nodes.find((n) => n.id === "marieLeconte")!;
+    const ADD_PARENTS_ROW_WIDTH = NODE_WIDTH * 2 + 12;
+    const boxLeft = catherineNode.x + NODE_WIDTH / 2 - ADD_PARENTS_ROW_WIDTH / 2;
+    const boxRight = catherineNode.x + NODE_WIDTH / 2 + ADD_PARENTS_ROW_WIDTH / 2;
+    for (const node of [joachimNode, margueriteNode, marieLeconteNode]) {
+      const overlaps = boxLeft < node.x + NODE_WIDTH && boxRight > node.x;
+      expect(overlaps).toBe(false);
+    }
+  });
+
+  it("décale le palier d'un tronc plutôt que de le laisser se confondre avec celui d'une famille voisine indépendante", () => {
+    // Bug utilisateur (arbre de base, Patrick/Josette) : le tronc reliant
+    // Georges/Jacqueline à leurs enfants (Jacky, Josette, Sylvestre — la
+    // fratrie ascendante de Josette) et le tronc reliant Robert/Josiane à
+    // Patrick (rendu "elsewhere" dans leur famille, puisqu'il est le pivot
+    // qui a fait remonter cette ascendance) atterrissent, par construction,
+    // au même palier horizontal (même génération, même formule) — alors que
+    // ces deux troncs n'ont AUCUN rapport de parenté entre eux. Comme
+    // Patrick est assis juste à côté de Josette, le tronc vers Patrick
+    // traverse largement la zone de la fratrie de Josette, et les deux
+    // segments se chevauchent, se confondant en une seule ligne à l'écran.
+    const patrick = person("patrick");
+    const josette = person("josette", "FEMALE");
+    const jonathan = person("jonathan");
+    const georges = person("georges");
+    const jacqueline = person("jacqueline", "FEMALE");
+    const jacky = person("jacky");
+    const sylvestre = person("sylvestre");
+    const robert = person("robert");
+    const josiane = person("josiane", "FEMALE");
+    const francoise = person("francoise", "FEMALE");
+
+    const layout = layoutGenealogy([
+      family("patrick,josette", [patrick, josette], {
+        children: [{ kind: "leaf", person: jonathan }],
+        parents: [
+          {
+            adult: josette,
+            family: family("georges,jacqueline", [georges, jacqueline], {
+              children: [
+                { kind: "leaf", person: jacky },
+                { kind: "elsewhere", person: josette },
+                { kind: "leaf", person: sylvestre },
+              ],
+            }),
+          },
+          {
+            adult: patrick,
+            family: family("robert,josiane", [robert, josiane], {
+              children: [
+                { kind: "elsewhere", person: patrick },
+                { kind: "leaf", person: francoise },
+              ],
+            }),
+          },
+        ],
+      }),
+    ]);
+
+    // Reproduit le tracé du tronc (voir `childTrunkEdge`/`roundedTrunkPath`) :
+    // un segment horizontal de `trunk.x` à l'abscisse de l'enfant, à la
+    // hauteur `trunk.busY`.
+    const segments = layout.edges
+      .filter((e) => e.kind === "child" && e.trunk && e.familyKey)
+      .map((e) => {
+        const targetCenter = layout.nodes.find((n) => n.id === e.target)!.x + NODE_WIDTH / 2;
+        return {
+          familyKey: e.familyKey!,
+          busY: e.trunk!.busY,
+          x1: Math.min(e.trunk!.x, targetCenter),
+          x2: Math.max(e.trunk!.x, targetCenter),
+        };
+      });
+
+    let collision = false;
+    for (let i = 0; i < segments.length; i += 1) {
+      for (let j = i + 1; j < segments.length; j += 1) {
+        const a = segments[i];
+        const b = segments[j];
+        if (a.familyKey === b.familyKey) continue;
+        if (a.busY !== b.busY) continue;
+        if (a.x1 < b.x2 && b.x1 < a.x2) collision = true;
+      }
+    }
+    expect(collision).toBe(false);
+  });
+
+  it("décale le conjoint sans parent connu quand ses boîtes d'ajout chevauchent les grands-parents de son épouse", () => {
+    // Bug utilisateur (Pierre Guillon / Catherine Lemoyne) : Pierre, sans
+    // parent connu (boîtes d'ajout ouvertes), est marié à Rose. Rose a pour
+    // parents Jean Grégoire Leconte et Catherine Lemoyne, TOUS DEUX avec leur
+    // propre ascendance réelle (Michel Jean Thomas Lemoyne/Jeanne pour
+    // Catherine, Joachim/Marguerite pour Jean Grégoire — ce dernier avec une
+    // sœur, Marie Leconte). Cette ascendance combinée rend la famille de Rose
+    // bien plus large qu'un simple couple, mais l'estimation analytique de
+    // cette largeur (`familyCoupleGap`/`childCenterOffset`) reste
+    // insuffisante dans ce cas précis — les boîtes de Pierre chevauchaient
+    // Jean Grégoire malgré les correctifs apportés à ces deux fonctions.
+    // Filet de sécurité final : `resolveAddParentsOverlaps` vérifie le
+    // résultat réel et décale Pierre (et Rose, pour ne pas séparer le couple)
+    // si besoin.
+    const rose = person("rose", "FEMALE");
+    const pierre = person("pierre");
+    const jeanGregoire = person("jeanGregoire");
+    const catherine = person("catherine", "FEMALE");
+    const michel = person("michel");
+    const jeanne = person("jeanne", "FEMALE");
+    const joachim = person("joachim");
+    const marguerite = person("marguerite", "FEMALE");
+    const marieLeconte = person("marieLeconte", "FEMALE");
+    const marieJeanne = person("marieJeanne", "FEMALE");
+    const gregoireFrancois = person("gregoireFrancois");
+
+    const layout = layoutGenealogy(
+      [
+        family("rose,pierre", [rose, pierre], {
+          parents: [
+            {
+              adult: rose,
+              family: family("jeanGregoire,catherine", [jeanGregoire, catherine], {
+                children: [
+                  { kind: "leaf", person: marieJeanne },
+                  { kind: "elsewhere", person: rose },
+                  { kind: "leaf", person: gregoireFrancois },
+                ],
+                parents: [
+                  { adult: catherine, family: family("michel,jeanne", [michel, jeanne]) },
+                  {
+                    adult: jeanGregoire,
+                    family: family("joachim,marguerite", [joachim, marguerite], {
+                      children: [
+                        { kind: "leaf", person: marieLeconte },
+                        { kind: "elsewhere", person: jeanGregoire },
+                      ],
+                    }),
+                  },
+                ],
+              }),
+            },
+          ],
+        }),
+      ],
+      new Set(["pierre"]),
+    );
+
+    const byId = new Map(layout.nodes.map((n) => [n.id, n]));
+    const pierreNode = byId.get("pierre")!;
+    const ADD_PARENTS_ROW_WIDTH = NODE_WIDTH * 2 + 12;
+    const boxLeft = pierreNode.x + NODE_WIDTH / 2 - ADD_PARENTS_ROW_WIDTH / 2;
+    const boxRight = pierreNode.x + NODE_WIDTH / 2 + ADD_PARENTS_ROW_WIDTH / 2;
+
+    for (const id of ["jeanGregoire", "catherine", "michel", "jeanne", "joachim", "marguerite"]) {
+      const node = byId.get(id)!;
+      if (node.y !== pierreNode.y - 220) continue;
+      const overlaps = boxLeft < node.x + NODE_WIDTH && boxRight > node.x;
+      expect(overlaps).toBe(false);
+    }
+  });
+
   it("remonte les arrière-grands-parents au-dessus des grands-parents", () => {
     const layout = layoutGenealogy([
       family("pa", [person("pa")], {

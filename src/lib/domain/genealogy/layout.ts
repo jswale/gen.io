@@ -31,7 +31,25 @@ export type GenealogyLayoutEdge = {
    * enfant — un seul lien par enfant, pas un par adulte, pour éviter les
    * traits redondants qui se chevauchent (rendu façon organigramme).
    */
-  trunk?: { x: number; bottomY: number; busY: number };
+  trunk?: {
+    x: number;
+    bottomY: number;
+    busY: number;
+    /** Vrai quand `bottomY` tombe exactement sur le lien d'union (couple
+     * entier, tronc remontant jusqu'à cette hauteur — voir
+     * `unionAnchorBottomY`) : sert à afficher un rond à cette jonction,
+     * marquant visuellement où le tronc partagé se détache du lien d'union
+     * (demande utilisateur) — absent quand le tronc part du bas d'une carte
+     * (parent seul, ou enfant scindé sur un seul parent réel), où il n'y a
+     * pas de lien d'union à rejoindre à cet endroit précis. */
+    touchesUnionLine: boolean;
+  };
+  /** Clé de la famille parente (uniquement pour kind "child") — sert à
+   * `resolveBusTrunkCollisions` pour distinguer un palier partagé par de
+   * VRAIS frères et sœurs (même famille, jamais décalé entre eux) d'un
+   * chevauchement fortuit entre deux troncs de familles INDÉPENDANTES situés
+   * au même palier (à décaler l'un de l'autre). */
+  familyKey?: string;
 };
 
 export type GenealogyLayout = {
@@ -102,6 +120,7 @@ function childTrunkEdge(
   x: number,
   bottomY: number,
   targetTopY: number,
+  touchesUnionLine: boolean,
   busY?: number,
 ): GenealogyLayoutEdge {
   return {
@@ -109,7 +128,8 @@ function childTrunkEdge(
     source: sourceId,
     target: targetId,
     kind: "child",
-    trunk: { x, bottomY, busY: busY ?? (bottomY + targetTopY) / 2 },
+    trunk: { x, bottomY, busY: busY ?? (bottomY + targetTopY) / 2, touchesUnionLine },
+    familyKey,
   };
 }
 
@@ -142,6 +162,7 @@ function shift(layout: FamLayout, dx: number, dy: number): FamLayout {
               x: nextNodePosition(edge.trunk.x + dx),
               bottomY: nextNodePosition(edge.trunk.bottomY + dy),
               busY: nextNodePosition(edge.trunk.busY + dy),
+              touchesUnionLine: edge.trunk.touchesUnionLine,
             },
           }
         : edge,
@@ -184,7 +205,38 @@ function familyCoupleGap(family: GenealogyFamily, addParentsFor?: ReadonlySet<st
     // ici, l'écart réservé au conjoint voisin (ex. Marguerite Gay) sous-
     // estime la largeur réelle de cette ascendance et ses propres boîtes
     // d'ajout empiètent sur elle (bug utilisateur constaté sur un arbre réel).
-    if (ref) return 2 * ancestorHalfWidth(ref.family, addParentsFor);
+    //
+    // `ancestorHalfWidth` seule ne mesure que le couple de `ref.family`
+    // (+ son propre débord de boîtes d'ajout), jamais SES PROPRES ascendants
+    // (les grands-parents du pivot) — si ceux-ci sont eux-mêmes écartés l'un
+    // de l'autre (ex. par `previousAncestor`, ou parce qu'ils ont chacun
+    // leur propre fratrie), la vraie largeur de `ref.family` peut dépasser
+    // largement cette estimation. Sans `measured.width` (une mise en page
+    // réelle, position-indépendante) pour corriger le tir, le conjoint (ex.
+    // Pierre Guillon, sans parent connu) n'est pas repoussé assez loin, et
+    // ses boîtes d'ajout chevauchent les grands-parents du pivot (bug
+    // utilisateur : Pierre Guillon / Catherine Lemoyne).
+    if (ref) {
+      // Mesure la largeur réelle de `ref.family` (fratrie et ascendants
+      // compris) autour de la position propre du PIVOT (`adultId`, ex.
+      // Rose) en son sein — PAS son centre géométrique symétrique : le pivot
+      // n'est pas forcément au milieu de sa propre famille (ex. si son
+      // conjoint — Jean Grégoire — a lui-même une ascendance large, il est
+      // décalé loin du centre). Utiliser le centre géométrique sous-estime
+      // alors l'espace réellement occupé du côté du conjoint DE CE PIVOT
+      // (ex. Jean Grégoire), et le conjoint EXTÉRIEUR (ex. Pierre Guillon,
+      // sans parent connu) n'est pas repoussé assez loin — ses boîtes
+      // d'ajout chevauchent alors les grands-parents du pivot (bug
+      // utilisateur : Pierre Guillon / Catherine Lemoyne).
+      const measured = layoutFamily(ref.family, 0, 0, undefined, undefined, addParentsFor);
+      const pivotNode = measured.nodes.find((n) => n.id === adultId);
+      const pivotCenter = pivotNode ? pivotNode.x + NODE_WIDTH / 2 : 0;
+      const measuredHalf = Math.max(
+        pivotCenter - measured.minX,
+        measured.minX + measured.width - pivotCenter,
+      );
+      return 2 * Math.max(measuredHalf, ancestorHalfWidth(ref.family, addParentsFor));
+    }
     if (addParentsFor?.has(adultId)) return ADD_PARENTS_ROW_WIDTH;
     return NODE_WIDTH;
   };
@@ -426,8 +478,21 @@ function placeChildrenOffsets(
   // du couple (voir la boucle ci-dessous, bug utilisateur : Jules, Albert et
   // Emile — sans descendance affichée — se retrouvaient éloignés du centre
   // uniquement parce que leur frère Alexandre, lui, en affiche une).
+  //
+  // "elsewhere" compte TOUJOURS comme large : sa réservation (`before`/
+  // `after`, voir `ReservedExtent`) n'est par construction pas forcément
+  // symétrique (elle capture le débord du CONJOINT du pivot, potentiellement
+  // élargi par ses propres boîtes d'ajout de parent) — l'inclure comme
+  // référence de centrage entraînerait la fratrie (ici, la vraie fratrie de
+  // l'ascendant) loin du centre du couple ascendant à cause de ce débord,
+  // sans qu'aucune vraie personne n'en ait besoin (bug utilisateur : les
+  // boîtes d'ajout de Catherine Lemoyne, épouse de Jean Grégoire Leconte,
+  // chevauchaient Joachim Leconte — le père de Jean Grégoire — dès que Jean
+  // Grégoire avait lui-même une sœur, ce qui retournait l'orientation du
+  // couple Jean Grégoire/Catherine et exposait ce débord côté ascendant).
   const isWideChild = (idx: number): boolean => {
     const child = children[idx];
+    if (child.kind === "elsewhere") return true;
     return child.kind === "family" && child.family.children.length > 0;
   };
 
@@ -731,13 +796,20 @@ function childCenterOffset(
   const childLayouts = children.map((child, index) =>
     measureChild(child, reservedExtents, siblingHintForChildAt(children, index), addParentsFor),
   );
-  // `COUPLE_GAP` de base (pas le vrai `coupleGap`, potentiellement élargi
-  // par les ascendants de `family` — pas encore calculé à ce stade, cette
-  // fonction étant appelée AVANT la mise en page réelle de `family`) :
-  // approximation déjà en vigueur avant ce correctif pour `baseCoupleWidth`.
+  // Le vrai `coupleGap` de `family` (potentiellement élargi par ses propres
+  // ascendants ou boîtes d'ajout, voir `familyCoupleGap`) plutôt que la
+  // constante `COUPLE_GAP` nue : cette fonction est appelée AVANT la mise en
+  // page réelle de `family`, mais `familyCoupleGap` ne dépend que de
+  // `family.parents`/`addParentsFor` (calculable indépendamment, sans
+  // dépendance circulaire). Une approximation trop étroite ici désaligne le
+  // décalage retourné par rapport à la position réellement calculée ensuite
+  // par `layoutFamily`, laissant un résidu de chevauchement (bug utilisateur :
+  // Pierre Guillon / Catherine Lemoyne, réduit mais pas éliminé tant que
+  // cette fonction utilisait `COUPLE_GAP`).
   const index = children.findIndex((child) => child.person.id === childId);
   if (index === -1) return 0;
-  return placeChildrenOffsets(children, childLayouts, adults, COUPLE_GAP).offsets[index];
+  const coupleGap = familyCoupleGap(family, addParentsFor);
+  return placeChildrenOffsets(children, childLayouts, adults, coupleGap).offsets[index];
 }
 
 /**
@@ -981,14 +1053,16 @@ function layoutFamily(
     // cette ancre n'existe que pour fixer le POINT DE DÉPART du tronc, pas
     // son palier, qui doit rester identique quel que soit ce point).
     const pivotBusY = (unionAnchorBottomY(ancestorTopY, false) + topY) / 2;
+    const pivotTouchesUnionLine = ref.family.adults.length === 2;
     edges.push(
       childTrunkEdge(
         ref.family.key,
         ref.family.adults[0].id,
         ref.adult.id,
         ancestorCenterX,
-        unionAnchorBottomY(ancestorTopY, ref.family.adults.length === 2),
+        unionAnchorBottomY(ancestorTopY, pivotTouchesUnionLine),
         topY,
+        pivotTouchesUnionLine,
         pivotBusY,
       ),
     );
@@ -1096,6 +1170,7 @@ function layoutFamily(
           trunkX,
           unionAnchorBottomY(topY, canTouchUnionLine),
           childY,
+          canTouchUnionLine,
           busYFor(child.parentIds),
         ),
       );
@@ -1267,6 +1342,152 @@ function resolveCrossBranchOverlaps(
 }
 
 /**
+ * Filet de sécurité final contre la collision de deux troncs partagés
+ * (paliers horizontaux, voir `childTrunkEdge`) appartenant à des familles
+ * INDÉPENDANTES, situés au même palier ET dont les segments se chevauchent
+ * horizontalement — cas non couvert par `resolveCrossBranchOverlaps` (qui ne
+ * traite que les collisions de NŒUDS, pas les arêtes elles-mêmes) : bug
+ * utilisateur repéré sur l'arbre réel — le tronc de la fratrie ascendante de
+ * Josette (Jacky/Sylvestre, enfants de Georges/Jacqueline) et le tronc reliant
+ * les parents de Patrick (Robert/Josiane) jusqu'à Patrick lui-même (rendu
+ * "elsewhere" dans leur famille) atterrissent tous deux, par construction, au
+ * même palier (même formule, même génération) — sans rapport de parenté entre
+ * ces deux troncs, leurs segments horizontaux peuvent se chevaucher et se
+ * confondre en une seule ligne à l'écran, laissant croire à tort qu'ils
+ * partagent un même tronc/une même famille.
+ *
+ * Fonctionne en aval de tout le reste de l'algorithme (mute `trunk.busY` sur
+ * les arêtes déjà posées) : regroupe les troncs par palier (`busY` déjà
+ * assigné), puis à l'intérieur de chaque groupe, décale (par paliers de
+ * `BUS_STAGGER`) tout tronc dont le segment chevauche horizontalement un
+ * tronc déjà traité d'une AUTRE famille (`familyKey` différent — deux troncs
+ * de la MÊME famille, eux, peuvent légitimement partager le même palier,
+ * voir `childTrunkEdge`). Traité par ordre d'abscisse gauche croissante,
+ * quelques paliers de décalage suffisent en pratique (peu de troncs
+ * concurrents à une même génération).
+ */
+function resolveBusTrunkCollisions(
+  nodes: GenealogyLayoutNode[],
+  edges: GenealogyLayoutEdge[],
+): void {
+  const nodeById = new Map(nodes.map((node) => [node.id, node]));
+
+  type Segment = { edge: GenealogyLayoutEdge; familyKey: string; x1: number; x2: number };
+  const byBusY = new Map<number, Segment[]>();
+  for (const edge of edges) {
+    if (edge.kind !== "child" || !edge.trunk || !edge.familyKey) continue;
+    const target = nodeById.get(edge.target);
+    if (!target) continue;
+    const targetCenter = target.x + NODE_WIDTH / 2;
+    const x1 = Math.min(edge.trunk.x, targetCenter);
+    const x2 = Math.max(edge.trunk.x, targetCenter);
+    let group = byBusY.get(edge.trunk.busY);
+    if (!group) {
+      group = [];
+      byBusY.set(edge.trunk.busY, group);
+    }
+    group.push({ edge, familyKey: edge.familyKey, x1, x2 });
+  }
+
+  for (const segments of byBusY.values()) {
+    segments.sort((a, b) => a.x1 - b.x1);
+    const placed: Segment[] = [];
+    for (const segment of segments) {
+      let busY = segment.edge.trunk!.busY;
+      for (let attempt = 0; attempt < 8; attempt += 1) {
+        const collides = placed.some(
+          (other) =>
+            other.familyKey !== segment.familyKey &&
+            other.edge.trunk!.busY === busY &&
+            other.x1 < segment.x2 &&
+            segment.x1 < other.x2,
+        );
+        if (!collides) break;
+        busY += BUS_STAGGER;
+      }
+      segment.edge.trunk!.busY = busY;
+      placed.push(segment);
+    }
+  }
+}
+
+/**
+ * Filet de sécurité final : les boîtes « Ajouter le père »/« Ajouter la
+ * mère » d'une personne flottent toujours à la même distance qu'un vrai
+ * ascendant (voir `.genealogy-add-parents-row`), mais elles ne sont JAMAIS
+ * des nœuds de mise en page (habillage CSS pur côté client) — aucun des
+ * calculs de largeur qui précèdent (`familyCoupleGap`, `ancestorHalfWidth`,
+ * `childCenterOffset`…) ne peut donc garantir avec certitude qu'elles
+ * évitent une VRAIE génération d'ascendants indépendante positionnée au
+ * même endroit, surtout à travers plusieurs niveaux d'ascendance combinés
+ * (bug utilisateur : les boîtes de Pierre Guillon, sans parent connu,
+ * chevauchaient Jean Grégoire Leconte/Catherine Lemoyne — les grands-parents
+ * de sa femme Rose — l'estimation analytique réduisait le chevauchement sans
+ * l'éliminer complètement).
+ *
+ * Cette passe vérifie donc le résultat FINAL : pour chaque personne dont les
+ * boîtes sont ouvertes, si leur empreinte horizontale chevauche un nœud réel
+ * exactement une génération au-dessus, décale cette personne (et son
+ * conjoint, pour ne jamais séparer un couple) horizontalement — vers
+ * l'extérieur du conflit — jusqu'à dégager la génération au-dessus. Répercute
+ * ce décalage sur les troncs dont cette personne est la SOURCE (vers ses
+ * propres enfants), jamais sur ses descendants eux-mêmes (déjà positionnés
+ * correctement par ailleurs, indépendants de ce chevauchement précis — même
+ * principe que `resolveCrossBranchOverlaps`).
+ */
+function resolveAddParentsOverlaps(
+  nodes: GenealogyLayoutNode[],
+  edges: GenealogyLayoutEdge[],
+  addParentsFor?: ReadonlySet<string>,
+): void {
+  if (!addParentsFor || addParentsFor.size === 0) return;
+  const nodeById = new Map(nodes.map((n) => [n.id, n]));
+  const unionPartner = new Map<string, string>();
+  for (const edge of edges) {
+    if (edge.kind !== "union") continue;
+    unionPartner.set(edge.source, edge.target);
+    unionPartner.set(edge.target, edge.source);
+  }
+  const rowsByY = new Map<number, GenealogyLayoutNode[]>();
+  for (const node of nodes) {
+    let row = rowsByY.get(node.y);
+    if (!row) {
+      row = [];
+      rowsByY.set(node.y, row);
+    }
+    row.push(node);
+  }
+
+  for (const personId of addParentsFor) {
+    const node = nodeById.get(personId);
+    if (!node) continue;
+    const aboveRow = rowsByY.get(node.y - GENERATION_GAP);
+    if (!aboveRow || aboveRow.length === 0) continue;
+    const boxCenterX = node.x + NODE_WIDTH / 2;
+    const boxLeft = boxCenterX - ADD_PARENTS_ROW_WIDTH / 2;
+    const boxRight = boxCenterX + ADD_PARENTS_ROW_WIDTH / 2;
+    const conflict = aboveRow.find((n) => boxLeft < n.x + NODE_WIDTH && boxRight > n.x);
+    if (!conflict) continue;
+    const conflictCenter = conflict.x + NODE_WIDTH / 2;
+    const direction = boxCenterX >= conflictCenter ? 1 : -1;
+    const overlapAmount =
+      direction === 1 ? conflict.x + NODE_WIDTH - boxLeft : boxRight - conflict.x;
+    const delta = direction * (overlapAmount + ANCESTOR_MARGIN);
+    const partner = unionPartner.get(personId);
+    const idsToShift = partner ? [personId, partner] : [personId];
+    for (const id of idsToShift) {
+      const n = nodeById.get(id);
+      if (n) n.x = nextNodePosition(n.x + delta);
+    }
+    for (const edge of edges) {
+      if (edge.kind === "child" && edge.trunk && idsToShift.includes(edge.source)) {
+        edge.trunk.x = nextNodePosition(edge.trunk.x + delta);
+      }
+    }
+  }
+}
+
+/**
  * Convertit la forêt généalogique en nœuds et arêtes positionnés. Les familles
  * de premier niveau sont disposées côte à côte.
  *
@@ -1323,6 +1544,8 @@ export function layoutGenealogy(
   });
 
   resolveCrossBranchOverlaps(uniqueNodes, uniqueEdges);
+  resolveBusTrunkCollisions(uniqueNodes, uniqueEdges);
+  resolveAddParentsOverlaps(uniqueNodes, uniqueEdges, addParentsFor);
 
   return { nodes: uniqueNodes, edges: uniqueEdges };
 }
