@@ -6,7 +6,7 @@
 // un bloc en bordure. `GenealogyTree` reste un composant de rendu pur ; ce
 // composant porte l'état accumulé et les appels réseau.
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   GenealogyTree,
   type BoundaryFlags,
@@ -102,6 +102,23 @@ export function GenealogyTreeLoader({
   // utilisé pour mettre à jour cet état). Modifiable explicitement via le
   // popup (« Définir comme personne centrale », voir `PersonPopup`).
   const [centerId, setCenterId] = useState(initial.centerId);
+  // Demande de recentrage de la vue sur une personne (voir
+  // `GenealogyTreeControls.focusRequest`) : émise après toute action qui
+  // fait bouger l'arbre (afficher les enfants/parents d'un bloc — ancêtres
+  // ou descendants chargés, parents/fratrie ou boîtes d'ajout révélés),
+  // sans quoi la personne sur laquelle l'utilisateur vient de cliquer peut
+  // se retrouver hors champ après le recalcul de la mise en page (demande
+  // utilisateur). `focusToken` incrémente à chaque demande, y compris pour
+  // la même personne deux fois de suite, sans quoi un second recentrage
+  // identique ne redéclencherait pas l'effet côté `GenealogyTree`.
+  const [focusRequest, setFocusRequest] = useState<
+    { personId: string; token: number } | undefined
+  >(undefined);
+  const focusTokenRef = useRef(0);
+  function requestFocus(personId: string) {
+    focusTokenRef.current += 1;
+    setFocusRequest({ personId, token: focusTokenRef.current });
+  }
 
   const forest = useMemo(
     () =>
@@ -143,14 +160,21 @@ export function GenealogyTreeLoader({
 
   function handleToggleVisibility(personId: string, direction: VisibilityDirection) {
     if (direction === "siblings") {
+      const wasHidden = hiddenSiblingsFor.has(personId);
       setHiddenSiblingsFor((prev) => {
         const next = new Set(prev);
         if (next.has(personId)) next.delete(personId);
         else next.add(personId);
         return next;
       });
+      // On ne recentre que quand la fratrie vient d'être AFFICHÉE (pas
+      // masquée) : c'est l'apparition de nouveaux blocs qui fait bouger
+      // l'arbre au point de perdre `personId` hors champ (demande
+      // utilisateur), pas sa disparition.
+      if (wasHidden) requestFocus(personId);
       return;
     }
+    const wasHidden = hiddenParentsFor.has(personId);
     setHiddenParentsFor((prev) => {
       const next = new Set(prev);
       const wasHidden = next.has(personId);
@@ -165,15 +189,21 @@ export function GenealogyTreeLoader({
       }
       return next;
     });
+    if (wasHidden) requestFocus(personId);
   }
 
   function handleToggleAddParents(personId: string) {
+    const wasOpen = addParentsFor.has(personId);
     setAddParentsFor((prev) => {
       const next = new Set(prev);
       if (next.has(personId)) next.delete(personId);
       else next.add(personId);
       return next;
     });
+    // Idem : ne recentre qu'à l'OUVERTURE des boîtes d'ajout (elles
+    // occupent de la place, ce qui peut décaler la mise en page), pas à leur
+    // fermeture.
+    if (!wasOpen) requestFocus(personId);
   }
 
   function handleOpenPopup(personId: string) {
@@ -211,6 +241,10 @@ export function GenealogyTreeLoader({
         return next;
       });
       setBoundary((prev) => mergeBoundary(prev, data.boundary, direction));
+      // Les nouveaux blocs chargés redistribuent toute la mise en page :
+      // recentre la vue sur la personne cliquée, sans quoi elle peut se
+      // retrouver hors champ (demande utilisateur).
+      requestFocus(personId);
     } finally {
       setExpandingIds((prev) => {
         const next = new Set(prev);
@@ -323,6 +357,7 @@ export function GenealogyTreeLoader({
         onAddParent={handleAddParent}
         onOpenPopup={handleOpenPopup}
         centerId={centerId ?? undefined}
+        focusRequest={focusRequest}
       />
       {popupPersonId &&
         (() => {

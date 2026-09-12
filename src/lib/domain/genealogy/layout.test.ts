@@ -229,6 +229,175 @@ describe("layoutGenealogy", () => {
     expect(distance).toBeGreaterThanOrEqual(212);
   });
 
+  it("ne fait pas chevaucher les boîtes d'ajout de parent d'un conjoint avec une vraie famille ascendante voisine", () => {
+    // Bug utilisateur (Nicolas Louvet / Marguerite Gay) : Nicolas a des
+    // parents connus (Nicolas père, Jeanne Simon), eux-mêmes sans aucun
+    // parent connu — leurs propres boîtes d'ajout sont ouvertes, en plus des
+    // celles de Marguerite (le conjoint de Nicolas, sans parent connu non
+    // plus). Deux angles morts distincts pouvaient faire chevaucher les
+    // boîtes de Marguerite avec la génération de Nicolas père/Jeanne Simon :
+    // (1) l'écart entre Nicolas et Marguerite ne tenait pas compte du débord
+    // des boîtes d'ajout de la famille ascendante de Nicolas (`familyCoupleGap`) ;
+    // (2) une seule vraie ascendance (celle de Nicolas) était centrée sur le
+    // milieu du COUPLE ENTIER plutôt que sur le bloc de Nicolas, alors que ce
+    // milieu se décale vers Marguerite dès que le couple est élargi pour
+    // loger ses boîtes (`hasSingleAncestry`).
+    const nicolasJr = person("nicolasJr");
+    const marguerite = person("marguerite", "FEMALE");
+    const layout = layoutGenealogy(
+      [
+        family("nicolasJr,marguerite", [nicolasJr, marguerite], {
+          parents: [
+            {
+              adult: nicolasJr,
+              family: family("nicolasSr,jeanne", [
+                person("nicolasSr"),
+                person("jeanne", "FEMALE"),
+              ]),
+            },
+          ],
+        }),
+      ],
+      new Set(["nicolasSr", "jeanne", "marguerite"]),
+    );
+
+    const marg = layout.nodes.find((n) => n.id === "marguerite")!;
+    const jeanne = layout.nodes.find((n) => n.id === "jeanne")!;
+    const ADD_PARENTS_ROW_WIDTH = NODE_WIDTH * 2 + 12;
+    const margBoxLeft = marg.x + NODE_WIDTH / 2 - ADD_PARENTS_ROW_WIDTH / 2;
+    const margBoxRight = marg.x + NODE_WIDTH / 2 + ADD_PARENTS_ROW_WIDTH / 2;
+    const overlapsJeanne = margBoxLeft < jeanne.x + NODE_WIDTH && margBoxRight > jeanne.x;
+    expect(overlapsJeanne).toBe(false);
+  });
+
+  it("ancre un enfant fondateur sur son propre bloc (pas le centre du couple) quand son conjoint a des boîtes d'ajout ouvertes", () => {
+    // Bug utilisateur (Etienne Denis / Eustache Becu) : Anne Becu est
+    // l'enfant unique d'Eustache+Marie, mariée à Etienne Denis (sans parent
+    // connu). Une famille emboîtée (`kind: "family"`) était jusqu'ici centrée
+    // sur le milieu géométrique du COUPLE qu'elle forme (Anne+Etienne), pas
+    // sur le bloc du FONDATEUR (Anne, l'enfant de sang d'Eustache+Marie) —
+    // dès qu'Etienne ouvre ses boîtes d'ajout (couple élargi de façon
+    // asymétrique), ce milieu géométrique se décale loin d'Anne, entraînant
+    // Etienne (et ses boîtes) à chevaucher la génération d'Eustache/Marie,
+    // affichée juste au-dessus par la famille englobante.
+    const eustache = person("eustache");
+    const marie = person("marie", "FEMALE");
+    const anne = person("anne", "FEMALE");
+    const etienne = person("etienne");
+    const layout = layoutGenealogy(
+      [
+        family("eustache,marie", [eustache, marie], {
+          children: [
+            {
+              kind: "family",
+              person: anne,
+              family: family("anne,etienne", [anne, etienne]),
+            },
+          ],
+        }),
+      ],
+      new Set(["etienne"]),
+    );
+
+    const eustacheNode = layout.nodes.find((n) => n.id === "eustache")!;
+    const etienneNode = layout.nodes.find((n) => n.id === "etienne")!;
+    const ADD_PARENTS_ROW_WIDTH = NODE_WIDTH * 2 + 12;
+    const boxLeft = etienneNode.x + NODE_WIDTH / 2 - ADD_PARENTS_ROW_WIDTH / 2;
+    const boxRight = etienneNode.x + NODE_WIDTH / 2 + ADD_PARENTS_ROW_WIDTH / 2;
+    const overlapsEustache =
+      boxLeft < eustacheNode.x + NODE_WIDTH && boxRight > eustacheNode.x;
+    expect(overlapsEustache).toBe(false);
+  });
+
+  it("ancre toujours le fondateur seul de son groupe, même avec un frère ou une sœur à côté", () => {
+    const eustache = person("eustache");
+    const marie = person("marie", "FEMALE");
+    const anne = person("anne", "FEMALE");
+    const etienne = person("etienne");
+    const frere = person("frere");
+    const layout = layoutGenealogy(
+      [
+        family("eustache,marie", [eustache, marie], {
+          children: [
+            { kind: "leaf", person: frere },
+            {
+              kind: "family",
+              person: anne,
+              family: family("anne,etienne", [anne, etienne]),
+            },
+          ],
+        }),
+      ],
+      new Set(["etienne"]),
+    );
+
+    const eustacheNode = layout.nodes.find((n) => n.id === "eustache")!;
+    const etienneNode = layout.nodes.find((n) => n.id === "etienne")!;
+    const anneNode = layout.nodes.find((n) => n.id === "anne")!;
+    const frereNode = layout.nodes.find((n) => n.id === "frere")!;
+    const ADD_PARENTS_ROW_WIDTH = NODE_WIDTH * 2 + 12;
+    const boxLeft = etienneNode.x + NODE_WIDTH / 2 - ADD_PARENTS_ROW_WIDTH / 2;
+    const boxRight = etienneNode.x + NODE_WIDTH / 2 + ADD_PARENTS_ROW_WIDTH / 2;
+    const overlapsEustache =
+      boxLeft < eustacheNode.x + NODE_WIDTH && boxRight > eustacheNode.x;
+    expect(overlapsEustache).toBe(false);
+    expect(anneNode.x).toBeGreaterThan(frereNode.x + NODE_WIDTH);
+  });
+
+  it("garde les enfants sans descendance affichée proches du centre du couple, même quand un frère/sœur a un large sous-arbre", () => {
+    // Bug utilisateur (Jules/Albert/Emile/Alexandre Lechevallier) : Alexandre
+    // fonde sa propre famille et affiche sa descendance (sous-arbre large),
+    // alors que ses frères Jules/Albert/Emile n'affichent aucune descendance
+    // (simples feuilles). L'ancien algorithme centrait toute la fratrie comme
+    // UN SEUL bloc symétrique sous le couple parent : la largeur du
+    // sous-arbre d'Alexandre entraînait alors Jules/Albert/Emile loin du
+    // centre, alors que rien ne les oblige à s'éloigner eux-mêmes. Attendu :
+    // les frères sans descendance affichée restent centrés sous le couple, et
+    // seul le sous-arbre large d'Alexandre déborde vers l'extérieur.
+    const jeanPierre = person("jeanPierre");
+    const virginie = person("virginie", "FEMALE");
+    const jules = person("jules");
+    const albert = person("albert");
+    const emile = person("emile");
+    const alexandre = person("alexandre");
+    const celina = person("celina", "FEMALE");
+    const petitFils = person("petitFils");
+
+    const layout = layoutGenealogy([
+      family("jp,virginie", [jeanPierre, virginie], {
+        children: [
+          { kind: "leaf", person: jules },
+          { kind: "leaf", person: albert },
+          { kind: "leaf", person: emile },
+          {
+            kind: "family",
+            person: alexandre,
+            family: family("alexandre,celina", [alexandre, celina], {
+              children: [{ kind: "leaf", person: petitFils }],
+            }),
+          },
+        ],
+      }),
+    ]);
+
+    const jp = layout.nodes.find((n) => n.id === "jeanPierre")!;
+    const virginieNode = layout.nodes.find((n) => n.id === "virginie")!;
+    const parentCenter = (jp.x + virginieNode.x) / 2 + NODE_WIDTH / 2;
+
+    const julesNode = layout.nodes.find((n) => n.id === "jules")!;
+    const albertNode = layout.nodes.find((n) => n.id === "albert")!;
+    const emileNode = layout.nodes.find((n) => n.id === "emile")!;
+    const alexandreNode = layout.nodes.find((n) => n.id === "alexandre")!;
+
+    const simpleCenter =
+      (julesNode.x + albertNode.x + emileNode.x) / 3 + NODE_WIDTH / 2;
+
+    expect(Math.abs(simpleCenter - parentCenter)).toBeLessThan(NODE_WIDTH);
+    expect(Math.abs(alexandreNode.x - parentCenter)).toBeGreaterThan(
+      Math.abs(simpleCenter - parentCenter),
+    );
+  });
+
   it("remonte les arrière-grands-parents au-dessus des grands-parents", () => {
     const layout = layoutGenealogy([
       family("pa", [person("pa")], {

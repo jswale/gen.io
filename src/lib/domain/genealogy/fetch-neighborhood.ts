@@ -90,10 +90,11 @@ type RelationRow = {
 
 /**
  * Charge le voisinage généalogique d'une personne : ses conjoints, ses
- * ancêtres jusqu'à `up` générations (avec la fratrie de la personne au
- * premier palier de remontée) et ses descendants jusqu'à `down` générations
- * (à travers ses conjoints). Retourne aussi les indicateurs de frontière
- * (`boundary`) pour savoir quels blocs proposer à l'extension.
+ * ancêtres jusqu'à `up` générations (avec, à CHAQUE palier de remontée, la
+ * fratrie de chaque ancêtre — pas seulement celle de la personne centrale)
+ * et ses descendants jusqu'à `down` générations (à travers ses conjoints).
+ * Retourne aussi les indicateurs de frontière (`boundary`) pour savoir quels
+ * blocs proposer à l'extension.
  */
 export async function fetchGenealogyNeighborhood(
   treeId: string,
@@ -145,8 +146,15 @@ export async function fetchGenealogyNeighborhood(
 
   const centerSpouses = await expandSpouses([centerId]);
 
-  // Remontée : parents, grands-parents… La fratrie de `centerId` (les
-  // autres enfants des mêmes parents) est incluse au premier palier.
+  // Remontée : parents, grands-parents… À CHAQUE palier, la fratrie des
+  // personnes de ce palier (les autres enfants des mêmes parents) est
+  // incluse — pas seulement celle de `centerId` (premier palier) : sans
+  // quoi, un ancêtre plus haut dans la lignée (ex. le père de `centerId`)
+  // n'affichait jamais ses propres frères et sœurs tant que l'utilisateur ne
+  // cliquait pas explicitement sur « Afficher les descendants » de SES
+  // parents à lui — ni le bouton de bascule fratrie, dont l'éligibilité
+  // dépend justement des relations chargées (voir `siblingGroups` dans
+  // `tree.ts`).
   let upFrontier = [centerId];
   for (let level = 1; level <= up && upFrontier.length > 0; level += 1) {
     const rows = await relationsTouching(upFrontier);
@@ -169,10 +177,11 @@ export async function fetchGenealogyNeighborhood(
       }
     }
 
-    if (level === 1 && newParents.length > 0) {
-      // Fratrie de `centerId` : les autres enfants des mêmes parents, qui
-      // peuvent être portés par des relations PARENT_CHILD distinctes (une
-      // relation par enfant est la représentation habituelle du domaine).
+    if (newParents.length > 0) {
+      // Fratrie des personnes de ce palier : les autres enfants des mêmes
+      // parents, qui peuvent être portés par des relations PARENT_CHILD
+      // distinctes (une relation par enfant est la représentation habituelle
+      // du domaine).
       const siblingRows = await relationsTouching(newParents);
       const siblingParentChildRows = siblingRows.filter(
         (r) =>

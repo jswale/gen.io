@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   Mars,
   Venus,
@@ -19,6 +19,7 @@ import {
   Handle,
   Position,
   ReactFlow,
+  useReactFlow,
   type Edge,
   type EdgeProps,
   type EdgeTypes,
@@ -29,6 +30,8 @@ import {
 import { messages } from "@/i18n/messages";
 import {
   layoutGenealogy,
+  NODE_HEIGHT,
+  NODE_WIDTH,
   type GenealogyLayoutEdge,
   type GenealogyLayoutNode,
 } from "@/lib/domain/genealogy/layout";
@@ -735,12 +738,33 @@ export type GenealogyTreeControls = {
    * pas la dernière personne étendue (`GenealogyTreeLoader` la fige à sa
    * valeur de départ, `initial.centerId`). */
   centerId?: string;
+  /** Demande de recentrage de la vue (pan) sur une personne — déclenchée par
+   * `GenealogyTreeLoader` après une action qui fait bouger l'arbre (afficher
+   * les enfants/parents d'un bloc, ce qui ajoute ou révèle des nœuds et
+   * redistribue toute la mise en page) : sans ce recentrage, la personne sur
+   * laquelle l'utilisateur vient de cliquer peut se retrouver hors champ,
+   * l'arbre semblant « sauter » ailleurs (demande utilisateur). `token`
+   * change à chaque demande, y compris pour la même personne deux fois de
+   * suite (ex. remontrer les parents juste après les avoir cachés) — sans
+   * lui, un second recentrage sur le même id ne redéclencherait pas l'effet
+   * (React ne re-render pas sur une valeur de prop identique). */
+  focusRequest?: { personId: string; token: number };
 };
 
-/** Traduit la forêt en nœuds/arêtes utilisables par React Flow. */
-function toFlowGraph(forest: GenealogyFamily[], controls: GenealogyTreeControls = {}) {
-  const layout = layoutGenealogy(forest, controls.addParentsFor);
-
+/**
+ * Traduit un layout déjà calculé (voir `layoutGenealogy`, appelé séparément
+ * et mémoïsé par `GenealogyTree` — coûteux, récursif sur toute la forêt) en
+ * nœuds/arêtes utilisables par React Flow. Volontairement séparé du calcul
+ * de layout lui-même : cette étape ne dépend que des positions déjà
+ * calculées et des `controls` (état d'interaction — boutons, survol,
+ * personne centrale…), un simple mapping O(n) bon marché à refaire à chaque
+ * rendu, contrairement au calcul de mise en page qui ne doit tourner que
+ * lorsque la forêt ou `addParentsFor` changent réellement.
+ */
+function toFlowGraph(
+  layout: ReturnType<typeof layoutGenealogy>,
+  controls: GenealogyTreeControls = {},
+) {
   // Côté extérieur du couple pour chaque personne mariée (voir
   // `VisibilityToggleButton`) : à partir des arêtes d'union et des positions
   // réelles des deux conjoints, le membre le plus à gauche a son extérieur à
@@ -840,6 +864,39 @@ function flowEdge(
   };
 }
 
+/**
+ * Recentre la vue (pan, zoom inchangé) sur `focusRequest.personId` à chaque
+ * nouvelle demande (`token`) — enfant de `<ReactFlow>` pour avoir accès au
+ * contexte via `useReactFlow` (voir `GenealogyTreeControls.focusRequest`).
+ * Ne rend rien : effet de bord pur, déclenché après le recalcul de la mise
+ * en page (les `nodes` passés reflètent déjà les blocs nouvellement
+ * affichés/révélés par l'action qui a émis cette demande).
+ */
+function FocusController({
+  focusRequest,
+  nodes,
+}: {
+  focusRequest?: { personId: string; token: number };
+  nodes: GenealogyFlowNode[];
+}) {
+  const { setCenter, getZoom } = useReactFlow();
+  useEffect(() => {
+    if (!focusRequest) return;
+    const node = nodes.find((n) => n.id === focusRequest.personId);
+    if (!node) return;
+    setCenter(node.position.x + NODE_WIDTH / 2, node.position.y + NODE_HEIGHT / 2, {
+      zoom: getZoom(),
+      duration: 400,
+    });
+    // Ne dépend que de `token` (pas de `nodes`/`getZoom`, qui changent à
+    // chaque rendu) : une seule requête de centrage par demande, pas à
+    // chaque nouveau calcul de mise en page qui suivrait (ex. déplacement
+    // manuel d'un bloc par l'utilisateur).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusRequest?.token]);
+  return null;
+}
+
 // Représentation graphique (pan/zoom) de la forêt généalogique d'un arbre.
 // Toutes les props de contrôle sont facultatives : sans elles, aucune icône
 // d'extension ni de bascule n'est affichée (rendu statique, forêt déjà
@@ -850,6 +907,19 @@ export function GenealogyTree({
 }: {
   forest: GenealogyFamily[];
 } & GenealogyTreeControls) {
+  // Calcul de layout mémoïsé : récursif sur toute la forêt (coûteux sur un
+  // grand arbre, voir `layoutFamily`), il ne doit tourner que lorsque la
+  // forêt ou `addParentsFor` changent réellement — pas à chaque rendu
+  // déclenché par un état d'interaction sans rapport (ex. le spinner
+  // `expandingIds` pendant une extension réseau), sans quoi une simple icône
+  // de chargement recalculerait la position de toutes les personnes de
+  // l'arbre. Placé AVANT le retour anticipé ci-dessous (règle des hooks :
+  // toujours appelés, dans le même ordre, à chaque rendu).
+  const layout = useMemo(
+    () => layoutGenealogy(forest, controls.addParentsFor),
+    [forest, controls.addParentsFor],
+  );
+
   if (forest.length === 0) {
     return (
       <div className="empty-state" data-testid="empty-genealogy">
@@ -858,7 +928,7 @@ export function GenealogyTree({
     );
   }
 
-  const { nodes, edges } = toFlowGraph(forest, controls);
+  const { nodes, edges } = toFlowGraph(layout, controls);
 
   return (
     <div className="genealogy-flow" data-testid="genealogy-tree">
@@ -875,6 +945,7 @@ export function GenealogyTree({
         deleteKeyCode={null}
       >
         <Controls position="bottom-right" />
+        <FocusController focusRequest={controls.focusRequest} nodes={nodes} />
       </ReactFlow>
     </div>
   );

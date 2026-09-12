@@ -177,7 +177,14 @@ function familyCoupleGap(family: GenealogyFamily, addParentsFor?: ReadonlySet<st
   if (family.adults.length !== 2) return COUPLE_GAP;
   const widthFor = (adultId: string): number => {
     const ref = family.parents.find((r) => r.adult.id === adultId);
-    if (ref) return coupleWidth(ref.family.adults.length, COUPLE_GAP);
+    // `ancestorHalfWidth` (pas `coupleWidth` nu) : une famille ascendante dont
+    // les DEUX adultes n'ont eux-mêmes aucun parent connu peut avoir ses
+    // propres boîtes « Ajouter le père »/« Ajouter la mère » ouvertes, qui
+    // débordent du couple (voir `ancestorHalfWidth`) — sans en tenir compte
+    // ici, l'écart réservé au conjoint voisin (ex. Marguerite Gay) sous-
+    // estime la largeur réelle de cette ascendance et ses propres boîtes
+    // d'ajout empiètent sur elle (bug utilisateur constaté sur un arbre réel).
+    if (ref) return 2 * ancestorHalfWidth(ref.family, addParentsFor);
     if (addParentsFor?.has(adultId)) return ADD_PARENTS_ROW_WIDTH;
     return NODE_WIDTH;
   };
@@ -202,16 +209,43 @@ function familyCoupleGap(family: GenealogyFamily, addParentsFor?: ReadonlySet<st
  * entre Gérard et son propre conjoint (Laurence).
  */
 function ancestorHalfWidth(family: GenealogyFamily, addParentsFor?: ReadonlySet<string>): number {
+  const { minX, maxX } = familyAddParentsExtent(family, addParentsFor);
+  return Math.max(maxX, -minX);
+}
+
+/**
+ * Étendue horizontale (bornes gauche/droite, en repère local centré sur le
+ * couple à `0`) d'une famille en tenant compte du débord des boîtes d'ajout
+ * de parent d'un adulte sans aucun parent connu (`addParentsFor`) — même
+ * calcul que `ancestorHalfWidth`, mais SANS l'écraser en une demi-largeur
+ * symétrique : nécessaire à `measureChild` (enfant fondant sa propre
+ * famille) pour ancrer le sous-arbre sur la position réelle du FONDATEUR
+ * (l'enfant, lien de sang avec la fratrie ci-dessus) plutôt que sur le
+ * centre géométrique de son couple — centre qui diverge de la position du
+ * fondateur dès que son conjoint a des boîtes d'ajout ouvertes (couple
+ * élargi asymétriquement par `familyCoupleGap`), sans quoi le fondateur (et
+ * son ascendance réelle, affichée au-dessus par la famille englobante) se
+ * retrouve décalé par rapport à sa propre fratrie, et les boîtes d'ajout du
+ * conjoint peuvent chevaucher cette ascendance (bug utilisateur constaté :
+ * Etienne Denis, sans parent connu, dont les boîtes d'ajout chevauchaient la
+ * génération d'Eustache Becu — le père de sa femme Anne).
+ */
+function familyAddParentsExtent(
+  family: GenealogyFamily,
+  addParentsFor?: ReadonlySet<string>,
+): { minX: number; maxX: number } {
   const gap = familyCoupleGap(family, addParentsFor);
   const cw = coupleWidth(family.adults.length, gap);
-  let half = cw / 2;
+  let minX = -cw / 2;
+  let maxX = cw / 2;
   family.adults.forEach((adult, index) => {
     const hasRealAncestor = family.parents.some((r) => r.adult.id === adult.id);
     if (hasRealAncestor || !addParentsFor?.has(adult.id)) return;
     const centerOffset = -cw / 2 + index * (NODE_WIDTH + gap) + NODE_WIDTH / 2;
-    half = Math.max(half, Math.abs(centerOffset) + ADD_PARENTS_ROW_WIDTH / 2);
+    minX = Math.min(minX, centerOffset - ADD_PARENTS_ROW_WIDTH / 2);
+    maxX = Math.max(maxX, centerOffset + ADD_PARENTS_ROW_WIDTH / 2);
   });
-  return half;
+  return { minX, maxX };
 }
 
 /**
@@ -306,27 +340,36 @@ function withChildrenGroupedByParent(
 }
 
 /**
- * Résout, pour 1 à 3 groupes (largeur + ancre idéale chacun, dans l'ordre
- * gauche→droite), leur centre final : aussi proche que possible de leur
- * ancre, sans jamais chevaucher le groupe voisin (écart minimal entre
- * bords). Quand deux groupes voisins sont trop proches, le décalage
- * nécessaire est réparti entre eux au PRORATA de leur largeur — le plus
- * large (donc le plus visible, ex. Iliana et Julie groupées ensemble, voir
- * `childGroupIndex`) cède PROPORTIONNELLEMENT MOINS de terrain que le plus
- * étroit (souvent un unique enfant commun au couple) : un partage strictement
- * égal pénaliserait autant le petit groupe que le grand, alors qu'un même
- * décalage en pixels s'éloigne relativement plus de son ancre pour le petit
- * groupe (une seule personne, très visible en tant que telle) que pour le
- * grand (dont le centre importe moins que la cohésion du groupe entier avec
- * son parent réel). Quelques passes de relaxation suffisent : au plus 3
- * groupes existent jamais ici (voir `childGroupIndex`), donc au plus 2
- * paires voisines à satisfaire, une éventuelle correction en cascade
- * convergeant en 2-3 passes.
+ * Résout, pour 1 à 3 groupes (étendue avant/après leur référence + ancre
+ * idéale chacun, dans l'ordre gauche→droite), leur centre final : aussi
+ * proche que possible de leur ancre, sans jamais chevaucher le groupe voisin
+ * (écart minimal entre bords). `befores`/`afters` (plutôt qu'une largeur
+ * symétrique) : un groupe peut être asymétrique autour de sa propre
+ * référence (voir `placeChildrenOffsets`, qui rapproche les enfants sans
+ * sous-arbre affiché de cette référence et laisse déborder ceux qui en ont
+ * un plutôt que d'étaler tout le groupe symétriquement). Quand deux groupes
+ * voisins sont trop proches, le décalage nécessaire est réparti entre eux au
+ * PRORATA de leur largeur totale — le plus large (donc le plus visible, ex.
+ * Iliana et Julie groupées ensemble, voir `childGroupIndex`) cède
+ * PROPORTIONNELLEMENT MOINS de terrain que le plus étroit (souvent un unique
+ * enfant commun au couple) : un partage strictement égal pénaliserait autant
+ * le petit groupe que le grand, alors qu'un même décalage en pixels s'éloigne
+ * relativement plus de son ancre pour le petit groupe (une seule personne,
+ * très visible en tant que telle) que pour le grand (dont le centre importe
+ * moins que la cohésion du groupe entier avec son parent réel). Quelques
+ * passes de relaxation suffisent : au plus 3 groupes existent jamais ici
+ * (voir `childGroupIndex`), donc au plus 2 paires voisines à satisfaire, une
+ * éventuelle correction en cascade convergeant en 2-3 passes.
  */
-function resolveGroupCenters(widths: number[], anchors: number[], gap: number): number[] {
-  const n = widths.length;
+function resolveGroupCenters(
+  befores: number[],
+  afters: number[],
+  anchors: number[],
+  gap: number,
+): number[] {
+  const n = befores.length;
   if (n <= 1) return [...anchors];
-  const minGap = (i: number): number => widths[i] / 2 + widths[i + 1] / 2 + gap;
+  const minGap = (i: number): number => afters[i] + befores[i + 1] + gap;
 
   const centers = [...anchors];
   for (let pass = 0; pass < 8; pass += 1) {
@@ -336,9 +379,11 @@ function resolveGroupCenters(widths: number[], anchors: number[], gap: number): 
       const deficit = required - (centers[i + 1] - centers[i]);
       if (deficit <= 0) continue;
       violated = true;
-      const widthSum = widths[i] + widths[i + 1];
-      centers[i] -= (deficit * widths[i + 1]) / widthSum;
-      centers[i + 1] += (deficit * widths[i]) / widthSum;
+      const widthI = befores[i] + afters[i];
+      const widthNext = befores[i + 1] + afters[i + 1];
+      const widthSum = widthI + widthNext;
+      centers[i] -= (deficit * widthNext) / widthSum;
+      centers[i + 1] += (deficit * widthI) / widthSum;
     }
     if (!violated) break;
   }
@@ -373,29 +418,94 @@ function placeChildrenOffsets(
   const adultOffset = (index: number): number =>
     index * (NODE_WIDTH + coupleGap) - cw / 2 + NODE_WIDTH / 2;
 
+  // Un enfant compte comme « large » quand son propre sous-arbre affiche
+  // réellement une descendance (famille emboîtée avec des enfants à elle) —
+  // pas simplement parce qu'il a fondé une famille (un couple sans enfant
+  // affiché reste « simple », même largeur qu'une feuille). Sert à empêcher
+  // qu'un tel enfant n'entraîne tout le reste de la fratrie loin du centre
+  // du couple (voir la boucle ci-dessous, bug utilisateur : Jules, Albert et
+  // Emile — sans descendance affichée — se retrouvaient éloignés du centre
+  // uniquement parce que leur frère Alexandre, lui, en affiche une).
+  const isWideChild = (idx: number): boolean => {
+    const child = children[idx];
+    return child.kind === "family" && child.family.children.length > 0;
+  };
+
   const presentBuckets: number[] = [];
-  const groupWidths: number[] = [];
+  const groupBefores: number[] = [];
+  const groupAfters: number[] = [];
   const groupAnchors: number[] = [];
 
   for (let bucket = 0; bucket < 3; bucket += 1) {
     const idxs: number[] = [];
     for (let i = 0; i < n; i += 1) if (bucketOf[i] === bucket) idxs.push(i);
     if (idxs.length === 0) continue;
-    let width = 0;
-    idxs.forEach((idx, pos) => {
-      width += childLayouts[idx].width + (pos > 0 ? SIBLING_GAP : 0);
-    });
-    let cursor = -width / 2;
-    for (const idx of idxs) {
-      localOffset[idx] = cursor + childLayouts[idx].before;
-      cursor += childLayouts[idx].width + SIBLING_GAP;
+    let groupBefore: number;
+    let groupAfter: number;
+    if (idxs.length === 1) {
+      // Seul dans son groupe : son ancre (`before`/`after` peuvent être
+      // asymétriques pour une famille emboîtée dont l'ascendance du conjoint
+      // déborde plus d'un côté que de l'autre, voir `measureChild`) tombe
+      // directement sur le centre du groupe — rien à empaqueter à côté de
+      // lui. Sans ce cas particulier, la formule ci-dessous (pensée pour
+      // empaqueter plusieurs frères/sœurs bord à bord) centrerait à tort
+      // l'ENVELOPPE (potentiellement très asymétrique) plutôt que l'ancre
+      // elle-même, décalant l'enfant unique loin de son emplacement naturel
+      // (bug utilisateur : Anne Becu, seule enfant d'Eustache/Marie, décalée
+      // par le débord des boîtes d'ajout de son mari Etienne Denis).
+      localOffset[idxs[0]] = 0;
+      groupBefore = childLayouts[idxs[0]].before;
+      groupAfter = childLayouts[idxs[0]].after;
+    } else {
+      // Empaquette d'abord la fratrie bord à bord, dans un repère brut
+      // arbitraire (pas encore centré) : `rawPos` est l'ancre de chaque
+      // enfant dans ce repère, sans chevauchement entre voisins.
+      const rawPos = new Map<number, number>();
+      let cursor = 0;
+      for (const idx of idxs) {
+        rawPos.set(idx, cursor + childLayouts[idx].before);
+        cursor += childLayouts[idx].width + SIBLING_GAP;
+      }
+      // Référence de centrage du groupe : l'enveloppe des enfants SANS
+      // descendance affichée (`isWideChild`), pas l'enveloppe entière — un
+      // enfant large est alors excédentaire par rapport à cette référence et
+      // déborde vers l'extérieur au lieu d'entraîner tout le groupe avec lui.
+      // Si TOUS les enfants du groupe sont larges, on retombe sur l'enveloppe
+      // entière (comportement historique, rien de plus proche du centre à
+      // privilégier).
+      const simpleIdxs = idxs.filter((idx) => !isWideChild(idx));
+      const referenceIdxs = simpleIdxs.length > 0 ? simpleIdxs : idxs;
+      let refMin = Infinity;
+      let refMax = -Infinity;
+      for (const idx of referenceIdxs) {
+        refMin = Math.min(refMin, rawPos.get(idx)! - childLayouts[idx].before);
+        refMax = Math.max(refMax, rawPos.get(idx)! + childLayouts[idx].after);
+      }
+      const reference = (refMin + refMax) / 2;
+      for (const idx of idxs) {
+        localOffset[idx] = rawPos.get(idx)! - reference;
+      }
+      // Étendue réelle du groupe autour de cette référence (potentiellement
+      // asymétrique désormais) — nécessaire à `resolveGroupCenters` pour
+      // continuer à garantir l'absence de chevauchement avec un groupe
+      // voisin (bucket 0/2, rare : enfants issus d'une autre union du
+      // fondateur).
+      let groupMin = Infinity;
+      let groupMax = -Infinity;
+      for (const idx of idxs) {
+        groupMin = Math.min(groupMin, localOffset[idx] - childLayouts[idx].before);
+        groupMax = Math.max(groupMax, localOffset[idx] + childLayouts[idx].after);
+      }
+      groupBefore = -groupMin;
+      groupAfter = groupMax;
     }
     presentBuckets.push(bucket);
-    groupWidths.push(width);
+    groupBefores.push(groupBefore);
+    groupAfters.push(groupAfter);
     groupAnchors.push(bucket === 1 ? 0 : adultOffset(bucket === 0 ? 0 : 1));
   }
 
-  const resolvedCenters = resolveGroupCenters(groupWidths, groupAnchors, SIBLING_GAP);
+  const resolvedCenters = resolveGroupCenters(groupBefores, groupAfters, groupAnchors, SIBLING_GAP);
   const bucketCenter = new Map<number, number>();
   presentBuckets.forEach((bucket, gi) => bucketCenter.set(bucket, resolvedCenters[gi]));
 
@@ -531,7 +641,17 @@ function measureChild(
   reservedExtents: ReadonlyMap<string, ReservedExtent>,
   siblingHint?: SiblingSideHint,
   addParentsFor?: ReadonlySet<string>,
-): { width: number; before: number; after: number; layout: FamLayout | null } {
+): {
+  width: number;
+  before: number;
+  after: number;
+  layout: FamLayout | null;
+  /** Position (repère local à `layout`, avant décalage) du centre du bloc du
+   * FONDATEUR (`child.person`) au sein de son propre sous-arbre — seulement
+   * pour "family" (`layout.minX` ne suffit pas dès que le sous-arbre n'est
+   * plus symétrique autour de lui, voir l'ancrage dans la boucle appelante). */
+  founderCenter?: number;
+} {
   if (child.kind === "leaf") {
     // Une feuille sans conjoint ni ascendant connu, dont les boîtes d'ajout
     // de parent sont ouvertes, réserve `ADD_PARENTS_ROW_WIDTH` (boîtes plus
@@ -562,15 +682,32 @@ function measureChild(
     return { width: extent.before + extent.after, before: extent.before, after: extent.after, layout: null };
   }
   const layout = layoutFamily(child.family, 0, 0, new Map(), siblingHint, addParentsFor);
-  // `layout.width` est la boîte englobante des NŒUDS réels de cette famille
-  // emboîtée (personnes), qui ne « voit » jamais les boîtes d'ajout de
-  // parent (simple habillage CSS côté client, pas des nœuds de mise en
-  // page) — sans `ancestorHalfWidth`, un fondateur sans aucun parent connu
-  // ouvrant ces boîtes réserverait trop peu d'espace face à sa fratrie
-  // adjacente (même largeur `ADD_PARENTS_ROW_WIDTH`, même débord extérieur
-  // que dans la boucle des ascendants, voir `ancestorHalfWidth`).
-  const halfWidth = Math.max(layout.width / 2, ancestorHalfWidth(child.family, addParentsFor));
-  return { width: halfWidth * 2, before: halfWidth, after: halfWidth, layout };
+  // `layout.width`/`layout.minX` sont la boîte englobante des NŒUDS réels de
+  // cette famille emboîtée (personnes), qui ne « voit » jamais les boîtes
+  // d'ajout de parent (simple habillage CSS côté client, pas des nœuds de
+  // mise en page) — sans `familyAddParentsExtent`, un fondateur sans aucun
+  // parent connu ouvrant ces boîtes réserverait trop peu d'espace face à sa
+  // fratrie adjacente (même largeur `ADD_PARENTS_ROW_WIDTH`, même débord
+  // extérieur que dans la boucle des ascendants, voir `ancestorHalfWidth`).
+  const addExtent = familyAddParentsExtent(child.family, addParentsFor);
+  const minX = Math.min(layout.minX, addExtent.minX);
+  const maxX = Math.max(layout.minX + layout.width, addExtent.maxX);
+  // Ancre sur la position réelle du FONDATEUR (`child.person`, un des
+  // adultes de `child.family`) plutôt que sur le centre géométrique du
+  // couple qu'il forme avec son conjoint : ce centre diverge de la position
+  // du fondateur dès que le couple est élargi de façon asymétrique (conjoint
+  // avec une vraie ascendance plus large, ou ses propres boîtes d'ajout
+  // ouvertes, voir `familyCoupleGap`) — sans cet ancrage, le fondateur (et
+  // son ascendance réelle, affichée au-dessus par la famille englobante) se
+  // décale par rapport à sa propre fratrie, et les boîtes d'ajout de son
+  // conjoint peuvent chevaucher cette ascendance (bug utilisateur : Etienne
+  // Denis, sans parent connu, dont les boîtes d'ajout chevauchaient la
+  // génération d'Eustache Becu, père de sa femme Anne).
+  const founderX = layout.nodes.find((node) => node.id === child.person.id)?.x ?? 0;
+  const founderCenter = founderX + NODE_WIDTH / 2;
+  const before = founderCenter - minX;
+  const after = maxX - founderCenter;
+  return { width: maxX - minX, before, after, layout, founderCenter };
 }
 
 /**
@@ -741,7 +878,24 @@ function layoutFamily(
   // une fratrie côté ascendant (d'autres enfants dans `ref.family`) : sans
   // lui, la position ne tiendrait pas compte de leur largeur réelle et
   // empièterait dessus.
-  const hasSingleAncestry = family.parents.length === 1;
+  // Une boîte « Ajouter le père »/« Ajouter la mère » ouverte pour l'AUTRE
+  // adulte du couple compte comme du contenu visuel de son côté, au même
+  // titre qu'une vraie ascendance : sans en tenir compte ici, un couple à
+  // une seule vraie ascendance (ex. Nicolas, dont les parents sont connus)
+  // mais dont le conjoint (ex. Marguerite, sans parent connu) a ses boîtes
+  // d'ajout ouvertes centrerait à tort l'ascendance sur `centerX` (le milieu
+  // du COUPLE ENTIER) plutôt que sur le bloc de Nicolas lui-même — or
+  // `centerX` est alors décalé vers le conjoint (couple élargi pour loger ses
+  // boîtes, voir `familyCoupleGap`), ce qui pousse l'ascendance affichée à
+  // chevaucher les boîtes d'ajout du conjoint (bug utilisateur constaté :
+  // les boîtes de Marguerite Gay chevauchaient la génération de Nicolas
+  // Louvet père/Jeanne Simon).
+  const hasSingleAncestry =
+    family.parents.length === 1 &&
+    !adults.some(
+      (adult) =>
+        adult.id !== family.parents[0]!.adult.id && addParentsFor?.has(adult.id),
+    );
   // Filet de sécurité pour le cas à deux ascendances : aligner chaque
   // ascendant sur sa propre fratrie (voir `reserved` ci-dessous, nécessaire
   // pour éviter que le conjoint du pivot ne chevauche la fratrie de
@@ -883,7 +1037,6 @@ function layoutFamily(
   for (let i = 0; i < children.length; i += 1) {
     const child = children[i];
     const childX = centerX + childPlacement.offsets[i];
-    const cursor = childX - childLayouts[i].before;
     const childY = topY + GENERATION_GAP;
     if (child.kind === "leaf") {
       nodes.push({
@@ -893,20 +1046,21 @@ function layoutFamily(
         person: child.person,
       });
     } else if (child.kind === "family") {
-      // Décale ce sous-arbre pour que son abscisse minimale (`minX`, pas son
-      // `centerX`) atterrisse au bord gauche du créneau réservé (`cursor`) :
-      // une famille SANS ascendants est symétrique autour de son propre
-      // `centerX` (`minX === -width/2`), donc `cursor - minX === childX`, ce
-      // qui préserve exactement le comportement précédent. Mais une famille
-      // dont les ascendants ont dû être décalés de côté (fratrie large côté
-      // ascendant, voir `childCenterOffset`) ne l'est plus — ses ascendants
-      // peuvent déborder bien plus à droite qu'à gauche (ou l'inverse).
-      // Centrer alors sur `childX` (comme si le sous-arbre était toujours
-      // symétrique) place son contenu réel décalé par rapport au créneau
-      // qui lui a pourtant été correctement réservé, débordant sur le
-      // créneau voisin — exactement le chevauchement observé sur les
-      // longues chaînes d'ascendants une fois l'arbre entier affiché.
-      const dx = cursor - childLayouts[i].layout!.minX;
+      // Décale ce sous-arbre pour que le centre du bloc du FONDATEUR
+      // (`founderCenter`, voir `measureChild`) atterrisse exactement sur
+      // `childX` — jamais le centre géométrique du sous-arbre entier (son
+      // `minX`/largeur) : une famille sans ascendants ni boîtes d'ajout est
+      // symétrique autour du fondateur (`founderCenter === centre du
+      // sous-arbre`), ce qui préserve le comportement précédent dans le cas
+      // courant. Mais dès que le conjoint du fondateur a une ascendance
+      // (réelle ou virtuelle, boîtes d'ajout) plus large que la sienne, le
+      // centre géométrique du couple diverge de la position réelle du
+      // fondateur — l'ancrer sur ce centre décalerait le fondateur (et son
+      // ascendance réelle, affichée par la famille englobante) par rapport
+      // à sa propre fratrie, laissant les boîtes d'ajout du conjoint
+      // chevaucher cette ascendance (bug utilisateur : Etienne Denis, sans
+      // parent connu, chevauchant Eustache Becu, père de sa femme Anne).
+      const dx = childX - childLayouts[i].founderCenter!;
       const placed = shift(childLayouts[i].layout!, dx, childY);
       nodes.push(...placed.nodes);
       edges.push(...placed.edges);
