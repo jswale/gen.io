@@ -1,5 +1,17 @@
 # Changelog — Généalogie V1
 
+## [Non publié] · Numérotation Sosa des ascendants (itération 16o)
+
+### Ajouté
+
+- **Numéro Sosa-Stradonitz** sur la fiche personne (`/people/[slug]`, zone de gauche), pour tout ascendant direct de la personne centrale de l'arbre (elle-même incluse, numéro 1) : affiche « N° Sosa {n} » à côté du badge de genre — père toujours pair (2n), mère toujours impaire (2n+1), calculé en descendant depuis la personne centrale le long des relations PARENT_CHILD (`computeSosaNumbers`, `lib/domain/genealogy/sosa.ts`). Absent pour toute personne qui n'est pas un ascendant direct (conjoint, fratrie, descendant) — la numérotation Sosa n'a de sens que pour la lignée ascendante. La personne centrale suit la même résolution que le discriminant visuel de l'arbre (itération 16k) : `Tree.rootPersonId` si défini, sinon la personne la plus reliée de l'arbre (`resolveGenealogyCenter`), pour rester cohérent avec l'étoile déjà affichée ailleurs. Volontairement absent du popup de l'arbre (`PersonPopup`) — demande explicite de limiter l'affichage à la fiche complète.
+- Un genre inconnu ou non binaire (ou un unique parent connu sans genre) comble l'emplacement Sosa restant dans un ordre déterministe (tri par id), pour rester stable d'un chargement à l'autre.
+
+### Tests
+
+- `sosa.test.ts` (nouveau, 8 : racine seule, père/mère, grands-parents sur plusieurs générations, mère seule connue en 2n+1, père seul connu en 2n, ordre déterministe entre deux genres inconnus, absence pour conjoint/fratrie/descendant, garde anti-cycle). Suite complète verte, `tsc --noEmit` et lint propres.
+- **Vérification manuelle** sur `/trees/famille-beaumont` (genres tous inconnus dans ce jeu de données) : fiche de la personne centrale affiche « N° Sosa 1 » à côté du badge de genre (espacement horizontal `margin-left`, les deux badges étant des `<span>` en ligne sur la même rangée — un premier essai en `margin-top` n'avait aucun effet visible pour cette raison), ses deux parents « N° Sosa 2 » et « N° Sosa 3 » (ordre déterministe faute de genre renseigné), un enfant de la personne centrale n'affiche aucun numéro.
+
 ## [Non publié] · Suppression des dates approximatives
 
 ### Retiré

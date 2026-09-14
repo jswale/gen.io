@@ -15,7 +15,7 @@ Detail d'une personne
 - au clic sur une personne on affiche un popup avec des premieres informations (nom, prenom, sexe pour code couleur, naissance, deces) et des boutons d'action, profil, modifier, ajout (parent, enfant, conjoint, supprimer)
 - page de profil
     - entete avec la photo, nom prenom commme dans le popup avec aussi le lien de parenté avec la personne source de l'arbre.
-    - ajouter un chiffre indiquant la distance (nombre de générations) entre la personne affichée et la personne racine de l'arbre.
+    - [fait, itération 16o] numéro Sosa affiché sur la fiche et le popup pour tout ascendant direct de la personne centrale (racine=1, père=2n, mère=2n+1).
     - tab information
         - chronologie des eveneents avec un bouton en bas "ajouter un fait"
         - a droite, liens de parenté (avec un bouton ajouter deroulant pour conjount, frere, soeur, fils, fille, pere, mere) et en dessous dans l'ordre, les parents, freres et soeur et conjoints (avec les enfants par conjoint) plus un bouton ajouter de la famille

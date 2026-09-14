@@ -1,5 +1,5 @@
 import { getServerMessages } from "@/i18n/server";
-import { GenealogyTreeLoader } from "@/features/genealogy/GenealogyTreeLoader";
+import { GenealogyTreeLoader } from "@/features/genealogy-v3/GenealogyTreeLoader";
 import {
   fetchGenealogyNeighborhood,
   resolveGenealogyCenter,

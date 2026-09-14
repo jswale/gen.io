@@ -1,26 +1,32 @@
 "use client";
 
-// Charge et fait grossir progressivement l'arbre généalogique (itération 15) :
-// reçoit la fenêtre initiale (n-2/n+2 autour de la personne centrale, déjà
-// calculée côté serveur), puis fusionne les extensions demandées au clic sur
-// un bloc en bordure. `GenealogyTree` reste un composant de rendu pur ; ce
-// composant porte l'état accumulé et les appels réseau.
+// Fork "v3" de `features/genealogy/GenealogyTreeLoader.tsx` (moteur existant,
+// non modifié) : reprend le même chargement progressif, mais applique les
+// règles de comportement validées en v2 (voir
+// docs/ancestry-tree-rendering-rules.md) — parents+fratrie repliés/dépliés
+// ensemble, bascule "parents" restreinte à la lignée de sang du pivot,
+// changement de pivot avec fil d'Ariane (conjoint additif écarté, voir le
+// plan : `layout.ts`, non modifié, suppose partout exactement 2 adultes par
+// famille).
+//
+// Charge et fait grossir progressivement l'arbre généalogique : reçoit la
+// fenêtre initiale (n-2/n+2 autour de la personne centrale, déjà calculée
+// côté serveur), puis fusionne les extensions demandées au clic sur un bloc
+// en bordure. `GenealogyTree` reste un composant de rendu pur ; ce composant
+// porte l'état accumulé et les appels réseau.
 
 import { useMemo, useRef, useState } from "react";
 import {
   GenealogyTree,
   type BoundaryFlags,
   type ExpandDirection,
-  type VisibilityDirection,
 } from "./GenealogyTree";
 import {
   buildGenealogyForest,
   type GenealogyPerson,
   type GenealogyRelation,
-} from "@/lib/domain/genealogy/tree";
+} from "@/lib/domain/genealogy-v3/tree-v3";
 import { RELATION_ROLES, RELATION_TYPES } from "@/lib/domain/relations/relation";
-import { messages } from "@/i18n/messages";
-import { Button } from "@/features/ui/Button";
 import { PersonPopup, type AddMode } from "./PersonPopup";
 
 export type GenealogyNeighborhoodPayload = {
@@ -30,6 +36,21 @@ export type GenealogyNeighborhoodPayload = {
   boundary: Record<string, BoundaryFlags>;
   totalPersons: number;
 };
+
+/**
+ * Nombre de générations d'ascendants chargées d'un coup par le bouton
+ * « Afficher les parents » (`handleExpand`, direction "ancestors" — envoyé
+ * comme `up` à l'API, voir `fetchGenealogyNeighborhood`). À CHAQUE palier
+ * remonté, le serveur charge aussi la fratrie des personnes trouvées à ce
+ * palier (voir le commentaire de `fetch-neighborhood.ts`) : avec 2 (valeur
+ * actuelle), cliquer sur Robert charge donc ses parents ET ses
+ * grands-parents, et ce second palier fait apparaître la fratrie de son
+ * père/sa mère (ses oncles/tantes) — comportement voulu, calqué sur
+ * Ancestry.fr (voir docs/ancestry-tree-rendering-rules.md). Passer à 1
+ * limiterait le clic aux seuls parents directs de la personne cliquée, sans
+ * ce palier supplémentaire ni la fratrie qu'il entraîne.
+ */
+const ANCESTOR_EXPAND_DEPTH = 1;
 
 /**
  * Fusionne les indicateurs de frontière d'une extension dans l'état courant.
@@ -62,6 +83,14 @@ export function mergeBoundary(
   return next;
 }
 
+function initialCenterLabel(initial: GenealogyNeighborhoodPayload): string {
+  return (
+    initial.persons.find((p) => p.id === initial.centerId)?.displayForm ??
+    initial.centerId ??
+    ""
+  );
+}
+
 export function GenealogyTreeLoader({
   treeId,
   initial,
@@ -79,11 +108,12 @@ export function GenealogyTreeLoader({
     initial.boundary,
   );
   const [expandingIds, setExpandingIds] = useState<Set<string>>(new Set());
-  const [totalPersons, setTotalPersons] = useState(initial.totalPersons);
-  const [loadingAll, setLoadingAll] = useState(false);
   const [activeSpouseOf, setActiveSpouseOf] = useState<Record<string, string>>({});
-  const [hiddenParentsFor, setHiddenParentsFor] = useState<Set<string>>(new Set());
-  const [hiddenSiblingsFor, setHiddenSiblingsFor] = useState<Set<string>>(new Set());
+  // Une seule bascule pour parents+fratrie (règle observée chez Ancestry.fr :
+  // masquer les parents fait disparaître la fratrie avec eux) — le même Set
+  // sert aux deux options de `buildGenealogyForest` ci-dessous, plutôt que
+  // deux Set indépendants comme dans le moteur existant.
+  const [hiddenAncestryFor, setHiddenAncestryFor] = useState<Set<string>>(new Set());
   // Personnes sans aucun parent connu (ni chargé, ni restant à charger) pour
   // qui les boîtes « Ajouter le père »/« Ajouter la mère » sont ouvertes —
   // dernier cran du bouton unique « Afficher les parents » (voir
@@ -102,6 +132,19 @@ export function GenealogyTreeLoader({
   // utilisé pour mettre à jour cet état). Modifiable explicitement via le
   // popup (« Définir comme personne centrale », voir `PersonPopup`).
   const [centerId, setCenterId] = useState(initial.centerId);
+  // Fil d'Ariane des pivots visités, le dernier étant le pivot courant — voir
+  // `handleSwitchPivot`. Cliquer une entrée précédente y revient (tronque la
+  // liste plutôt que de la vider). Le libellé est capturé au moment du
+  // changement de pivot plutôt que résolu depuis `persons` au rendu :
+  // `handleSwitchPivot` REMPLACE tout `persons`, l'ancien pivot en disparaît
+  // donc si rien ne le relie par le sang au nouveau — chercher son nom dans
+  // `persons` après coup renverrait son id brut plutôt que son nom affiché.
+  const [breadcrumb, setBreadcrumb] = useState<{ id: string; label: string }[]>(
+    initial.centerId
+      ? [{ id: initial.centerId, label: initialCenterLabel(initial) }]
+      : [],
+  );
+  const [pivotLoading, setPivotLoading] = useState(false);
   // Demande de recentrage de la vue sur une personne (voir
   // `GenealogyTreeControls.focusRequest`) : émise après toute action qui
   // fait bouger l'arbre (afficher les enfants/parents d'un bloc — ancêtres
@@ -124,11 +167,103 @@ export function GenealogyTreeLoader({
     () =>
       buildGenealogyForest([...persons.values()], [...relations.values()], {
         activeSpouseOf,
-        hiddenParentsFor,
-        hiddenSiblingsFor,
+        hiddenParentsFor: hiddenAncestryFor,
+        hiddenSiblingsFor: hiddenAncestryFor,
+        // v3 : ancre toujours la forêt sur le pivot affiché (voir
+        // `BuildForestOptions.preferredRootId`, tree-v3.ts) — sans quoi
+        // déplier des données sans rapport avec lui (ex. les enfants d'un
+        // oncle/tante) peut faire basculer la racine "naturelle" choisie par
+        // le moteur sur une tout autre branche, reconstruisant toute la
+        // forêt autour d'un point d'ancrage différent (bug utilisateur
+        // constaté sur `arbre-importe-2` en dépliant les enfants de
+        // Sylvestre).
+        preferredRootId: centerId ?? undefined,
       }),
-    [persons, relations, activeSpouseOf, hiddenParentsFor, hiddenSiblingsFor],
+    [persons, relations, activeSpouseOf, hiddenAncestryFor, centerId],
   );
+
+  /**
+   * Ascendants, descendants, fratrie, oncles/tantes et cousins de `centerId`
+   * par le sang — jamais un conjoint. Sert à restreindre la bascule
+   * "Afficher les parents" (voir docs/ancestry-tree-rendering-rules.md,
+   * section 1).
+   *
+   * Un simple parcours NON ORIENTÉ des relations PARENT_CHILD serait
+   * incorrect : deux personnes ayant un enfant commun (donc conjointes,
+   * jamais l'une de l'autre par le sang) deviennent connectées dès qu'on
+   * remonte de l'enfant vers SES DEUX parents — un conjoint de `centerId`
+   * se retrouverait donc inclus dès que leur enfant partagé apparaît dans le
+   * graphe. D'où deux passes strictement dirigées :
+   * 1. Ascendants de `centerId` (uniquement parent ← enfant, jamais l'inverse) ;
+   * 2. Descendants de CHACUNE des personnes trouvées en (1) (uniquement
+   *    parent → enfant) — capte aussi la fratrie, les oncles/tantes et les
+   *    cousins (descendants d'un ascendant), mais jamais le conjoint d'un
+   *    enfant commun : ajouter un enfant ne remonte pas vers son AUTRE
+   *    parent, seule la première passe remonte.
+   */
+  const bloodlineIds = useMemo(() => {
+    const ids = new Set<string>();
+    if (!centerId) return ids;
+    const parentsOf = new Map<string, Set<string>>();
+    const childrenOf = new Map<string, Set<string>>();
+    const link = (map: Map<string, Set<string>>, a: string, b: string) => {
+      let set = map.get(a);
+      if (!set) {
+        set = new Set();
+        map.set(a, set);
+      }
+      set.add(b);
+    };
+    for (const relation of relations.values()) {
+      if (relation.type !== RELATION_TYPES.PARENT_CHILD) continue;
+      const parentIds = relation.participations
+        .filter((p) => p.role === RELATION_ROLES.PARENT)
+        .map((p) => p.personId);
+      const childIds = relation.participations
+        .filter((p) => p.role === RELATION_ROLES.CHILD)
+        .map((p) => p.personId);
+      for (const parentId of parentIds) {
+        for (const childId of childIds) {
+          link(parentsOf, childId, parentId);
+          link(childrenOf, parentId, childId);
+        }
+      }
+    }
+
+    // Passe 1 — ascendants (+ centerId lui-même).
+    ids.add(centerId);
+    let frontier = [centerId];
+    while (frontier.length > 0) {
+      const next: string[] = [];
+      for (const id of frontier) {
+        for (const parentId of parentsOf.get(id) ?? []) {
+          if (!ids.has(parentId)) {
+            ids.add(parentId);
+            next.push(parentId);
+          }
+        }
+      }
+      frontier = next;
+    }
+
+    // Passe 2 — descendants de chaque personne trouvée en passe 1 (fratrie,
+    // oncles/tantes, cousins, et les propres descendants de `centerId`).
+    frontier = [...ids];
+    while (frontier.length > 0) {
+      const next: string[] = [];
+      for (const id of frontier) {
+        for (const childId of childrenOf.get(id) ?? []) {
+          if (!ids.has(childId)) {
+            ids.add(childId);
+            next.push(childId);
+          }
+        }
+      }
+      frontier = next;
+    }
+
+    return ids;
+  }, [centerId, relations]);
 
   function handleSwitchSpouse(personId: string, spouseId: string) {
     setActiveSpouseOf((prev) => ({ ...prev, [personId]: spouseId }));
@@ -158,24 +293,16 @@ export function GenealogyTreeLoader({
     return undefined;
   }
 
-  function handleToggleVisibility(personId: string, direction: VisibilityDirection) {
-    if (direction === "siblings") {
-      const wasHidden = hiddenSiblingsFor.has(personId);
-      setHiddenSiblingsFor((prev) => {
-        const next = new Set(prev);
-        if (next.has(personId)) next.delete(personId);
-        else next.add(personId);
-        return next;
-      });
-      // On ne recentre que quand la fratrie vient d'être AFFICHÉE (pas
-      // masquée) : c'est l'apparition de nouveaux blocs qui fait bouger
-      // l'arbre au point de perdre `personId` hors champ (demande
-      // utilisateur), pas sa disparition.
-      if (wasHidden) requestFocus(personId);
-      return;
-    }
-    const wasHidden = hiddenParentsFor.has(personId);
-    setHiddenParentsFor((prev) => {
+  /**
+   * Bascule unique parents+fratrie (v3 : les deux se replient/déplient
+   * toujours ensemble, voir `hiddenAncestryFor`) — second paramètre du type
+   * `onToggleVisibility` de `GenealogyTree` volontairement omis : cette v3
+   * ne l'appelle jamais qu'avec "parents", TypeScript autorise une
+   * implémentation qui ignore un paramètre final inutilisé.
+   */
+  function handleToggleVisibility(personId: string) {
+    const wasHidden = hiddenAncestryFor.has(personId);
+    setHiddenAncestryFor((prev) => {
       const next = new Set(prev);
       const wasHidden = next.has(personId);
       if (wasHidden) next.delete(personId);
@@ -221,7 +348,7 @@ export function GenealogyTreeLoader({
     try {
       const params = new URLSearchParams({
         personId,
-        up: direction === "ancestors" ? "2" : "0",
+        up: direction === "ancestors" ? String(ANCESTOR_EXPAND_DEPTH) : "0",
         down: direction === "descendants" ? "2" : "0",
       });
       const response = await fetch(
@@ -254,20 +381,53 @@ export function GenealogyTreeLoader({
     }
   }
 
-  async function handleLoadAll() {
-    setLoadingAll(true);
+  /**
+   * Change de personne pivot ("Afficher son arbre généalogique") : recharge
+   * un voisinage borné n-2/n+2 centré sur `personId` (même route que
+   * `handleExpand`/`resolveGenealogyCenter`, réutilisée sans modification —
+   * elle accepte déjà un `personId` arbitraire comme nouveau centre) et
+   * **remplace** tout l'état accumulé — pas de fusion avec l'ancien pivot,
+   * qui disparaît du canevas sauf s'il reste relié par le sang au nouveau
+   * (voir docs/ancestry-tree-rendering-rules.md, section "Impact sur l'arbre
+   * précédent"). Les états d'affichage (conjoint actif, parents/fratrie
+   * masqués) repartent à zéro sur le nouveau pivot — aucune persistance de
+   * session, comme documenté.
+   */
+  async function handleSwitchPivot(personId: string) {
+    if (personId === centerId || pivotLoading) return;
+    // Capturé AVANT le remplacement de `persons` ci-dessous : `personId` est
+    // par construction déjà affiché à l'écran à cet instant (carte cliquée,
+    // ou entrée déjà présente dans `breadcrumb`), donc résolvable maintenant
+    // — il pourrait ne plus l'être une fois `persons` remplacé (voir
+    // commentaire de `breadcrumb` plus haut).
+    const label =
+      persons.get(personId)?.displayForm ??
+      breadcrumb.find((entry) => entry.id === personId)?.label ??
+      personId;
+    setPivotLoading(true);
     try {
-      const response = await fetch(`/api/v1/trees/${treeId}/genealogy?all=1`);
+      const params = new URLSearchParams({ personId, up: "2", down: "2" });
+      const response = await fetch(`/api/v1/trees/${treeId}/genealogy?${params.toString()}`);
       if (!response.ok) return;
       const data = (await response.json()) as GenealogyNeighborhoodPayload;
-      // Réponse exhaustive et faisant autorité : remplace l'état accumulé
-      // au lieu de le fusionner (pas de fusion directionnelle à faire ici).
       setPersons(new Map(data.persons.map((p) => [p.id, p])));
       setRelations(new Map(data.relations.map((r) => [r.id, r])));
       setBoundary(data.boundary);
-      setTotalPersons(data.totalPersons);
+      setCenterId(data.centerId);
+      setActiveSpouseOf({});
+      setHiddenAncestryFor(new Set());
+      setAddParentsFor(new Set());
+      setBreadcrumb((prev) => {
+        const index = prev.findIndex((entry) => entry.id === personId);
+        return index === -1 ? [...prev, { id: personId, label }] : prev.slice(0, index + 1);
+      });
+      // Le changement de pivot remplace tout le graphe affiché : sans
+      // recentrage explicite, la vue garde son ancien pan/zoom et peut se
+      // retrouver totalement vide (nouveaux nœuds hors champ) — même besoin
+      // que `handleExpand`/`handleToggleVisibility` ci-dessus.
+      if (data.centerId) requestFocus(data.centerId);
     } finally {
-      setLoadingAll(false);
+      setPivotLoading(false);
     }
   }
 
@@ -304,14 +464,13 @@ export function GenealogyTreeLoader({
       }
       return next;
     });
-    setTotalPersons((prev) => prev + addedPersons.length);
   }
 
   /**
    * Remplace une personne déjà connue par sa version modifiée (voir
    * `PersonPopup`, modification rapide nom/genre/naissance/décès) — pas de
-   * nouvelle personne, donc ni `totalPersons` ni `boundary` ne changent,
-   * contrairement à `handlePersonAdded`.
+   * nouvelle personne, donc `boundary` ne change pas, contrairement à
+   * `handlePersonAdded`.
    */
   function handlePersonEdited(updated: GenealogyPerson) {
     setPersons((prev) => {
@@ -321,23 +480,8 @@ export function GenealogyTreeLoader({
     });
   }
 
-  const hasMore = persons.size < totalPersons;
-
   return (
     <div className="genealogy-loader">
-      {hasMore && (
-        <Button
-          variant="ghost"
-          onClick={handleLoadAll}
-          disabled={loadingAll}
-          data-testid="genealogy-load-all"
-          className="genealogy-load-all-btn"
-        >
-          {loadingAll
-            ? messages.trees.genealogyLoadingAll
-            : messages.trees.genealogyLoadAll.replace("{count}", String(totalPersons))}
-        </Button>
-      )}
       <GenealogyTree
         forest={forest}
         boundary={boundary}
@@ -347,17 +491,23 @@ export function GenealogyTreeLoader({
         personById={persons}
         onSwitchSpouse={handleSwitchSpouse}
         hasParents={forest.hasParents}
+        parentsToggleHasEffect={forest.parentsToggleHasEffect}
         knownParents={forest.knownParents}
         siblingGroups={forest.siblingGroups}
-        hiddenParentsFor={hiddenParentsFor}
-        hiddenSiblingsFor={hiddenSiblingsFor}
+        hiddenParentsFor={hiddenAncestryFor}
+        hiddenSiblingsFor={hiddenAncestryFor}
         onToggleVisibility={handleToggleVisibility}
+        bloodlineIds={bloodlineIds}
         addParentsFor={addParentsFor}
         onToggleAddParents={handleToggleAddParents}
         onAddParent={handleAddParent}
         onOpenPopup={handleOpenPopup}
         centerId={centerId ?? undefined}
         focusRequest={focusRequest}
+        onSwitchPivot={handleSwitchPivot}
+        pivotLoading={pivotLoading}
+        breadcrumb={breadcrumb}
+        onBreadcrumbClick={handleSwitchPivot}
       />
       {popupPersonId &&
         (() => {
@@ -378,6 +528,11 @@ export function GenealogyTreeLoader({
               onEdited={handlePersonEdited}
               isCenter={centerId === popupPersonId}
               onCenterChanged={setCenterId}
+              onSwitchPivot={(personId) => {
+                setPopupPersonId(null);
+                setPopupInitialMode(null);
+                void handleSwitchPivot(personId);
+              }}
             />
           );
         })()}

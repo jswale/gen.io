@@ -28,6 +28,7 @@ import { CommentSection } from "@/features/collaboration/CommentSection";
 import { TreeDetailHeader } from "@/features/trees/TreeDetailHeader";
 import { TreeTabs } from "@/features/trees/TreeTabs";
 import { loadTreeHeaderStats } from "@/lib/domain/trees/tree-detail-context";
+import { loadTreeSosaNumbers } from "@/lib/domain/genealogy/load-tree-sosa";
 
 function hueFromId(id: string): number {
   let hash = 0;
@@ -137,6 +138,13 @@ export default async function PersonPage({
       canEdit: role ? can(role, PERMISSIONS.EDIT) : false,
     };
   }
+
+  // Numéro Sosa (voir `lib/domain/genealogy/sosa.ts`) : absent si la personne
+  // n'est pas un ascendant direct de la personne centrale de l'arbre (ou si
+  // aucune personne centrale n'est définie).
+  const sosaNumber = tree
+    ? (await loadTreeSosaNumbers(tree.id, tree.rootPersonId)).get(person.id)
+    : undefined;
 
   const events = person.eventParticipations.map((p) => ({
     id: p.event.id,
@@ -460,6 +468,11 @@ export default async function PersonPage({
               <p className="person-summary-place">{birthEvent.place.name}</p>
             )}
             <Badge className="badge-neutral person-summary-gender-badge">{genderLabel}</Badge>
+            {sosaNumber !== undefined && (
+              <Badge className="person-summary-sosa-badge" data-testid="person-sosa-badge">
+                {t.persons.sosaLabel.replace("{number}", String(sosaNumber))}
+              </Badge>
+            )}
           </Card>
         </div>
 

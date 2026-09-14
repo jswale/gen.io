@@ -1,16 +1,21 @@
+// v3 : fork de `genealogy/layout.test.ts`, sur le fork `layout-v3.ts` — même
+// suite non-régression (garantit que le seul changement volontaire du fork,
+// voir `familyCoupleGap` dans layout-v3.ts, ne casse aucun des cas déjà
+// couverts par le moteur existant), plus un test dédié au nouveau cas (fin
+// de fichier).
 import { describe, expect, it } from "vitest";
 import {
   NODE_HEIGHT,
   NODE_WIDTH,
   UNION_LINE_HEIGHT_FRACTION,
   layoutGenealogy,
-} from "@/lib/domain/genealogy/layout";
+} from "@/lib/domain/genealogy-v3/layout-v3";
 import {
   buildGenealogyForest,
   type GenealogyFamily,
   type GenealogyPerson,
   type GenealogyRelation,
-} from "@/lib/domain/genealogy/tree";
+} from "@/lib/domain/genealogy-v3/tree-v3";
 
 const person = (
   id: string,
@@ -729,6 +734,370 @@ describe("layoutGenealogy", () => {
 
   it("retourne un layout vide pour une forêt vide", () => {
     expect(layoutGenealogy([])).toEqual({ nodes: [], edges: [] });
+  });
+
+  // v3 : seule différence volontaire avec le moteur existant (voir
+  // `familyCoupleGap` dans layout-v3.ts) — bug utilisateur Jonathan Swale /
+  // Anne-Karine Simeoni (`arbre-importe-2`), constaté après que la v3 a
+  // restreint la bascule "Afficher les parents" aux ascendants par le sang :
+  // un conjoint sans AUCUN parent connu ni boîte d'ajout ouverte (jamais
+  // possible pour lui en v3, canToggleParents=false) ne doit plus se voir
+  // écarté de son époux·se en fonction de l'ascendance de ce dernier — rien
+  // ne pourrait s'y chevaucher (rangées différentes).
+  it("v3 : n'écarte pas un conjoint sans aucun parent connu ni boîte d'ajout de l'ascendance réelle de son époux·se", () => {
+    const spouse = person("spouse", "FEMALE");
+    const pivot = person("pivot");
+    const layout = layoutGenealogy([
+      family("pivot,spouse", [pivot, spouse], {
+        parents: [
+          {
+            adult: pivot,
+            family: family("grandpa,grandma", [person("grandpa"), person("grandma", "FEMALE")], {
+              parents: [
+                {
+                  adult: person("grandpa"),
+                  family: family("ggp1,ggm1", [
+                    person("ggp1"),
+                    person("ggm1", "FEMALE"),
+                  ]),
+                },
+                {
+                  adult: person("grandma", "FEMALE"),
+                  family: family("ggp2,ggm2", [
+                    person("ggp2"),
+                    person("ggm2", "FEMALE"),
+                  ]),
+                },
+              ],
+            }),
+          },
+        ],
+      }),
+    ]);
+    const gap = Math.abs(
+      layout.nodes.find((n) => n.id === "pivot")!.x -
+        layout.nodes.find((n) => n.id === "spouse")!.x,
+    );
+    // Écart minimal entre les deux blocs (28px, `COUPLE_GAP`) — pas élargi
+    // pour l'ascendance sur 3 générations du pivot, qui n'a rien à voir avec
+    // "spouse" (rangées différentes, jamais de chevauchement possible).
+    expect(gap).toBe(NODE_WIDTH + 28);
+  });
+
+  // v3 : seconde différence volontaire (voir `withElsewhereCentered` dans
+  // layout-v3.ts) — bug utilisateur, arbre réel `arbre-importe-2` : Josette
+  // (enfant de "georges,jacqueline", avec deux frères, Jacky et Sylvestre)
+  // est mariée à Patrick (enfant de "robert,josiane", avec une sœur,
+  // Françoise) — les deux ascendances sont affichées côte à côte. Josette est
+  // rendue "elsewhere" dans SA PROPRE fratrie avec une réservation très
+  // asymétrique (quasi rien du côté opposé à Patrick, énormément du côté de
+  // Patrick, dont l'ascendance peut être large). Le comportement historique
+  // place "elsewhere" au milieu de la fratrie par simple compte d'indices,
+  // sans tenir compte de cette asymétrie — l'un de ses deux frères (celui du
+  // côté de l'énorme réservation) se retrouvait poussé à des centaines de
+  // pixels de sa fratrie, alors que rien de ce côté ne pouvait jamais
+  // chevaucher son bloc.
+  it('v3 : garde une fratrie compacte autour d\'un enfant "elsewhere" marié à quelqu\'un ayant sa propre ascendance', () => {
+    const jonathan = person("jonathan");
+    const sarah = person("sarah", "FEMALE");
+    const josette = person("josette", "FEMALE");
+    const patrick = person("patrick");
+    const jacky = person("jacky");
+    const sylvestre = person("sylvestre");
+    const francoise = person("francoise", "FEMALE");
+
+    const georgesFamily = family(
+      "georges,jacqueline",
+      [person("georges"), person("jacqueline", "FEMALE")],
+      {
+        children: [
+          { kind: "elsewhere", person: josette },
+          { kind: "leaf", person: jacky },
+          { kind: "leaf", person: sylvestre },
+        ],
+      },
+    );
+    const robertFamily = family(
+      "robert,josiane",
+      [person("robert"), person("josiane", "FEMALE")],
+      {
+        children: [
+          { kind: "elsewhere", person: patrick },
+          { kind: "leaf", person: francoise },
+        ],
+      },
+    );
+    const layout = layoutGenealogy([
+      family("patrick,josette", [patrick, josette], {
+        parents: [
+          { adult: josette, family: georgesFamily },
+          { adult: patrick, family: robertFamily },
+        ],
+        children: [
+          { kind: "leaf", person: jonathan },
+          { kind: "leaf", person: sarah },
+        ],
+      }),
+    ]);
+    const byId = new Map(layout.nodes.map((n) => [n.id, n]));
+    const xs = ["jacky", "sylvestre", "josette"]
+      .map((id) => byId.get(id)!.x)
+      .sort((a, b) => a - b);
+    // Toute la fratrie Georges/Jacqueline (Jacky, Sylvestre, Josette) tient
+    // sur un intervalle resserré — pas des centaines de pixels pour protéger
+    // l'ascendance de Patrick, jamais du côté de cette fratrie-ci.
+    const span = xs[xs.length - 1]! - xs[0]!;
+    const maxNormalSpan = 2 * (NODE_WIDTH + 48); // deux écarts normaux, trois personnes
+    expect(span).toBeLessThanOrEqual(maxNormalSpan);
+  });
+
+  // v3 : troisième différence volontaire (voir le calcul de `coupleOnlyWidth`
+  // dans `layoutFamily`, layout-v3.ts) — bug utilisateur, arbre réel
+  // `arbre-importe-2` : même scénario que le test précédent, mais Jonathan
+  // (enfant de Josette et Patrick) a lui-même une conjointe (Anne-Karine).
+  // Avant ce troisième correctif, le frère/sœur adjacent à Josette (côté
+  // Patrick) restait plus écarté que les autres (~254px au lieu de 148px) :
+  // la réservation utilisait la largeur de la génération des ENFANTS de
+  // Josette (Jonathan + Anne-Karine, une génération plus bas, jamais en
+  // collision verticale avec la fratrie de Josette) au lieu de la largeur du
+  // seul couple Josette/Patrick.
+  it("v3 : le conjoint d'un enfant de l'enfant \"elsewhere\" n'élargit pas l'écart dans sa fratrie", () => {
+    const jonathan = person("jonathan");
+    const anneKarine = person("anneKarine", "FEMALE");
+    const sarah = person("sarah", "FEMALE");
+    const josette = person("josette", "FEMALE");
+    const patrick = person("patrick");
+    const jacky = person("jacky");
+    const sylvestre = person("sylvestre");
+    const francoise = person("francoise", "FEMALE");
+
+    const georgesFamily = family(
+      "georges,jacqueline",
+      [person("georges"), person("jacqueline", "FEMALE")],
+      {
+        children: [
+          { kind: "elsewhere", person: josette },
+          { kind: "leaf", person: jacky },
+          { kind: "leaf", person: sylvestre },
+        ],
+      },
+    );
+    const robertFamily = family(
+      "robert,josiane",
+      [person("robert"), person("josiane", "FEMALE")],
+      {
+        children: [
+          { kind: "elsewhere", person: patrick },
+          { kind: "leaf", person: francoise },
+        ],
+      },
+    );
+    const layout = layoutGenealogy([
+      family("patrick,josette", [patrick, josette], {
+        parents: [
+          { adult: josette, family: georgesFamily },
+          { adult: patrick, family: robertFamily },
+        ],
+        children: [
+          {
+            kind: "family",
+            person: jonathan,
+            parentIds: [patrick.id, josette.id],
+            family: family("jonathan,anneKarine", [jonathan, anneKarine], { children: [] }),
+          },
+          { kind: "leaf", person: sarah },
+        ],
+      }),
+    ]);
+    const byId = new Map(layout.nodes.map((n) => [n.id, n]));
+    const gap = (a: string, b: string) => Math.abs(byId.get(a)!.x - byId.get(b)!.x);
+    const normalGap = NODE_WIDTH + 48;
+    // Toute la fratrie Georges/Jacqueline reste écartée uniformément, y
+    // compris le frère (Sylvestre) adjacent à Josette côté Patrick.
+    expect(gap("jacky", "sylvestre")).toBe(normalGap);
+    expect(gap("sylvestre", "josette")).toBe(normalGap);
+    // Idem côté Robert/Josiane pour Françoise, adjacente à Patrick.
+    expect(gap("patrick", "francoise")).toBe(normalGap);
+  });
+
+  // v3 : quatrième différence volontaire (voir le calcul de `reference` dans
+  // `placeChildrenOffsets`, layout-v3.ts) — demande utilisateur : « centrer
+  // au maximum les parents sur leurs enfants sauf cas bloquant ». Même
+  // scénario que les tests précédents (Georges/Jacqueline, parents de Jacky,
+  // Sylvestre et Josette — cette dernière mariée à Patrick, dont
+  // l'ascendance est elle aussi affichée) : le moteur existant exclut
+  // ENTIÈREMENT Josette (enfant "elsewhere", toujours considéré "large") du
+  // calcul du centre de la fratrie, ne centrant Georges/Jacqueline que sur
+  // Jacky et Sylvestre — décalage constaté de 74px par rapport au vrai
+  // centre des 3 cartes sur l'arbre réel `arbre-importe-2`. Ce fork inclut
+  // désormais la carte de Josette dans ce calcul (plafonnée à sa seule
+  // demi-largeur visuelle, sans sa réservation excédentaire côté Patrick).
+  it("v3 : centre l'ascendant sur le centre visuel réel de toute la fratrie, y compris un enfant \"elsewhere\"", () => {
+    const jonathan = person("jonathan");
+    const sarah = person("sarah", "FEMALE");
+    const josette = person("josette", "FEMALE");
+    const patrick = person("patrick");
+    const jacky = person("jacky");
+    const sylvestre = person("sylvestre");
+    const francoise = person("francoise", "FEMALE");
+
+    const georgesFamily = family(
+      "georges,jacqueline",
+      [person("georges"), person("jacqueline", "FEMALE")],
+      {
+        children: [
+          { kind: "elsewhere", person: josette },
+          { kind: "leaf", person: jacky },
+          { kind: "leaf", person: sylvestre },
+        ],
+      },
+    );
+    const robertFamily = family(
+      "robert,josiane",
+      [person("robert"), person("josiane", "FEMALE")],
+      {
+        children: [
+          { kind: "elsewhere", person: patrick },
+          { kind: "leaf", person: francoise },
+        ],
+      },
+    );
+    const layout = layoutGenealogy([
+      family("patrick,josette", [patrick, josette], {
+        parents: [
+          { adult: josette, family: georgesFamily },
+          { adult: patrick, family: robertFamily },
+        ],
+        children: [
+          { kind: "leaf", person: jonathan },
+          { kind: "leaf", person: sarah },
+        ],
+      }),
+    ]);
+    const byId = new Map(layout.nodes.map((n) => [n.id, n]));
+    const centerOf = (id: string) => byId.get(id)!.x + NODE_WIDTH / 2;
+    const georgesCoupleCenter = (centerOf("georges") + centerOf("jacqueline")) / 2;
+    const childrenCenter = (centerOf("jacky") + centerOf("josette")) / 2;
+    expect(georgesCoupleCenter).toBeCloseTo(childrenCenter, 0);
+
+    const robertCoupleCenter = (centerOf("robert") + centerOf("josiane")) / 2;
+    const robertChildrenCenter = (centerOf("patrick") + centerOf("francoise")) / 2;
+    expect(robertCoupleCenter).toBeCloseTo(robertChildrenCenter, 0);
+  });
+
+  // v3 : cinquième différence volontaire (voir `isWideChild` dans
+  // `placeChildrenOffsets`, layout-v3.ts) — demande utilisateur : le conjoint
+  // d'un frère/sœur (même sans descendance affichée) ne doit jamais influencer
+  // où l'ascendant se centre. Même scénario que le test précédent
+  // (`arbre-importe-2`), mais Sylvestre — au milieu de la fratrie une fois
+  // réordonnée (Jacky, Sylvestre, Josette) — a une conjointe, Christine, sans
+  // enfant. Avant ce correctif, seul un couple AVEC descendance affichée
+  // était exclu du calcul de centrage (`isWideChild`) : un couple sans
+  // enfant restait pleinement inclus, décalant l'ascendant vers ce côté.
+  it("v3 : le conjoint d'un enfant, même sans descendance affichée, n'influence jamais le centrage de l'ascendant", () => {
+    const jonathan = person("jonathan");
+    const sarah = person("sarah", "FEMALE");
+    const josette = person("josette", "FEMALE");
+    const patrick = person("patrick");
+    const jacky = person("jacky");
+    const sylvestre = person("sylvestre");
+    const christine = person("christine", "FEMALE");
+    const francoise = person("francoise", "FEMALE");
+
+    const buildLayout = (sylvestreHasSpouse: boolean) => {
+      const georgesFamily = family(
+        "georges,jacqueline",
+        [person("georges"), person("jacqueline", "FEMALE")],
+        {
+          children: [
+            { kind: "elsewhere", person: josette },
+            { kind: "leaf", person: jacky },
+            sylvestreHasSpouse
+              ? {
+                  kind: "family",
+                  person: sylvestre,
+                  family: family("sylvestre,christine", [sylvestre, christine], { children: [] }),
+                }
+              : { kind: "leaf", person: sylvestre },
+          ],
+        },
+      );
+      const robertFamily = family(
+        "robert,josiane",
+        [person("robert"), person("josiane", "FEMALE")],
+        {
+          children: [
+            { kind: "elsewhere", person: patrick },
+            { kind: "leaf", person: francoise },
+          ],
+        },
+      );
+      return layoutGenealogy([
+        family("patrick,josette", [patrick, josette], {
+          parents: [
+            { adult: josette, family: georgesFamily },
+            { adult: patrick, family: robertFamily },
+          ],
+          children: [
+            { kind: "leaf", person: jonathan },
+            { kind: "leaf", person: sarah },
+          ],
+        }),
+      ]);
+    };
+    const centerOf = (layout: ReturnType<typeof buildLayout>, id: string) =>
+      layout.nodes.find((n) => n.id === id)!.x + NODE_WIDTH / 2;
+    const georgesCoupleCenter = (layout: ReturnType<typeof buildLayout>) =>
+      (centerOf(layout, "georges") + centerOf(layout, "jacqueline")) / 2;
+
+    const withSpouse = buildLayout(true);
+    const withoutSpouse = buildLayout(false);
+    // Que Sylvestre ait une conjointe (Christine) ou non ne change rien à la
+    // position de Georges/Jacqueline — Christine, simple conjointe au milieu
+    // de la fratrie (jamais aux deux extrémités), ne pèse jamais dans ce
+    // calcul.
+    expect(georgesCoupleCenter(withSpouse)).toBeCloseTo(georgesCoupleCenter(withoutSpouse), 0);
+    // Christine reste bien placée à côté de Sylvestre, entre Jacky et
+    // Josette (jamais au-delà).
+    expect(Math.abs(centerOf(withSpouse, "christine") - centerOf(withSpouse, "sylvestre"))).toBe(
+      NODE_WIDTH + 28,
+    );
+  });
+
+  // v3 : sixième différence volontaire (voir `singleChildAncestry` dans la
+  // boucle des ancêtres, layout-v3.ts) — bug utilisateur, arbre réel
+  // `arbre-importe-2` : Patrick/Josette (une seule ascendance affichée,
+  // celle de Jonathan) n'étaient pas centrés sur Jonathan et Sarah, mais
+  // décalés vers Anne-Karine (conjointe de Jonathan) — le moteur historique
+  // centre une ascendance UNIQUE sur le couple ENTIER du pivot (`centerX`),
+  // ce qui est correct quand ce couple n'a aucun autre enfant (rien à
+  // réconcilier, voir le test "empile la famille des parents de chaque
+  // adulte au-dessus de son bloc" plus haut, comportement inchangé), mais
+  // pas dès que le pivot a un frère/sœur réel (Sarah) : le conjoint du pivot
+  // pesait alors dans le centrage au même titre qu'elle.
+  it("v3 : une ascendance unique se centre sur le pivot et ses frères/sœurs réels, pas sur le couple entier du pivot, dès qu'il en a", () => {
+    const jonathan = person("jonathan");
+    const anneKarine = person("anneKarine", "FEMALE");
+    const sarah = person("sarah", "FEMALE");
+    const patrick = person("patrick");
+    const josette = person("josette", "FEMALE");
+
+    const patrickJosetteFamily = family("patrick,josette", [patrick, josette], {
+      children: [
+        { kind: "elsewhere", person: jonathan },
+        { kind: "leaf", person: sarah, parentIds: [patrick.id, josette.id] },
+      ],
+    });
+    const layout = layoutGenealogy([
+      family("jonathan,anneKarine", [jonathan, anneKarine], {
+        parents: [{ adult: jonathan, family: patrickJosetteFamily }],
+      }),
+    ]);
+    const byId = new Map(layout.nodes.map((n) => [n.id, n]));
+    const centerOf = (id: string) => byId.get(id)!.x + NODE_WIDTH / 2;
+    const ancestorCenter = (centerOf("patrick") + centerOf("josette")) / 2;
+    const realChildrenCenter = (centerOf("jonathan") + centerOf("sarah")) / 2;
+    expect(ancestorCenter).toBeCloseTo(realChildrenCenter, 0);
   });
 });
 

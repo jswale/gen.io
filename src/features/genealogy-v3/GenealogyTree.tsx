@@ -1,5 +1,14 @@
 "use client";
 
+// Fork "v3" de `features/genealogy/GenealogyTree.tsx` (moteur existant, non
+// modifié) : mêmes cartes/icônes/tronc, mais règles de comportement issues
+// de la v2 (docs/ancestry-tree-rendering-rules.md) — bouton parents+fratrie
+// unique, restreint à la lignée de sang du pivot (`bloodlineIds`), fil
+// d'Ariane, bouton par carte "Afficher son arbre généalogique"
+// (`onSwitchPivot`). Conjoint additif écarté (voir le plan) : `layout.ts`,
+// réutilisé sans modification, suppose partout exactement 2 adultes par
+// famille — `SwitchSpouseButton` reste donc inchangé (conjoint unique).
+
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
@@ -35,11 +44,11 @@ import {
   NODE_WIDTH,
   type GenealogyLayoutEdge,
   type GenealogyLayoutNode,
-} from "@/lib/domain/genealogy/layout";
+} from "@/lib/domain/genealogy-v3/layout-v3";
 import type {
   GenealogyFamily,
   GenealogyPerson,
-} from "@/lib/domain/genealogy/tree";
+} from "@/lib/domain/genealogy-v3/tree-v3";
 import type { BoundaryFlags } from "@/lib/domain/genealogy/neighborhood";
 
 export type ExpandDirection = "ancestors" | "descendants";
@@ -56,6 +65,13 @@ type GenealogyFlowData = {
   spouseAlternatives?: SpouseAlternative[];
   onSwitchSpouse?: (personId: string, spouseId: string) => void;
   hasParents?: boolean;
+  /** v3 : vrai si basculer la visibilité des parents de cette personne a un
+   * effet réel sur ce qui est actuellement affiché (voir
+   * `GenealogyForest.parentsToggleHasEffect`) — sous-condition de
+   * `hasParents` : le bouton n'est proposé QUE si les deux sont vrais.
+   * Défaut à `true` pour la rétro-compatibilité (contrôleur qui ne la
+   * fournit pas). */
+  parentsToggleHasEffect?: boolean;
   /** Vrai si des parents sont connus pour cette personne, qu'elle ait ou non
    * fondé sa propre famille (sur-ensemble de `hasParents`) — voir
    * `PersonBlock.noKnownParents`. */
@@ -87,6 +103,14 @@ type GenealogyFlowData = {
    * discriminant visuel sur la fiche, pour comprendre d'où part le
    * chargement borné n-2/n+2 initial. */
   isCenter?: boolean;
+  /** v3 : vrai si cette personne fait partie de la lignée de sang du pivot
+   * (`GenealogyTreeControls.bloodlineIds`) — la bascule parents+fratrie ne
+   * s'affiche jamais pour un conjoint, voir
+   * docs/ancestry-tree-rendering-rules.md, section 1. */
+  canToggleParents?: boolean;
+  /** v3 : change le pivot de l'arbre sur cette personne ("Afficher son arbre
+   * généalogique"). */
+  onSwitchPivot?: (personId: string) => void;
 } & Record<string, unknown>;
 type GenealogyFlowNode = Node<GenealogyFlowData, "person">;
 
@@ -305,17 +329,21 @@ function PersonBlock({
   spouseAlternatives,
   onSwitchSpouse,
   hasParents = false,
+  parentsToggleHasEffect = true,
   knownParents = false,
-  canToggleSiblings = false,
+  // v3 : bouton fratrie indépendant retiré (voir plus bas) — `canToggleSiblings`/
+  // `siblingsHidden`/`siblingToggleSide` restent dans le type ci-dessous
+  // pour ne pas modifier `GenealogyFlowData`, mais ne sont plus liées à une
+  // variable locale ici (jamais lues).
   parentsHidden = false,
-  siblingsHidden = false,
-  siblingToggleSide,
   onToggleVisibility,
   addParentsOpen = false,
   onToggleAddParents,
   onAddParent,
   onOpenPopup,
   isCenter = false,
+  canToggleParents = true,
+  onSwitchPivot,
 }: {
   person: GenealogyPerson;
   boundary?: BoundaryFlags;
@@ -324,6 +352,7 @@ function PersonBlock({
   spouseAlternatives?: SpouseAlternative[];
   onSwitchSpouse?: (personId: string, spouseId: string) => void;
   hasParents?: boolean;
+  parentsToggleHasEffect?: boolean;
   knownParents?: boolean;
   canToggleSiblings?: boolean;
   parentsHidden?: boolean;
@@ -335,6 +364,10 @@ function PersonBlock({
   onAddParent?: (personId: string, role: "father" | "mother") => void;
   onOpenPopup?: (personId: string) => void;
   isCenter?: boolean;
+  /** v3 : voir `GenealogyFlowData.canToggleParents`. */
+  canToggleParents?: boolean;
+  /** v3 : voir `GenealogyFlowData.onSwitchPivot`. */
+  onSwitchPivot?: (personId: string) => void;
 }) {
   const Icon =
     person.gender === "MALE"
@@ -366,6 +399,11 @@ function PersonBlock({
   // ses parents déjà affichés au-dessus de lui dans la fratrie, il ne faut
   // donc jamais lui proposer d'en ajouter.
   const noKnownParents = !knownParents && !boundary?.hasMoreAncestors;
+  // v3 : `hasParents` seul ne suffit pas — voir `parentsToggleHasEffect`
+  // (le lien ascendant de cette personne peut être « éclipsé » par celui
+  // d'un frère/sœur qui l'a atteint en premier ; basculer le sien alors
+  // n'aurait aucun effet tant que le porteur actuel reste inchangé).
+  const parentsToggleEligible = hasParents && parentsToggleHasEffect;
   return (
     <div className="genealogy-person-cell">
       {noKnownParents && addParentsOpen && onAddParent && (
@@ -427,21 +465,27 @@ function PersonBlock({
         </>
       )}
       <div className="genealogy-top-controls">
-        {onToggleVisibility && (hasParents || boundary?.hasMoreAncestors || noKnownParents) && (
-          <VisibilityToggleButton
-            direction="parents"
-            hidden={hasParents ? parentsHidden : !addParentsOpen}
-            onClick={() => {
-              if (hasParents) {
-                onToggleVisibility(person.id, "parents");
-              } else if (boundary?.hasMoreAncestors && onExpand) {
-                onExpand(person.id, "ancestors");
-              } else if (onToggleAddParents) {
-                onToggleAddParents(person.id);
-              }
-            }}
-          />
-        )}
+        {/* v3 : une seule bascule parents+fratrie (jamais sur un conjoint,
+            voir `canToggleParents` / `bloodlineIds`) — remplace les deux
+            boutons indépendants du moteur existant
+            ("parents" ci-dessous, "siblings" retiré). */}
+        {canToggleParents &&
+          onToggleVisibility &&
+          (parentsToggleEligible || boundary?.hasMoreAncestors || noKnownParents) && (
+            <VisibilityToggleButton
+              direction="parents"
+              hidden={parentsToggleEligible ? parentsHidden : !addParentsOpen}
+              onClick={() => {
+                if (parentsToggleEligible) {
+                  onToggleVisibility(person.id, "parents");
+                } else if (boundary?.hasMoreAncestors && onExpand) {
+                  onExpand(person.id, "ancestors");
+                } else if (onToggleAddParents) {
+                  onToggleAddParents(person.id);
+                }
+              }}
+            />
+          )}
       </div>
       {spouseAlternatives && spouseAlternatives.length > 0 && onSwitchSpouse && (
         <SwitchSpouseButton
@@ -449,13 +493,42 @@ function PersonBlock({
           onSelect={(spouseId) => onSwitchSpouse(person.id, spouseId)}
         />
       )}
-      {canToggleSiblings && onToggleVisibility && (
-        <VisibilityToggleButton
-          direction="siblings"
-          hidden={siblingsHidden}
-          side={siblingToggleSide}
-          onClick={() => onToggleVisibility(person.id, "siblings")}
-        />
+      {onSwitchPivot && (
+        <div className="genealogy-switch-pivot-wrap">
+          {/* Double cercle façon Ancestry (voir
+              docs/ancestry-tree-rendering-rules.md, section 2, "Icône en
+              haut à gauche d'une tuile") : père (bleu/Mars) au-dessus,
+              mère (rose/Venus) en dessous, en dehors du cadre de la
+              carte — deux traits le relient au coin de la carte pour
+              évoquer une petite ramification, plutôt que de coller
+              l'icône dans un coin de la carte elle-même. */}
+          <svg
+            className="genealogy-switch-pivot-lines"
+            viewBox="0 0 20 40"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path d="M9 8 L20 20 L9 32" fill="none" stroke="currentColor" strokeWidth="1.3" />
+          </svg>
+          <button
+            type="button"
+            className="genealogy-switch-pivot-btn"
+            title={messages.genealogyV3.showTreeOf}
+            aria-label={messages.genealogyV3.showTreeOf}
+            data-testid="genealogy-switch-pivot"
+            onClick={(event) => {
+              event.stopPropagation();
+              onSwitchPivot(person.id);
+            }}
+          >
+            <span className="genealogy-switch-pivot-circle genealogy-switch-pivot-circle-father" aria-hidden="true">
+              <Mars aria-hidden="true" />
+            </span>
+            <span className="genealogy-switch-pivot-circle genealogy-switch-pivot-circle-mother" aria-hidden="true">
+              <Venus aria-hidden="true" />
+            </span>
+          </button>
+        </div>
       )}
       <Link
         href={`/people/${person.slug}`}
@@ -556,6 +629,7 @@ function GenealogyPersonNode({ data }: NodeProps<GenealogyFlowNode>) {
       spouseAlternatives={data.spouseAlternatives}
       onSwitchSpouse={data.onSwitchSpouse}
       hasParents={data.hasParents}
+      parentsToggleHasEffect={data.parentsToggleHasEffect}
       knownParents={data.knownParents}
       canToggleSiblings={data.canToggleSiblings}
       parentsHidden={data.parentsHidden}
@@ -567,6 +641,8 @@ function GenealogyPersonNode({ data }: NodeProps<GenealogyFlowNode>) {
       onAddParent={data.onAddParent}
       onOpenPopup={data.onOpenPopup}
       isCenter={data.isCenter}
+      canToggleParents={data.canToggleParents}
+      onSwitchPivot={data.onSwitchPivot}
     />
   );
 }
@@ -738,6 +814,10 @@ export type GenealogyTreeControls = {
   /** Personnes ayant au moins un parent connu ET ayant fondé leur propre
    * famille (bouton de bascule éligible). */
   hasParents?: ReadonlySet<string>;
+  /** v3 : sous-ensemble de `hasParents` pour qui la bascule a un effet réel
+   * sur ce qui est actuellement affiché — voir
+   * `GenealogyForest.parentsToggleHasEffect`. */
+  parentsToggleHasEffect?: ReadonlySet<string>;
   /** Personnes ayant au moins un parent connu, fondé leur propre famille ou
    * non (sur-ensemble de `hasParents`) — voir `GenealogyForest.knownParents`. */
   knownParents?: ReadonlySet<string>;
@@ -772,6 +852,20 @@ export type GenealogyTreeControls = {
    * lui, un second recentrage sur le même id ne redéclencherait pas l'effet
    * (React ne re-render pas sur une valeur de prop identique). */
   focusRequest?: { personId: string; token: number };
+  /** v3 : ascendants/descendants/fratrie par le sang du pivot courant (voir
+   * `GenealogyTreeLoader.bloodlineIds`) — la bascule parents+fratrie ne
+   * s'affiche que pour ces personnes, jamais pour un conjoint. */
+  bloodlineIds?: ReadonlySet<string>;
+  /** v3 : change le pivot de l'arbre ("Afficher son arbre généalogique",
+   * bouton par carte). */
+  onSwitchPivot?: (personId: string) => void;
+  /** v3 : vrai pendant le chargement d'un changement de pivot. */
+  pivotLoading?: boolean;
+  /** v3 : fil d'Ariane des pivots visités (le dernier = pivot courant). */
+  breadcrumb?: { id: string; label: string }[];
+  /** v3 : revient à un pivot déjà visité (clic sur une entrée du fil
+   * d'Ariane). */
+  onBreadcrumbClick?: (personId: string) => void;
 };
 
 /**
@@ -816,7 +910,6 @@ function toFlowGraph(
     personId;
 
   const nodes: GenealogyFlowNode[] = layout.nodes.map((node) => {
-    const siblingGroup = controls.siblingGroups?.[node.id];
     return {
       id: node.id,
       type: "person",
@@ -832,8 +925,15 @@ function toFlowGraph(
         })),
         onSwitchSpouse: controls.onSwitchSpouse,
         hasParents: controls.hasParents?.has(node.id) ?? false,
+        parentsToggleHasEffect: controls.parentsToggleHasEffect
+          ? controls.parentsToggleHasEffect.has(node.id)
+          : true,
         knownParents: controls.knownParents?.has(node.id) ?? false,
-        canToggleSiblings: siblingGroup !== undefined && siblingGroup[0] === node.id,
+        // v3 : bouton fratrie indépendant retiré (fusionné dans la bascule
+        // parents unique, voir `canToggleParents` ci-dessous) — toujours
+        // `false` ici plutôt que supprimé, pour rester au plus près du
+        // moteur existant.
+        canToggleSiblings: false,
         parentsHidden: controls.hiddenParentsFor?.has(node.id) ?? false,
         siblingsHidden: controls.hiddenSiblingsFor?.has(node.id) ?? false,
         siblingToggleSide: unionSide.get(node.id),
@@ -843,6 +943,25 @@ function toFlowGraph(
         onAddParent: controls.onAddParent,
         onOpenPopup: controls.onOpenPopup,
         isCenter: controls.centerId !== undefined && node.id === controls.centerId,
+        // v3 : jamais sur un conjoint — voir docs/ancestry-tree-rendering-rules.md,
+        // section 1. Sans `bloodlineIds` fourni (rétro-compatibilité), la
+        // bascule reste disponible pour tout le monde comme avant.
+        canToggleParents: controls.bloodlineIds ? controls.bloodlineIds.has(node.id) : true,
+        // v3 : jamais sur le pivot courant (son arbre est par définition déjà
+        // affiché) NI sur un ascendant par le sang du pivot — celui-ci a déjà
+        // son propre bouton parents/fratrie pour déplier ses ascendants sur
+        // place, ce raccourci serait redondant. Seul un conjoint (hors
+        // lignée de sang) n'a aucun autre moyen d'explorer ses propres
+        // ascendants : voir docs/ancestry-tree-rendering-rules.md, section 1
+        // (cas Elizabeth of York). Sans `bloodlineIds` fourni (rétro-
+        // compatibilité), le bouton reste disponible pour tout le monde
+        // hormis le pivot, comme avant.
+        onSwitchPivot:
+          controls.onSwitchPivot &&
+          node.id !== controls.centerId &&
+          (controls.bloodlineIds ? !controls.bloodlineIds.has(node.id) : true)
+            ? controls.onSwitchPivot
+            : undefined,
       },
       // Taille déclarée explicitement (toujours fixe, voir `PersonBlock`) au
       // lieu de compter sur la mesure automatique du DOM après montage :
@@ -963,7 +1082,48 @@ export function GenealogyTree({
 
   return (
     <div className="genealogy-flow" data-testid="genealogy-tree">
+      {controls.breadcrumb && controls.breadcrumb.length > 1 && (
+        <nav
+          data-testid="genealogy-pivot-breadcrumb"
+          style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8, fontSize: 13 }}
+        >
+          {controls.breadcrumb.map((entry, index) => {
+            const isLast = index === controls.breadcrumb!.length - 1;
+            return (
+              <span key={entry.id} style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                {index > 0 && <span aria-hidden="true">›</span>}
+                {isLast || !controls.onBreadcrumbClick ? (
+                  <strong>{entry.label}</strong>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => controls.onBreadcrumbClick!(entry.id)}
+                    style={{
+                      border: "none",
+                      background: "transparent",
+                      padding: 0,
+                      font: "inherit",
+                      textDecoration: "underline",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {entry.label}
+                  </button>
+                )}
+              </span>
+            );
+          })}
+        </nav>
+      )}
       <ReactFlow
+        // v3 : remonte entièrement React Flow à chaque changement de pivot
+        // (`centerId`) — `fitView` (prop ci-dessous) ne s'applique qu'au
+        // montage initial, jamais aux changements de `nodes` ultérieurs
+        // (voir `FocusController`, qui ne fait que centrer sur UN nœud au
+        // zoom courant — insuffisant après un changement de pivot, qui
+        // remplace tout le graphe affiché et peut laisser la vue vide, hors
+        // champ du nouvel arbre). Un remontage relance `fitView` proprement.
+        key={controls.centerId ?? "no-center"}
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}

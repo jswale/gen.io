@@ -467,11 +467,32 @@ a {
 }
 
 .app-main {
+  display: flex;
+  flex-direction: column;
   flex: 1;
   width: 100%;
   max-width: var(--content-max);
   margin: 0 auto;
   padding: var(--space-8) var(--space-6) var(--space-12);
+}
+
+/* Fiche d'un arbre (voir `TreeDetailLayout`) : colonne flex qui s'étire sur
+   toute la hauteur restante de `.app-main`, afin que la zone d'affichage de
+   l'arbre généalogique (`.tree-detail-content` > `.genealogy-loader` >
+   `.genealogy-flow`) puisse elle-même s'étirer jusqu'en bas de la page
+   plutôt que d'être bornée à une hauteur fixe. */
+.tree-detail-section {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.tree-detail-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
 }
 
 /* ---------- Page ---------- */
@@ -2642,12 +2663,32 @@ select.input {
   display: none;
 }
 
-/* Généalogie : canevas interactif (React Flow) avec pan/zoom */
+/* Généalogie : canevas interactif (React Flow) avec pan/zoom — étiré sur
+   toute la hauteur disponible de la page (voir `.tree-detail-section` et
+   `.tree-detail-content`) plutôt qu'une hauteur fixe. `position: relative`
+   sert d'ancrage à la surcharge `.genealogy-flow > .react-flow` ci-dessous. */
 .genealogy-flow {
+  position: relative;
   width: 100%;
-  height: 620px;
+  flex: 1;
+  min-height: 480px;
   background: transparent;
   overflow: hidden;
+}
+
+/* React Flow positionne lui-même son conteneur racine en `height: 100%`
+   (style inline de la bibliothèque) : dans une chaîne flex à plusieurs
+   niveaux comme la nôtre (`.genealogy-loader` > `.genealogy-flow`), ce
+   pourcentage ne se résout pas de façon fiable au montage (le canevas reste
+   à 0px de haut, arbre invisible). On le remplace par un positionnement
+   absolu calé sur `.genealogy-flow` (`inset: 0`), qui n'a pas ce problème,
+   quelle que soit la façon dont `.genealogy-flow` a lui-même obtenu sa
+   hauteur (ici via `flex: 1`). */
+.genealogy-flow > .react-flow {
+  position: absolute !important;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
 }
 
 /* `react-family-tree` (relatives-tree) n'a pas de pan/zoom intégré : son
@@ -2658,22 +2699,17 @@ select.input {
   overflow: auto;
 }
 
-/* `react-family-tree` ne rend qu'une composante connexe par instance (voir
-   `GenealogyTreeRelativesTree`) : plusieurs instances empilées avec un
-   espacement visuel entre chaque arbre disjoint. */
-.genealogy-flow-stack > * + * {
-  margin-top: var(--space-4);
-  border-top: 1px dashed var(--line);
-  padding-top: var(--space-4);
-}
-
-.genealogy-load-all-btn {
-  margin-bottom: var(--space-2);
+/* Conteneur du chargeur d'arbre : colonne flex qui laisse `.genealogy-flow`
+   s'étirer sur tout l'espace vertical restant (voir `.tree-detail-content`). */
+.genealogy-loader {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
 }
 
 .genealogy-flow .react-flow__attribution {
-  background: transparent;
-  color: var(--ink-faint);
+  display: none;
 }
 
 /* Mini-carte de navigation (React Flow `<MiniMap>`) : couleurs alignées sur
@@ -2934,6 +2970,80 @@ select.input {
 .genealogy-switch-spouse-btn:hover {
   background: var(--accent);
   color: #fff;
+}
+
+/* v3 : conteneur du raccourci « Afficher son arbre généalogique » — double
+   cercle façon Ancestry (voir docs/ancestry-tree-rendering-rules.md, section
+   2) : père (bleu) au-dessus, mère (rose) en dessous, empilés
+   verticalement en dehors du cadre de la carte, côté haut-gauche — demande
+   utilisateur (pas de superposition en diagonale, pas à l'intérieur de la
+   carte). Symétrique de `.genealogy-switch-spouse-wrap`, décalé plus haut
+   pour ne jamais s'y superposer. */
+.genealogy-switch-pivot-wrap {
+  position: absolute;
+  top: -0.9rem;
+  left: -1.35rem;
+  z-index: 5;
+  width: 1.25rem;
+  height: 2.6rem;
+}
+
+/* Traits reliant les deux cercles au coin haut-gauche de la carte, comme une
+   petite ramification (même esprit que `.genealogy-add-parents-trunk`) —
+   couleur alignée sur les traits de filiation de l'arbre. */
+.genealogy-switch-pivot-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--genealogy-descent-line, var(--line-strong));
+  overflow: visible;
+}
+
+.genealogy-switch-pivot-btn {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Badges pleins (fond coloré + icône Mars/Venus blanche, comme
+   `.genealogy-person-head`) plutôt que de simples cercles vides. */
+.genealogy-switch-pivot-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1.5px solid var(--paper-elevated);
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.genealogy-switch-pivot-circle svg {
+  width: 0.7rem;
+  height: 0.7rem;
+  color: #fff;
+}
+
+.genealogy-switch-pivot-circle-father {
+  background: #4f8ef7;
+}
+
+.genealogy-switch-pivot-circle-mother {
+  background: #f685b4;
+}
+
+.genealogy-switch-pivot-btn:hover .genealogy-switch-pivot-circle {
+  filter: brightness(0.88);
 }
 
 /* menu déroulant listant chaque conjoint alternatif par son nom, affiché
@@ -3507,6 +3617,17 @@ select.input {
 .person-summary-gender-badge {
   margin-top: var(--space-3);
   border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 400;
+}
+
+/* Numéro Sosa (voir `lib/domain/genealogy/sosa.ts`) : même forme que le
+   badge de genre juste avant — les deux badges (`<span>`, en ligne) se
+   suivent sur la même ligne, d'où un espacement HORIZONTAL (`margin-left`,
+   pas `margin-top` qui n'a aucun effet entre éléments en ligne). */
+.person-summary-sosa-badge {
+  margin-top: var(--space-3);
+  margin-left: var(--space-3);
   border-radius: var(--radius-sm);
   font-weight: 400;
 }

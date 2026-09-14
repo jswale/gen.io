@@ -30,7 +30,7 @@ export default async function TreeDetailLayout({
   ];
 
   return (
-    <section>
+    <section className="tree-detail-section">
       <TreeDetailHeader
         tree={tree}
         base={base}
@@ -42,7 +42,7 @@ export default async function TreeDetailLayout({
 
       <TreeTabs tabs={tabs} ariaLabel={t.trees.title} />
 
-      {children}
+      <div className="tree-detail-content">{children}</div>
     </section>
   );
 }

@@ -10,7 +10,19 @@
 // parents (ancêtres) sont empilés au-dessus de chaque adulte (centrés sur
 // son bloc) et les enfants sont répartis en dessous du couple.
 
-import type { GenealogyChild, GenealogyFamily, GenealogyPerson } from "./tree";
+// v3 : fork de `genealogy/layout.ts` (moteur existant, non modifié) — seule
+// différence, voir `familyCoupleGap` ci-dessous : l'écart entre les deux
+// membres d'un couple n'est élargi pour loger l'ascendance de l'un d'eux que
+// si l'AUTRE a, LUI AUSSI, un contenu ascendant à afficher dans la même
+// rangée (vrai parent connu ou boîtes d'ajout ouvertes) — sinon rien ne
+// pourrait s'y chevaucher, l'élargissement était donc un espace mort. En v3,
+// un conjoint hors lignée de sang n'a jamais ce bouton d'ajout (voir
+// `GenealogyTree.canToggleParents`, docs/ancestry-tree-rendering-rules.md
+// section 1) : ce cas — auparavant rare, seulement testé explicitement par
+// l'utilisateur — devient systématique, d'où l'écart désormais visiblement
+// disproportionné entre chaque conjoint et son époux/épouse par le sang
+// (bug utilisateur : Jonathan Swale / Anne-Karine Simeoni, `arbre-importe-2`).
+import type { GenealogyChild, GenealogyFamily, GenealogyPerson } from "./tree-v3";
 
 export type GenealogyLayoutNode = {
   id: string;
@@ -196,6 +208,26 @@ function coupleWidth(adultCount: number, coupleGap: number): number {
  */
 function familyCoupleGap(family: GenealogyFamily, addParentsFor?: ReadonlySet<string>): number {
   if (family.adults.length !== 2) return COUPLE_GAP;
+  // v3 : l'élargissement ci-dessous n'a de raison d'être que si les DEUX
+  // conjoints ont un contenu ascendant à afficher dans la même rangée (vraie
+  // famille de parents dans `family.parents`, ou boîtes d'ajout ouvertes via
+  // `addParentsFor`) — deux rangées adjacentes qui pourraient réellement se
+  // chevaucher. Un conjoint sans AUCUN des deux n'a rien à cette rangée : rien
+  // n'y chevauche jamais son propre bloc (rangées différentes, jamais de
+  // chevauchement vertical), donc réserver un écart proportionnel à
+  // l'ascendance de son époux/épouse — potentiellement toute la largeur de
+  // plusieurs générations de grands-parents — n'évite aucun chevauchement
+  // réel, seulement de l'espace mort (voir l'en-tête du fichier). Les tests
+  // historiques (Marguerite Gay, Pierre Guillon…) qui ont façonné le calcul
+  // ci-dessous portent tous sur un conjoint SANS parent connu mais AVEC ses
+  // boîtes d'ajout ouvertes (`addParentsFor`) — donc bien couvert par ce
+  // garde-fou (`hasAscendantRow` vrai pour lui aussi) — pas sur le cas neuf,
+  // désormais systématique en v3, d'un conjoint sans ce bouton du tout.
+  const hasAscendantRow = (adultId: string): boolean =>
+    family.parents.some((r) => r.adult.id === adultId) || (addParentsFor?.has(adultId) ?? false);
+  if (!hasAscendantRow(family.adults[0].id) || !hasAscendantRow(family.adults[1].id)) {
+    return COUPLE_GAP;
+  }
   const widthFor = (adultId: string): number => {
     const ref = family.parents.find((r) => r.adult.id === adultId);
     // `ancestorHalfWidth` (pas `coupleWidth` nu) : une famille ascendante dont
@@ -340,12 +372,20 @@ function unionAnchorBottomY(rowTopY: number, canTouchUnionLine: boolean): number
  */
 function withElsewhereCentered(
   children: GenealogyFamily["children"],
+  reservedExtents?: ReadonlyMap<string, ReservedExtent>,
 ): GenealogyFamily["children"] {
   const elsewhereIndex = children.findIndex((child) => child.kind === "elsewhere");
   if (elsewhereIndex === -1) return children;
+  const elsewhereChild = children[elsewhereIndex]!;
   const rest = children.filter((_, index) => index !== elsewhereIndex);
+  const extent = reservedExtents?.get(elsewhereChild.person.id);
+  if (extent && extent.before !== extent.after) {
+    return extent.before <= extent.after
+      ? [...rest, elsewhereChild]
+      : [elsewhereChild, ...rest];
+  }
   const middle = Math.floor(rest.length / 2);
-  return [...rest.slice(0, middle), children[elsewhereIndex], ...rest.slice(middle)];
+  return [...rest.slice(0, middle), elsewhereChild, ...rest.slice(middle)];
 }
 
 /**
@@ -470,14 +510,31 @@ function placeChildrenOffsets(
   const adultOffset = (index: number): number =>
     index * (NODE_WIDTH + coupleGap) - cw / 2 + NODE_WIDTH / 2;
 
-  // Un enfant compte comme « large » quand son propre sous-arbre affiche
-  // réellement une descendance (famille emboîtée avec des enfants à elle) —
-  // pas simplement parce qu'il a fondé une famille (un couple sans enfant
-  // affiché reste « simple », même largeur qu'une feuille). Sert à empêcher
-  // qu'un tel enfant n'entraîne tout le reste de la fratrie loin du centre
-  // du couple (voir la boucle ci-dessous, bug utilisateur : Jules, Albert et
-  // Emile — sans descendance affichée — se retrouvaient éloignés du centre
-  // uniquement parce que leur frère Alexandre, lui, en affiche une).
+  // Un enfant compte comme « large » quand son propre sous-arbre déborde
+  // potentiellement du centre de SON PROPRE bloc — soit parce qu'il a fondé
+  // une famille (conjoint affiché à ses côtés, avec ou sans descendance
+  // affichée), soit parce qu'il est "elsewhere" (débord du conjoint du pivot
+  // ascendant). Sert à empêcher qu'un tel débord n'entraîne tout le reste de
+  // la fratrie loin du centre du couple (voir la boucle ci-dessous, bug
+  // utilisateur : Jules, Albert et Emile — sans descendance affichée — se
+  // retrouvaient éloignés du centre uniquement parce que leur frère
+  // Alexandre, lui, en affiche une).
+  //
+  // v3 : un couple SANS descendance affichée compte désormais large lui
+  // aussi (avant, seul `family.children.length > 0` comptait) — demande
+  // utilisateur : le conjoint d'un frère/sœur (ex. Christine, épouse de
+  // Sylvestre, avant même la naissance de leurs enfants) ne doit jamais
+  // peser dans le centrage de l'ascendant, seulement se placer entre le
+  // premier et le dernier enfant réel. Ce plafonnement ne corrige que le
+  // calcul de RÉFÉRENCE (centrage) ci-dessous — il ne modifie ni la mise en
+  // paquet réelle (`rawPos`, qui doit rester bord-à-bord SANS chevauchement
+  // avec Christine) ni `familyCoupleGap`, qui doit continuer à mesurer la
+  // largeur RÉELLE (Christine comprise) pour ne jamais chevaucher une
+  // ascendance voisine (ex. Robert/Josiane) — un couple avec conjoint reste
+  // donc, à juste titre, structurellement plus large qu'une simple feuille,
+  // ce qui peut légitimement élargir l'écart entre deux ascendances côte à
+  // côte ; seul le CENTRAGE de l'ascendant sur SA PROPRE fratrie ignore ce
+  // débord.
   //
   // "elsewhere" compte TOUJOURS comme large : sa réservation (`before`/
   // `after`, voir `ReservedExtent`) n'est par construction pas forcément
@@ -492,8 +549,7 @@ function placeChildrenOffsets(
   // couple Jean Grégoire/Catherine et exposait ce débord côté ascendant).
   const isWideChild = (idx: number): boolean => {
     const child = children[idx];
-    if (child.kind === "elsewhere") return true;
-    return child.kind === "family" && child.family.children.length > 0;
+    return child.kind === "elsewhere" || child.kind === "family";
   };
 
   const presentBuckets: number[] = [];
@@ -531,20 +587,33 @@ function placeChildrenOffsets(
         rawPos.set(idx, cursor + childLayouts[idx].before);
         cursor += childLayouts[idx].width + SIBLING_GAP;
       }
-      // Référence de centrage du groupe : l'enveloppe des enfants SANS
-      // descendance affichée (`isWideChild`), pas l'enveloppe entière — un
-      // enfant large est alors excédentaire par rapport à cette référence et
-      // déborde vers l'extérieur au lieu d'entraîner tout le groupe avec lui.
-      // Si TOUS les enfants du groupe sont larges, on retombe sur l'enveloppe
-      // entière (comportement historique, rien de plus proche du centre à
-      // privilégier).
-      const simpleIdxs = idxs.filter((idx) => !isWideChild(idx));
-      const referenceIdxs = simpleIdxs.length > 0 ? simpleIdxs : idxs;
+      // Référence de centrage du groupe : l'enveloppe de TOUS les enfants,
+      // mais en plafonnant la contribution d'un enfant "large"
+      // (`isWideChild` — descendance affichée, ou "elsewhere" avec une
+      // réservation asymétrique due au conjoint du pivot) à la demi-largeur
+      // de son seul bloc visuel (`NODE_WIDTH / 2`) plutôt que sa pleine
+      // réservation. Un enfant large reste ainsi excédentaire par rapport à
+      // cette référence pour sa PART EN TROP (son sous-arbre, ou l'espace
+      // réservé pour un conjoint qui ne se dessine jamais ici) et déborde
+      // vers l'extérieur au lieu d'entraîner tout le groupe avec lui — mais
+      // sa propre carte, elle, compte bien dans le centrage (v3 : demande
+      // utilisateur, « centrer les parents sur leurs enfants sauf cas
+      // bloquant » — les exclure entièrement, comme le faisait le moteur
+      // existant, décale l'ascendant du vrai centre visuel dès que l'enfant
+      // large n'est pas déjà au centre du groupe, ex. Jacky/Sylvestre/
+      // Josette : Josette, dernière du groupe et mariée à quelqu'un dont
+      // l'ascendance est affichée, décalait Georges/Jacqueline de 74px par
+      // rapport au centre réel des trois cartes — bug utilisateur constaté
+      // sur `arbre-importe-2`). Une feuille ordinaire (même avec des boîtes
+      // d'ajout ouvertes, plus large que `NODE_WIDTH`) n'est PAS plafonnée :
+      // seule la part `isWideChild` (subtree/asymétrie du conjoint) l'est,
+      // pour ne rien changer aux cas déjà couverts par les tests existants.
       let refMin = Infinity;
       let refMax = -Infinity;
-      for (const idx of referenceIdxs) {
-        refMin = Math.min(refMin, rawPos.get(idx)! - childLayouts[idx].before);
-        refMax = Math.max(refMax, rawPos.get(idx)! + childLayouts[idx].after);
+      for (const idx of idxs) {
+        const cap = isWideChild(idx) ? NODE_WIDTH / 2 : Infinity;
+        refMin = Math.min(refMin, rawPos.get(idx)! - Math.min(childLayouts[idx].before, cap));
+        refMax = Math.max(refMax, rawPos.get(idx)! + Math.min(childLayouts[idx].after, cap));
       }
       const reference = (refMin + refMax) / 2;
       for (const idx of idxs) {
@@ -792,7 +861,10 @@ function childCenterOffset(
   addParentsFor?: ReadonlySet<string>,
 ): number {
   const adults = orderAdults(family);
-  const children = withChildrenGroupedByParent(withElsewhereCentered(family.children), adults);
+  const children = withChildrenGroupedByParent(
+    withElsewhereCentered(family.children, reservedExtents),
+    adults,
+  );
   const childLayouts = children.map((child, index) =>
     measureChild(child, reservedExtents, siblingHintForChildAt(children, index), addParentsFor),
   );
@@ -874,7 +946,10 @@ function layoutFamily(
   // très loin de sa position naturelle (constaté sur l'arbre réel : deux
   // ascendances toutes deux décalées dans le même sens, dont les traits
   // semblent alors se rejoindre).
-  const children = withChildrenGroupedByParent(withElsewhereCentered(family.children), adults);
+  const children = withChildrenGroupedByParent(
+    withElsewhereCentered(family.children, reservedExtents),
+    adults,
+  );
   const childLayouts = children.map((child, index) =>
     measureChild(child, reservedExtents, siblingHintForChildAt(children, index), addParentsFor),
   );
@@ -884,33 +959,28 @@ function layoutFamily(
   // bas — voir `placeChildrenOffsets` (ancrage sur le parent réel pour les
   // enfants issus d'une autre union du fondateur).
   const childPlacement = placeChildrenOffsets(children, childLayouts, adults, coupleGap);
-  // `selfWidth` reste symétrique autour de `centerX` (comportement
-  // historique, dont dépend la réservation `reserved` plus bas) même si le
-  // placement réel des enfants ne l'est plus forcément (ancrage sur un seul
-  // parent, voir `placeChildrenOffsets`) : prendre le plus grand débord de
-  // chaque côté garantit que cette largeur symétrique englobe toujours
-  // l'espace réellement occupé, jamais moins (sous-réserver chevaucherait
-  // le frère/sœur voisin dans la fratrie de l'ascendant).
-  let halfSpan = Math.max(cw / 2, -childPlacement.minOffset, childPlacement.maxOffset);
-  // Débord vers l'extérieur des boîtes d'ajout de parent d'un adulte sans
-  // aucune vraie famille de parents (`addParentsFor`) : `coupleGap` (élargi
-  // ci-dessus si besoin) garantit déjà que les boîtes des deux adultes de
-  // CE couple ne se chevauchent pas entre elles, mais pas que le côté
-  // extérieur (à l'opposé du conjoint) reste dans `cw / 2` — les boîtes
-  // (`ADD_PARENTS_ROW_WIDTH`, plus larges qu'un adulte seul) dépassent alors
-  // le bord du couple de ce côté. Sans cette prise en compte dans
-  // `selfWidth`, une famille ascendante voisine ou une fratrie adjacente
-  // (toutes deux mesurées à partir de `selfWidth`/`width`) peut chevaucher
-  // ces boîtes malgré un écart interne correct entre les deux conjoints
-  // (bug utilisateur : les boîtes de Gérard chevauchaient celles de Patrick,
-  // une famille ascendante voisine).
+  // v3 : troisième différence volontaire avec le moteur existant — bug
+  // utilisateur, arbre réel `arbre-importe-2` : quand Josette (mariée à
+  // Patrick, dont l'ascendance est elle aussi affichée) est rendue
+  // "elsewhere" dans SA PROPRE fratrie (Jacky, Sylvestre), la réservation
+  // `reserved` ci-dessous (boucle des ancêtres, plus bas) utilisait le
+  // moteur existant `selfWidth` (couple + ENFANTS de Josette, potentiellement
+  // élargi par le conjoint d'un de ses propres enfants — ex. Anne-Karine,
+  // conjointe de Jonathan). Deux générations n'entrent jamais en collision
+  // verticale (rangées différentes) : cette largeur ne protège donc rien de
+  // réel à la rangée de Jacky/Sylvestre, seulement de l'espace mort qui
+  // écarte inutilement le frère/sœur adjacent à Josette. `coupleOnlyWidth`
+  // ne retient donc que le couple lui-même (+ débord des boîtes d'ajout d'un
+  // adulte sans parent connu, même logique que le moteur existant), sans
+  // jamais tenir compte de `childPlacement`.
+  let coupleOnlyHalfSpan = cw / 2;
   adults.forEach((adult, index) => {
     const hasRealAncestor = family.parents.some((ref) => ref.adult.id === adult.id);
     if (hasRealAncestor || !addParentsFor?.has(adult.id)) return;
     const centerOffset = coupleX + index * (NODE_WIDTH + coupleGap) + NODE_WIDTH / 2 - centerX;
-    halfSpan = Math.max(halfSpan, Math.abs(centerOffset) + ADD_PARENTS_ROW_WIDTH / 2);
+    coupleOnlyHalfSpan = Math.max(coupleOnlyHalfSpan, Math.abs(centerOffset) + ADD_PARENTS_ROW_WIDTH / 2);
   });
-  const selfWidth = halfSpan * 2;
+  const coupleOnlyWidth = coupleOnlyHalfSpan * 2;
 
   adults.forEach((adult, index) => {
     nodes.push({
@@ -984,7 +1054,21 @@ function layoutFamily(
     if (adultIndex === -1) continue;
     const adultX = coupleX + adultIndex * (NODE_WIDTH + coupleGap) + NODE_WIDTH / 2;
     const ancestorTopY = topY - GENERATION_GAP;
-    const anchor = hasSingleAncestry ? centerX : adultX;
+    // v3 : `hasSingleAncestry` centre historiquement sur `centerX` (le
+    // couple entier, conjoint compris) — correct quand ce couple n'a AUCUN
+    // autre enfant dans la fratrie de l'ascendant (rien à réconcilier,
+    // `centerX` égale alors exactement la largeur de ce qui est rendu plus
+    // bas, comportement voulu et testé). Mais dès que l'ascendant a
+    // D'AUTRES enfants réels (ex. Sarah, sœur de Jonathan) à côté du pivot,
+    // centrer sur le couple entier revient à laisser le CONJOINT du pivot
+    // (Anne-Karine) peser dans le centrage de l'ascendant au même titre
+    // qu'une vraie sœur — exactement ce que `isWideChild` évite déjà côté
+    // fratrie (v3, plus haut) ; ici on bascule alors sur `adultX` (le bloc
+    // du pivot seul), comme le cas à deux ascendances, pour la même raison
+    // (bug utilisateur : Patrick/Josette décalés vers Anne-Karine plutôt que
+    // centrés sur Jonathan+Sarah, sur `arbre-importe-2`).
+    const singleChildAncestry = hasSingleAncestry && ref.family.children.length <= 1;
+    const anchor = singleChildAncestry ? centerX : adultX;
     // Réservation à partir de `anchor` (pas forcément le centre de
     // `selfWidth`) : avec une seule ascendance, `anchor === centerX`, donc
     // `before === after === selfWidth / 2` (symétrique, comportement
@@ -1001,8 +1085,8 @@ function layoutFamily(
       [
         ref.adult.id,
         {
-          before: anchor - (centerX - selfWidth / 2),
-          after: centerX + selfWidth / 2 - anchor,
+          before: anchor - (centerX - coupleOnlyWidth / 2),
+          after: centerX + coupleOnlyWidth / 2 - anchor,
         },
       ],
     ]);
