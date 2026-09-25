@@ -60,4 +60,24 @@ describe("AddMemberForm", () => {
       ),
     );
   });
+
+  it("regroupe la liste des membres et l'invitation sous le titre Membres", () => {
+    render(
+      <AddMemberForm
+        treeId="t1"
+        members={[
+          { userId: "u1", name: "Jonathan", role: "OWNER" },
+          { userId: "u2", name: "marie@example.com", role: "READER" },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "Membres" })).toBeInTheDocument();
+    const rows = screen.getAllByRole("listitem");
+    expect(rows[0]).toHaveTextContent("Jonathan");
+    expect(rows[0]).toHaveTextContent("Propriétaire");
+    expect(rows[1]).toHaveTextContent("marie@example.com");
+    expect(rows[1]).toHaveTextContent("Lecteur");
+    expect(screen.getByRole("heading", { name: "Ajouter un membre" })).toBeInTheDocument();
+  });
 });

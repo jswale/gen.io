@@ -25,24 +25,12 @@ export const MEDIA_VISIBILITY = {
 export type MediaVisibility =
   (typeof MEDIA_VISIBILITY)[keyof typeof MEDIA_VISIBILITY];
 
-export const MEDIA_SENSITIVITY = {
-  NORMAL: "NORMAL",
-  SENSITIVE: "SENSITIVE",
-} as const;
-
-export type MediaSensitivity =
-  (typeof MEDIA_SENSITIVITY)[keyof typeof MEDIA_SENSITIVITY];
-
 export function isMediaType(value: unknown): value is MediaType {
   return Object.values(MEDIA_TYPES).includes(value as MediaType);
 }
 
 export function isMediaVisibility(value: unknown): value is MediaVisibility {
   return Object.values(MEDIA_VISIBILITY).includes(value as MediaVisibility);
-}
-
-export function isMediaSensitivity(value: unknown): value is MediaSensitivity {
-  return Object.values(MEDIA_SENSITIVITY).includes(value as MediaSensitivity);
 }
 
 /** Type suggéré d'après le MIME type. */

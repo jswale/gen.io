@@ -12,6 +12,8 @@ import { formatDateRange, rangeSortKey, type DateRange } from "@/lib/domain/date
 import { AddEventContentModal, type EventOption } from "@/features/events/AddEventContentModal";
 import { AddFactModal, type FactFormPlace, type FactFormPerson } from "@/features/events/AddFactModal";
 import { ChronologyChip } from "@/features/events/ChronologyChip";
+import { PlaceMatchBadge } from "@/features/places/PlaceMatchBadge";
+import { simplifyPlaceName } from "@/lib/domain/places/simplify-name";
 
 export type ChronologyPersonRef = { id: string; slug: string; displayForm: string };
 
@@ -31,7 +33,7 @@ export type ChronologyEvent = {
    * (CUSTOM_EVENT) — affiché à la place du libellé générique. */
   title?: string;
   date?: DateRange;
-  place?: { id: string; name: string };
+  place?: { id: string; name: string; normalizedName: string | null };
   description?: string;
   /** Présent uniquement pour un événement d'un parent, conjoint(e) ou enfant
    * de la personne (chronologie familiale) — absent pour ses propres
@@ -48,6 +50,43 @@ export type ChronologyEvent = {
 };
 
 const DEATH_TYPES = new Set<string>([EVENT_TYPES.DEATH, EVENT_TYPES.BURIAL]);
+
+/** Départage deux événements datés du même jour (ex. naissance et baptême
+ * enregistrés à la même date) : la naissance reste toujours avant tout
+ * autre fait de la journée, et le décès/l'inhumation après — un simple
+ * décalage bien plus petit que l'unité d'un jour dans `rangeSortKey`
+ * (granularité ≥ 1), donc sans effet sur des dates différentes. */
+function sameDayPriority(type: string): number {
+  if (type === EVENT_TYPES.BIRTH) return -0.2;
+  if (DEATH_TYPES.has(type)) return 0.2;
+  return 0;
+}
+
+/**
+ * Clé de tri d'un événement de la chronologie : un événement sans date est
+ * placé juste avant le décès (au lieu d'être relégué en toute fin de liste),
+ * sauf s'il s'agit lui-même d'un événement de décès/inhumation sans date,
+ * qui reste en dernier.
+ */
+function chronologySortKey(
+  event: Pick<ChronologyEvent, "type" | "date">,
+  deathKey: number,
+): number {
+  if (event.date) return rangeSortKey(event.date) + sameDayPriority(event.type);
+  if (DEATH_TYPES.has(event.type)) return Number.MAX_SAFE_INTEGER;
+  return deathKey - 0.5;
+}
+
+/** Clé de tri du décès : la plus proche date de décès/inhumation connue,
+ * ou l'infini si le décès n'a pas de date (ou n'existe pas). */
+function deathSortKey(events: Pick<ChronologyEvent, "type" | "date">[]): number {
+  return events
+    .filter((event) => DEATH_TYPES.has(event.type))
+    .reduce(
+      (min, event) => Math.min(min, event.date ? rangeSortKey(event.date) : Number.MAX_SAFE_INTEGER),
+      Number.MAX_SAFE_INTEGER,
+    );
+}
 
 /** Libellé d'un fait : son nom personnalisé pour un événement personnalisé
  * (à défaut, le libellé générique du type), suivi de « avec {noms} » si
@@ -108,8 +147,9 @@ function withNameNode(template: string, node: ReactNode): ReactNode {
  * événement » des popups d'ajout de contenu, à partir de la même
  * chronologie (propre + proches) que celle affichée sur la fiche. */
 export function buildEventOptions(events: ChronologyEvent[]): EventOption[] {
+  const deathKey = deathSortKey(events);
   const sorted = [...events].sort(
-    (a, b) => rangeSortKey(a.date ?? {}) - rangeSortKey(b.date ?? {}),
+    (a, b) => chronologySortKey(a, deathKey) - chronologySortKey(b, deathKey),
   );
   return Array.from(
     new Map(
@@ -149,6 +189,7 @@ export function PersonChronology({
   const [activeEventId, setActiveEventId] = useState<string | null>(null);
   const [addFactOpen, setAddFactOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<ChronologyEvent | null>(null);
+  const [scope, setScope] = useState<"own" | "all">("all");
 
   // Faits déjà présents pour cette personne (pas ceux de ses proches) — sert
   // à masquer, dans le sélecteur, les faits uniques dans une vie déjà
@@ -161,8 +202,10 @@ export function PersonChronology({
   }
   const existingFactTypes = existingFactTypesExcluding();
 
-  const sorted = [...events].sort(
-    (a, b) => rangeSortKey(a.date ?? {}) - rangeSortKey(b.date ?? {}),
+  const scopedEvents = scope === "own" ? events.filter((event) => event.subjectId === personId) : events;
+  const scopedDeathKey = deathSortKey(scopedEvents);
+  const sorted = [...scopedEvents].sort(
+    (a, b) => chronologySortKey(a, scopedDeathKey) - chronologySortKey(b, scopedDeathKey),
   );
 
   const eventOptions = buildEventOptions(events);
@@ -170,7 +213,7 @@ export function PersonChronology({
   return (
     <Card padded data-testid="person-chronology">
       <div className="person-chronology-header">
-        <div>
+        <div className="person-chronology-header-text">
           <h3 className="person-summary-card-title">
             <Clock aria-hidden="true" />
             {messages.events.chronologyTitle}
@@ -185,6 +228,22 @@ export function PersonChronology({
             {messages.events.addFactAction}
           </Button>
         )}
+      </div>
+      <div className="chronology-scope-row">
+        <label className="chronology-scope-toggle">
+          <span className="chronology-scope-toggle-label">
+            {scope === "all" ? messages.events.chronologyFilterAll : messages.events.chronologyFilterOwn}
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={scope === "all"}
+            className="switch"
+            onClick={() => setScope(scope === "all" ? "own" : "all")}
+          >
+            <span className="switch-thumb" aria-hidden="true" />
+          </button>
+        </label>
       </div>
       <ol className="person-chronology">
         {sorted.map((event) => (
@@ -264,6 +323,7 @@ function ChronologyItem({
   onEditFact: () => void;
 }) {
   const isDeath = DEATH_TYPES.has(event.type);
+  const isBirth = event.type === EVENT_TYPES.BIRTH;
   const typeLabel =
     event.type === EVENT_TYPES.CUSTOM_EVENT && event.title
       ? event.title
@@ -280,7 +340,11 @@ function ChronologyItem({
     <li className="person-chronology-item">
       <span
         className={
-          isDeath ? "person-chronology-dot person-chronology-dot-death" : "person-chronology-dot"
+          isDeath
+            ? "person-chronology-dot person-chronology-dot-death"
+            : isBirth
+              ? "person-chronology-dot person-chronology-dot-birth"
+              : "person-chronology-dot"
         }
         aria-hidden="true"
       />
@@ -323,13 +387,19 @@ function ChronologyItem({
       {(hasContent || canAddContent) && (
         <div className="person-chronology-chips">
           {event.place && (
-            <ChronologyChip
-              kind="place"
-              id={event.place.id}
-              typeLabel={messages.events.contentTypePlace}
-              text={event.place.name}
-              canEdit={false}
-            />
+            <>
+              <ChronologyChip
+                kind="place"
+                id={event.place.id}
+                typeLabel={messages.events.contentTypePlace}
+                text={simplifyPlaceName(event.place.name)}
+                tooltip={event.place.name}
+                canEdit={false}
+              />
+              {event.place.normalizedName && (
+                <PlaceMatchBadge placeId={event.place.id} normalizedName={event.place.normalizedName} />
+              )}
+            </>
           )}
           {event.photos.map((photo) => (
             <ChronologyChip

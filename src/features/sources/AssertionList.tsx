@@ -1,5 +1,4 @@
 import { messages } from "@/i18n/messages";
-import { Card } from "@/features/ui/Card";
 import { Badge } from "@/features/ui/Badge";
 import {
   ASSERTION_CONFIDENCE,
@@ -36,7 +35,18 @@ function confidenceVariant(confidence: string): string {
   return "badge-accent";
 }
 
-export function AssertionList({ assertions }: { assertions: AssertionView[] }) {
+export function AssertionList({
+  assertions,
+  subjectName,
+}: {
+  assertions: AssertionView[];
+  /** Nom affiché de la personne sur sa fiche — une assertion « Nom » qui se
+   * contente de le répéter (citation posée au niveau de la personne à
+   * l'import GEDCOM, sans fait précis) n'affiche alors pas sa valeur,
+   * forcément identique : seule une valeur différente (contradiction entre
+   * sources) reste montrée. */
+  subjectName?: string;
+}) {
   if (assertions.length === 0) {
     return (
       <div className="empty-state" data-testid="empty-assertions">
@@ -58,7 +68,7 @@ export function AssertionList({ assertions }: { assertions: AssertionView[] }) {
       {[...groups.entries()].map(([predicate, items]) => {
         const hasContradiction = new Set(items.map((i) => i.value)).size > 1;
         return (
-          <Card key={predicate} className="assertion-group">
+          <div key={predicate} className="assertion-group">
             <div className="assertion-group-head">
               <span className="assertion-predicate">
                 {PREDICATE_LABELS[predicate] ?? predicate}
@@ -73,32 +83,39 @@ export function AssertionList({ assertions }: { assertions: AssertionView[] }) {
             )}
 
             <ul className="assertion-items">
-              {items.map((assertion) => (
-                <li key={assertion.id} className="assertion-item">
-                  <div className="assertion-value">{assertion.value}</div>
-                  <div className="assertion-meta">
-                    <Badge className={confidenceVariant(assertion.confidence)}>
-                      {confidenceLabel(
-                        assertion.confidence as keyof typeof ASSERTION_CONFIDENCE,
-                      )}
-                    </Badge>
-                    <span className="assertion-source">
-                      {assertion.source.title}
-                    </span>
-                    {assertion.citation && (
-                      <span className="assertion-citation">
-                        {messages.sources.citationLocation} :{" "}
-                        {assertion.citation.location}
-                      </span>
+              {items.map((assertion) => {
+                const isRedundantName =
+                  assertion.predicate === ASSERTION_PREDICATES.NAME &&
+                  assertion.value === subjectName;
+                return (
+                  <li key={assertion.id} className="assertion-item">
+                    {!isRedundantName && (
+                      <div className="assertion-value">{assertion.value}</div>
                     )}
-                  </div>
-                  {assertion.notes && (
-                    <p className="assertion-notes">{assertion.notes}</p>
-                  )}
-                </li>
-              ))}
+                    <div className="assertion-meta">
+                      <Badge className={confidenceVariant(assertion.confidence)}>
+                        {confidenceLabel(
+                          assertion.confidence as keyof typeof ASSERTION_CONFIDENCE,
+                        )}
+                      </Badge>
+                      <span className="assertion-source">
+                        {assertion.source.title}
+                      </span>
+                      {assertion.citation && (
+                        <span className="assertion-citation">
+                          {messages.sources.citationLocation} :{" "}
+                          {assertion.citation.location}
+                        </span>
+                      )}
+                    </div>
+                    {assertion.notes && (
+                      <p className="assertion-notes">{assertion.notes}</p>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
-          </Card>
+          </div>
         );
       })}
     </div>

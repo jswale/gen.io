@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  isMediaSensitivity,
   isMediaType,
   isMediaVisibility,
-  MEDIA_SENSITIVITY,
   MEDIA_TYPES,
   MEDIA_VISIBILITY,
   mediaTypeFromMime,
@@ -11,13 +9,11 @@ import {
 } from "./media";
 
 describe("media", () => {
-  it("reconnaît les types, visibilités et sensibilités", () => {
+  it("reconnaît les types et visibilités", () => {
     expect(isMediaType(MEDIA_TYPES.PHOTO)).toBe(true);
     expect(isMediaType("BLOB")).toBe(false);
     expect(isMediaVisibility(MEDIA_VISIBILITY.TREE_MEMBERS)).toBe(true);
     expect(isMediaVisibility("WORLD")).toBe(false);
-    expect(isMediaSensitivity(MEDIA_SENSITIVITY.SENSITIVE)).toBe(true);
-    expect(isMediaSensitivity("TOP")).toBe(false);
   });
 
   it("déduit le type depuis le MIME", () => {

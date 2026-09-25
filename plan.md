@@ -232,7 +232,6 @@ Media
 ├── place?
 ├── description?
 ├── visibility
-├── sensitivity
 └── metadata
 ```
 

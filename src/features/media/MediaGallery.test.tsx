@@ -23,7 +23,7 @@ describe("MediaGallery", () => {
     );
   });
 
-  it("liste les médias avec taille et badge sensible", () => {
+  it("liste les médias avec taille", () => {
     render(
       <MediaGallery
         treeId="t1"
@@ -35,7 +35,6 @@ describe("MediaGallery", () => {
             type: "PHOTO",
             mimeType: "image/jpeg",
             size: 2048,
-            sensitivity: "SENSITIVE",
           },
         ]}
       />,
@@ -43,7 +42,6 @@ describe("MediaGallery", () => {
 
     expect(screen.getByText("photo.jpg")).toBeInTheDocument();
     expect(screen.getByText("2 Ko")).toBeInTheDocument();
-    expect(screen.getByText("Sensible")).toBeInTheDocument();
   });
 
   it("téléverse un fichier via l'API", async () => {
@@ -80,7 +78,6 @@ describe("MediaGallery", () => {
             type: "PHOTO",
             mimeType: "image/jpeg",
             size: 10,
-            sensitivity: "NORMAL",
           },
         ]}
       />,

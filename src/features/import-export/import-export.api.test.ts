@@ -101,6 +101,9 @@ describe("API v1 — import / export", () => {
   });
 
   afterEach(async () => {
+    await prisma.assertion.deleteMany();
+    await prisma.citation.deleteMany();
+    await prisma.source.deleteMany();
     await prisma.import.deleteMany();
     await prisma.change.deleteMany();
     await prisma.membership.deleteMany();
@@ -212,6 +215,46 @@ describe("API v1 — import / export", () => {
       where: { treeId: tree.id, type: "PARENT_CHILD" },
     });
     expect(parentChild).toHaveLength(2);
+  });
+
+  it("confirme l'import en créant les sources et citations du GEDCOM", async () => {
+    const tree = await createTestTree(userId);
+    const gedcomWithSource = `0 HEAD
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SOUR @S1@
+2 PAGE Acte de naissance, vue 12
+2 QUAY 3
+0 @I2@ INDI
+1 NAME Marie /Durand/
+0 @S1@ SOUR
+1 TITL Registre paroissial de Rouen
+1 AUTH Archives départementales
+`;
+
+    const response = await doImport(
+      authed("http://localhost/api/v1/import", {
+        treeId: tree.id,
+        content: gedcomWithSource,
+        confirm: true,
+      }),
+    );
+    expect(response.status).toBe(201);
+    await readConfirmedImport(response);
+
+    const sources = await prisma.source.findMany({ where: { treeId: tree.id } });
+    expect(sources).toHaveLength(1);
+    expect(sources[0].title).toBe("Registre paroissial de Rouen");
+    expect(sources[0].repository).toBe("Archives départementales");
+
+    const citations = await prisma.citation.findMany({ where: { sourceId: sources[0].id } });
+    expect(citations).toHaveLength(1);
+    expect(citations[0].location).toBe("Acte de naissance, vue 12");
+
+    const assertions = await prisma.assertion.findMany({ where: { treeId: tree.id } });
+    expect(assertions).toHaveLength(1);
+    expect(assertions[0].confidence).toBe("HIGH");
+    expect(assertions[0].citationId).toBe(citations[0].id);
   });
 
   it("annule (rollback) un import avec relations sans laisser de relation orpheline", async () => {

@@ -82,10 +82,27 @@ describe("NavBar", () => {
     ).toBeInTheDocument();
   });
 
-  it("affiche l'icône de notification", () => {
+  it("propose un lien vers la page Version dans le menu du compte", async () => {
+    const user = userEvent.setup();
     render(<NavBar user={{ displayName: "Testeur", email: "test@example.com" }} />);
 
-    expect(screen.getByTitle("Notifications")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Testeur" }));
+
+    expect(screen.getByRole("menuitem", { name: "Version" })).toHaveAttribute(
+      "href",
+      "/version",
+    );
+  });
+
+  it("affiche le numéro de version entre parenthèses à côté du lien Version", async () => {
+    const user = userEvent.setup();
+    render(
+      <NavBar user={{ displayName: "Testeur", email: "test@example.com" }} version="0.0.16" />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Testeur" }));
+
+    expect(screen.getByRole("menuitem", { name: /Version/ })).toHaveTextContent("Version(0.0.16)");
   });
 
   it("ferme le menu en cliquant sur Se déconnecter", async () => {
@@ -97,5 +114,31 @@ describe("NavBar", () => {
 
     expect(mockFetch).toHaveBeenCalledWith("/api/v1/auth", { method: "DELETE" });
     expect(screen.queryByRole("menuitem", { name: "Se déconnecter" })).not.toBeInTheDocument();
+  });
+
+  it("orne la marque d'une pousse décorative ignorée par les lecteurs d'écran", () => {
+    render(<NavBar user={{ displayName: "Testeur", email: "test@example.com" }} />);
+
+    const brand = screen.getByRole("link", { name: "Racines" });
+    const sprout = brand.querySelector("svg.nav-brand-sprout");
+    expect(sprout).not.toBeNull();
+    expect(sprout).toHaveAttribute("aria-hidden", "true");
+  });
+});
+describe("NavBar — sans notifications", () => {
+  it("n'affiche ni cloche de notification ni lien vers l'activité", () => {
+    mockFetch.mockClear();
+    render(<NavBar user={{ displayName: "Testeur", email: "test@example.com" }} />);
+
+    expect(screen.queryByTitle("Notifications")).not.toBeInTheDocument();
+    expect(document.querySelector('a[href="/activity"]')).toBeNull();
+    expect(mockFetch).not.toHaveBeenCalledWith("/api/v1/notifications/count");
+  });
+
+  it("compose le titre avec une capitale calligraphique tout en gardant le nom accessible", () => {
+    render(<NavBar user={{ displayName: "Testeur", email: "test@example.com" }} />);
+
+    expect(document.querySelector(".nav-brand-initial")).toHaveTextContent("R");
+    expect(screen.getByRole("link", { name: "Racines" })).toBeInTheDocument();
   });
 });

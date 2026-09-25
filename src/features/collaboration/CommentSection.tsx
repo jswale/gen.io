@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { MessageCircle } from "lucide-react";
 import { messages } from "@/i18n/messages";
 import { TextField } from "@/features/ui/TextField";
 import { Button } from "@/features/ui/Button";
@@ -51,8 +52,11 @@ export function CommentSection({
   }
 
   return (
-    <Card data-testid="comment-section">
-      <h3 className="card-title">{messages.collaboration.commentsTitle}</h3>
+    <Card padded data-testid="comment-section">
+      <h3 className="person-summary-card-title">
+        <MessageCircle aria-hidden="true" />
+        {messages.collaboration.commentsTitle}
+      </h3>
       {items.length === 0 ? (
         <p className="empty-state">{messages.collaboration.commentsEmpty}</p>
       ) : (

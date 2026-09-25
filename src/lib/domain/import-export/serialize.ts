@@ -94,8 +94,8 @@ export function gedcomRoundTrip(parsed: GedcomParsed): { content: string; warnin
       givenNames: p.givenNames,
       surnameParts: p.surnameParts,
       displayForm: `${p.givenNames.join(" ")} ${p.surnameParts.join(" ")}`.trim(),
-      birthYear: p.birthYear,
-      deathYear: p.deathYear,
+      birthYear: p.birthDate?.year,
+      deathYear: p.deathDate?.year,
       treeIds: [],
     })),
   });

@@ -51,12 +51,12 @@ export function TreeMoreMenu({
         <div className="nav-user-dropdown" role="menu">
           {canManageMembers && (
             <Link
-              href={`${base}/members`}
+              href={`${base}/admin`}
               role="menuitem"
               className="nav-user-item"
               onClick={() => setOpen(false)}
             >
-              {t.members.title}
+              {t.trees.adminTitle}
             </Link>
           )}
           <Link

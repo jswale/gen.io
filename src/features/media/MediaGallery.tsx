@@ -2,10 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { X } from "lucide-react";
 import { messages } from "@/i18n/messages";
 import { Button } from "@/features/ui/Button";
 import { Card } from "@/features/ui/Card";
-import { Badge } from "@/features/ui/Badge";
 import { EmptyState } from "@/features/ui/EmptyState";
 
 type Status = "idle" | "success" | "error";
@@ -17,7 +17,6 @@ export type MediaItem = {
   mimeType: string;
   size: number;
   title?: string;
-  sensitivity: string;
 };
 
 type FilterKey = "all" | "photos" | "documents" | "archives";
@@ -134,6 +133,14 @@ export function MediaGallery({
           <ul className="media-grid">
             {filtered.map((media) => (
               <li key={media.id} className="media-item">
+                <button
+                  type="button"
+                  className="media-delete"
+                  onClick={() => handleDelete(media.id)}
+                  aria-label={`${messages.media.delete} : ${media.filename}`}
+                >
+                  <X size={14} aria-hidden="true" />
+                </button>
                 <a
                   className="media-thumb"
                   href={`/api/v1/media/${media.id}`}
@@ -148,17 +155,6 @@ export function MediaGallery({
                   </span>
                   <span className="list-item-meta">{formatSize(media.size)}</span>
                 </div>
-                {media.sensitivity === "SENSITIVE" && (
-                  <Badge>{messages.media.sensitive}</Badge>
-                )}
-                <button
-                  type="button"
-                  className="media-delete"
-                  onClick={() => handleDelete(media.id)}
-                  aria-label={`${messages.media.delete} : ${media.filename}`}
-                >
-                  {messages.media.delete}
-                </button>
               </li>
             ))}
           </ul>

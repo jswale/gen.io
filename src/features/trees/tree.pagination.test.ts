@@ -108,4 +108,86 @@ describe("API v1 — arbre paginé", () => {
     );
     expect(response.status).toBe(401);
   });
+
+  it("recherche dans toutes les personnes de l'arbre, au-delà de la première page", async () => {
+    const tree = await createTestTree(userId);
+    // 60 personnes : « Éloïse Dupré » est créée en premier, donc hors de la
+    // première page (tri par date de création décroissante).
+    const names = [["Éloïse", "Dupré"], ...Array.from({ length: 59 }, (_, i) => [`P${i}`, "Test"])];
+    for (const [i, [given, surname]] of names.entries()) {
+      await prisma.person.create({
+        data: {
+          name: { givenNames: [given], surnameParts: [surname] },
+          slug: `s${i}-${Date.now()}`,
+          memberships: { create: [{ treeId: tree.id, createdAt: new Date(2000, 0, 1, 0, 0, i) }] },
+        },
+      });
+    }
+
+    const fetchPage = async (query: string) => {
+      const response = await GET(
+        new NextRequest(
+          `http://localhost/api/v1/trees/${tree.id}/persons?take=50&q=${encodeURIComponent(query)}`,
+          { headers: { Cookie: `genio_session=${token}` } },
+        ),
+        { params: Promise.resolve({ id: tree.id }) },
+      );
+      expect(response.status).toBe(200);
+      return (await response.json()) as {
+        persons: { name: { displayForm: string } }[];
+        hasMore: boolean;
+      };
+    };
+
+    // Sans accents ni casse, mots dans le désordre.
+    const body = await fetchPage("dupre eloise");
+    expect(body.persons.map((p) => p.name.displayForm)).toEqual(["Éloïse Dupré"]);
+    expect(body.hasMore).toBe(false);
+
+    const none = await fetchPage("introuvable");
+    expect(none.persons).toHaveLength(0);
+  });
+
+  it("pagine les résultats d'une recherche", async () => {
+    const tree = await createTestTree(userId);
+    for (let i = 0; i < 5; i += 1) {
+      await prisma.person.create({
+        data: {
+          name: { givenNames: [`M${i}`], surnameParts: ["Martin"] },
+          slug: `m${i}-${Date.now()}`,
+          memberships: { create: [{ treeId: tree.id, createdAt: new Date(2000, 0, 1, 0, 0, i) }] },
+        },
+      });
+      await prisma.person.create({
+        data: {
+          name: { givenNames: [`D${i}`], surnameParts: ["Durand"] },
+          slug: `d${i}-${Date.now()}`,
+          memberships: { create: [{ treeId: tree.id, createdAt: new Date(2000, 0, 1, 0, 1, i) }] },
+        },
+      });
+    }
+
+    const seen: string[] = [];
+    let cursor: string | null = null;
+    let iterations = 0;
+    do {
+      const url = `http://localhost/api/v1/trees/${tree.id}/persons?take=2&q=martin${
+        cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""
+      }`;
+      const response = await GET(
+        new NextRequest(url, { headers: { Cookie: `genio_session=${token}` } }),
+        { params: Promise.resolve({ id: tree.id }) },
+      );
+      const body = (await response.json()) as {
+        persons: { name: { displayForm: string } }[];
+        nextCursor: string | null;
+      };
+      body.persons.forEach((p) => seen.push(p.name.displayForm));
+      cursor = body.nextCursor;
+      iterations += 1;
+    } while (cursor !== null && iterations < 10);
+
+    expect(seen).toHaveLength(5);
+    expect(seen.every((name) => name.endsWith("Martin"))).toBe(true);
+  });
 });

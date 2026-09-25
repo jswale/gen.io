@@ -44,7 +44,6 @@ test("le shell de navigation est rendu avec les cinq entrées", async ({
     "Arbres",
     "Recherche",
     "Sources",
-    "Activité",
     "Paramètres",
   ]) {
     await expect(page.getByRole("link", { name: label, exact: true })).toBeVisible();

@@ -132,7 +132,9 @@ describe("PersonChronology", () => {
     const triggers = screen.getAllByRole("button", {
       name: `+ ${messages.events.addContentAction}`,
     });
-    await user.click(triggers[1]);
+    // Ordre chronologique : naissance (1928), mariage (sans date, juste
+    // avant le décès), décès (2004) — index 2.
+    await user.click(triggers[2]);
 
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(screen.getByLabelText(messages.events.linkedEventLabel)).toHaveValue("event-death");
@@ -380,7 +382,9 @@ describe("PersonChronology", () => {
     );
 
     const editButtons = screen.getAllByRole("button", { name: messages.events.editFactAction });
-    await user.click(editButtons[1]); // event-death : 2004
+    // Ordre chronologique : naissance (1928), mariage (sans date, juste
+    // avant le décès), décès (2004) — index 2.
+    await user.click(editButtons[2]); // event-death : 2004
 
     expect(screen.getByText(messages.events.editFactModalTitle)).toBeInTheDocument();
     expect(screen.getByLabelText(messages.events.factTypeLabel)).toHaveValue(messages.events.typeDeath);
@@ -395,7 +399,7 @@ describe("PersonChronology", () => {
         subjectId: "person-1",
         type: EVENT_TYPES.BIRTH,
         date: { start: { year: 1928 } },
-        place: { id: "place-1", name: "Lagny" },
+        place: { id: "place-1", name: "Lagny", normalizedName: null },
         photos: [],
         documents: [],
         sources: [],

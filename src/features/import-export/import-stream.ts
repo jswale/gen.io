@@ -1,7 +1,15 @@
+export type ImportUnhandled = {
+  context: string;
+  tag: string;
+  count: number;
+  example?: string;
+};
+
 export type ImportResult = {
   id: string;
   created: number;
   skippedDuplicates: number;
+  unhandled?: ImportUnhandled[];
 };
 
 /**

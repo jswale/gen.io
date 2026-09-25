@@ -24,12 +24,13 @@ export default async function ComptePage() {
   const t = getMessages(locale);
 
   return (
-    <section>
+    <section className="account-page">
       <header className="page-header">
         <h1 className="page-title">{t.account.title}</h1>
         <p className="page-subtitle">{t.account.subtitle}</p>
       </header>
       <AccountForm
+        initialEmail={user.email}
         initialDisplayName={user.displayName ?? ""}
         initialAvatarUrl={user.avatarUrl ?? null}
         initialLanguage={user.language === "en" ? "en" : "fr"}

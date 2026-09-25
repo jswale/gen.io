@@ -5,23 +5,10 @@ import { useRouter } from "next/navigation";
 import { useMessages } from "@/i18n/locale-context";
 import { Button } from "@/features/ui/Button";
 import { TextField } from "@/features/ui/TextField";
-import { readImportStream } from "@/features/import-export/import-stream";
+import { readImportStream, type ImportUnhandled } from "@/features/import-export/import-stream";
+import { decodeGedcomText } from "@/features/import-export/gedcom-file";
 
 type Status = "idle" | "importing" | "created" | "error";
-
-/**
- * Décode un fichier GEDCOM en respectant son charset déclaré (ligne `1 CHAR`)
- * plutôt que de supposer l'UTF-8. La plupart des exports (MyHeritage,
- * Geneanet…) déclarent `ANSI` — le codepage Windows-1252, un encodage 8 bits
- * — décoder ses octets accentués en UTF-8 les corrompt en « � » (voir le même
- * correctif appliqué à `scripts/sample-lib.cjs`, script d'import CLI).
- */
-function decodeGedcomText(buffer: ArrayBuffer): string {
-  const header = new TextDecoder("ascii").decode(buffer.slice(0, 2000));
-  const charset = /^\s*1\s+CHAR\s+(\S+)/im.exec(header)?.[1]?.toUpperCase();
-  const encoding = charset === "UTF-8" || charset === "UNICODE" ? "utf-8" : "windows-1252";
-  return new TextDecoder(encoding).decode(buffer);
-}
 
 /** Import GEDCOM en popup : crée toujours un nouvel arbre (pas de fusion
  * dans un arbre existant) et accepte le fichier par sélection ou par
@@ -38,6 +25,8 @@ export function GedcomImport({ onClose }: { onClose: () => void }) {
   const [status, setStatus] = useState<Status>("idle");
   const [isDragging, setIsDragging] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [unhandled, setUnhandled] = useState<ImportUnhandled[] | null>(null);
+  const [targetTree, setTargetTree] = useState<{ id: string; slug: string } | null>(null);
 
   function processFile(file: File) {
     setFileName(file.name);
@@ -81,16 +70,31 @@ export function GedcomImport({ onClose }: { onClose: () => void }) {
         body: JSON.stringify({ treeId, content, confirm: true }),
       });
       if (!response.ok) throw new Error("confirm-failed");
-      await readImportStream(response, (done, total) => setProgress({ done, total }));
+      const result = await readImportStream(response, (done, total) => setProgress({ done, total }));
       setStatus("created");
-      onClose();
       router.refresh();
-      // Les pages d'arbre sont adressées par slug (`/trees/[slug]`), pas par
-      // id — pousser l'id menait à un 404 juste après un import réussi.
-      router.push(`/trees/${treeSlug}`);
+      if (result?.unhandled && result.unhandled.length > 0) {
+        // Des éléments du fichier n'ont pas pu être importés (sources,
+        // médias…) : on garde la popup ouverte pour les signaler plutôt que
+        // de rediriger aussitôt vers le nouvel arbre, ce qui les rendrait
+        // invisibles à l'utilisateur.
+        setUnhandled(result.unhandled);
+        setTargetTree({ id: treeId, slug: treeSlug });
+      } else {
+        onClose();
+        // Les pages d'arbre sont adressées par slug (`/trees/[slug]`), pas
+        // par id — pousser l'id menait à un 404 juste après un import réussi.
+        router.push(`/trees/${treeSlug}`);
+      }
     } catch {
       setStatus("error");
     }
+  }
+
+  function handleGoToTree() {
+    if (!targetTree) return;
+    onClose();
+    router.push(`/trees/${targetTree.slug}`);
   }
 
   async function createTargetTree(): Promise<{ id: string; slug: string }> {
@@ -198,6 +202,24 @@ export function GedcomImport({ onClose }: { onClose: () => void }) {
           <p role="alert" className="status-msg status-error">
             {t.importExport.importError}
           </p>
+        )}
+
+        {status === "created" && unhandled && unhandled.length > 0 && (
+          <div data-testid="gedcom-unhandled" className="gedcom-unhandled">
+            <p className="section-title-inline">{t.importExport.unhandledTitle}</p>
+            <p className="list-item-meta">{t.importExport.unhandledIntro}</p>
+            <ul className="list-clean">
+              {unhandled.map((item, index) => (
+                <li key={index}>
+                  {t.importExport.unhandledItem
+                    .replace("{context}", item.context)
+                    .replace("{tag}", item.tag)
+                    .replace("{count}", String(item.count))}
+                </li>
+              ))}
+            </ul>
+            <Button onClick={handleGoToTree}>{t.importExport.goToTree}</Button>
+          </div>
         )}
       </div>
     </div>

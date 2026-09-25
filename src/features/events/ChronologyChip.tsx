@@ -19,6 +19,7 @@ export function ChronologyChip({
   storyTitle,
   storyBody,
   canEdit,
+  tooltip,
 }: {
   kind: ChipKind;
   id: string;
@@ -28,6 +29,9 @@ export function ChronologyChip({
   storyTitle?: string;
   storyBody?: string;
   canEdit: boolean;
+  /** Texte complet affiché au survol, quand `text` est une forme condensée
+   * (ex. le nom d'un lieu simplifié « ville, pays »). */
+  tooltip?: string;
 }) {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -110,7 +114,9 @@ export function ChronologyChip({
           <p>{storyBody}</p>
         </details>
       ) : (
-        <span className="person-chronology-chip">{chipContent}</span>
+        <span className="person-chronology-chip" title={tooltip}>
+          {chipContent}
+        </span>
       )}
 
       {canEdit && (

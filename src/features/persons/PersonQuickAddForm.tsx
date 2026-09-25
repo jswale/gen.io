@@ -8,6 +8,8 @@
 // gère ni son état ni l'appel réseau, laissés à l'appelant (chaque flux a un
 // libellé et un comportement de soumission différents).
 
+import { ChevronDown, Mars, User, Venus, VenusAndMars } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useMessages } from "@/i18n/locale-context";
 import { LIFE_STATUSES } from "@/lib/domain/persons/life-status";
 import { DateValueField } from "@/features/ui/DateValueField";
@@ -87,16 +89,58 @@ export function PersonQuickAddForm({
   value,
   onChange,
   disabled = false,
+  childLabels = false,
 }: {
   value: PersonQuickAddValue;
   onChange: (next: PersonQuickAddValue) => void;
   disabled?: boolean;
+  /** Utilise les libellés « Garçon »/« Fille » plutôt que « Homme »/« Femme »
+   * pour les icônes de genre — passé à `true` par `PersonPopup` uniquement
+   * pour le flux d'ajout d'enfant. */
+  childLabels?: boolean;
 }) {
   const t = useMessages();
+  const [genderMenuOpen, setGenderMenuOpen] = useState(false);
+  const genderMenuRef = useRef<HTMLDivElement>(null);
 
   function updateField(field: keyof PersonQuickAddValue, fieldValue: string) {
     onChange({ ...value, [field]: fieldValue });
   }
+
+  useEffect(() => {
+    if (!genderMenuOpen) return;
+    function handleClickOutside(e: MouseEvent) {
+      if (genderMenuRef.current && !genderMenuRef.current.contains(e.target as Node)) {
+        setGenderMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [genderMenuOpen]);
+
+  const genderOptions = [
+    { value: "UNKNOWN", icon: User, label: t.treeNew.genderUnknown, colorClass: "gender-icon-unknown" },
+    {
+      value: "MALE",
+      icon: Mars,
+      label: childLabels ? t.treeNew.genderMaleChild : t.treeNew.genderMale,
+      colorClass: "gender-icon-male",
+    },
+    {
+      value: "FEMALE",
+      icon: Venus,
+      label: childLabels ? t.treeNew.genderFemaleChild : t.treeNew.genderFemale,
+      colorClass: "gender-icon-female",
+    },
+    {
+      value: "NONBINARY",
+      icon: VenusAndMars,
+      label: t.treeNew.genderNonbinary,
+      colorClass: "gender-icon-nonbinary",
+    },
+  ] as const;
+
+  const selectedGender = genderOptions.find((o) => o.value === value.gender) ?? genderOptions[0];
 
   return (
     <div className="person-quick-add-form">
@@ -154,19 +198,51 @@ export function PersonQuickAddForm({
 
       <div className="form-row">
         <div className="field">
-          <label className="field-label">{t.treeNew.genderLabel}</label>
-          <select
-            className="input"
-            data-testid="quick-add-gender"
-            value={value.gender}
-            onChange={(e) => updateField("gender", e.target.value)}
-            disabled={disabled}
-          >
-            <option value="UNKNOWN">{t.treeNew.genderUnknown}</option>
-            <option value="MALE">{t.treeNew.genderMale}</option>
-            <option value="FEMALE">{t.treeNew.genderFemale}</option>
-            <option value="NONBINARY">{t.treeNew.genderNonbinary}</option>
-          </select>
+          <label className="field-label" id="quick-add-gender-label">
+            {t.treeNew.genderLabel}
+          </label>
+          <div className="gender-dropdown" ref={genderMenuRef}>
+            <button
+              type="button"
+              className={`input gender-dropdown-trigger ${selectedGender.colorClass}`}
+              aria-haspopup="listbox"
+              aria-expanded={genderMenuOpen}
+              aria-labelledby="quick-add-gender-label"
+              data-testid="quick-add-gender"
+              onClick={() => setGenderMenuOpen((open) => !open)}
+              disabled={disabled}
+            >
+              <selectedGender.icon aria-hidden="true" size={18} />
+              <span className="gender-dropdown-trigger-label">{selectedGender.label}</span>
+              <ChevronDown aria-hidden="true" size={16} className="gender-dropdown-chevron" />
+            </button>
+            {genderMenuOpen && (
+              <ul
+                className="gender-dropdown-menu"
+                role="listbox"
+                aria-labelledby="quick-add-gender-label"
+              >
+                {genderOptions.map(({ value: optionValue, icon: Icon, label, colorClass }) => (
+                  <li key={optionValue}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={value.gender === optionValue}
+                      className={`gender-dropdown-option ${colorClass}${value.gender === optionValue ? " gender-dropdown-option-selected" : ""}`}
+                      data-testid={`quick-add-gender-${optionValue.toLowerCase()}`}
+                      onClick={() => {
+                        updateField("gender", optionValue);
+                        setGenderMenuOpen(false);
+                      }}
+                    >
+                      <Icon aria-hidden="true" size={18} />
+                      <span>{label}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
 
         <div className="field">

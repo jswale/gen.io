@@ -79,4 +79,61 @@ describe("PaginatedPersonList", () => {
     });
     expect(screen.getByText("2 personnes affichées")).toBeInTheDocument();
   });
+
+  it("interroge l'API avec la recherche pour couvrir toutes les personnes de l'arbre", async () => {
+    const fetchMock = vi.fn().mockImplementation(async (url: string) => ({
+      ok: true,
+      json: async () =>
+        url.includes("q=")
+          ? {
+              persons: [{ id: "p99", slug: "zoe-lambert", name: { displayForm: "Zoé Lambert" } }],
+              nextCursor: null,
+              hasMore: false,
+            }
+          : {
+              persons: [{ id: "p1", slug: "a", name: { displayForm: "Alice" } }],
+              nextCursor: "k2",
+              hasMore: true,
+            },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const user = userEvent.setup();
+    render(<PaginatedPersonList treeId="t1" refreshKey={1} totalCount={60} />);
+    await waitFor(() => expect(screen.getByText("Alice")).toBeInTheDocument());
+
+    // « Zoé Lambert » n'est pas dans la page chargée : elle doit venir du serveur.
+    await user.type(screen.getByRole("searchbox"), "zoe");
+
+    await waitFor(() => expect(screen.getByText("Zoé Lambert")).toBeInTheDocument());
+    expect(screen.queryByText("Alice")).not.toBeInTheDocument();
+    const searchCalls = fetchMock.mock.calls.filter(([url]) => String(url).includes("q="));
+    expect(searchCalls.at(-1)?.[0]).toBe("/api/v1/trees/t1/persons?take=50&q=zoe");
+  });
+
+  it("affiche un message quand la recherche ne trouve personne", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(async (url: string) => ({
+        ok: true,
+        json: async () =>
+          url.includes("q=")
+            ? { persons: [], nextCursor: null, hasMore: false }
+            : {
+                persons: [{ id: "p1", slug: "a", name: { displayForm: "Alice" } }],
+                nextCursor: null,
+                hasMore: false,
+              },
+      })),
+    );
+
+    const user = userEvent.setup();
+    render(<PaginatedPersonList treeId="t1" refreshKey={1} totalCount={1} />);
+    await waitFor(() => expect(screen.getByText("Alice")).toBeInTheDocument());
+
+    await user.type(screen.getByRole("searchbox"), "xyz");
+
+    await waitFor(() => expect(screen.getByTestId("no-search-results")).toBeInTheDocument());
+    expect(screen.getByRole("searchbox")).toHaveValue("xyz");
+  });
 });

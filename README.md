@@ -20,6 +20,14 @@ npm run test:e2e   # Playwright : E2E + rendu (port 3100)
 npx prisma migrate dev  # migrations après évolution du schéma
 ```
 
+## Lancer en local avec Docker
+
+```bash
+docker compose up --build
+```
+
+L'application est disponible sur http://localhost:3100. Les migrations Prisma sont appliquées au démarrage ; la base SQLite et les médias sont conservés dans le volume Docker `gen-data`. Pour repartir de zéro : `docker compose down -v`. Pour charger l'arbre d'exemple : `docker compose exec app npm run seed`.
+
 ## Règles de travail
 
 - Le code doit être testé au maximum : chaque itération livrée s'accompagne de ses tests.

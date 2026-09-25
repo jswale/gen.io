@@ -89,6 +89,7 @@ model Tree {
   comments      Comment[]
   activities    Activity[]
   notifications Notification[]
+  gedcomMergeSessions GedcomImportSession[]
 }
 
 // Une personne généalogique, indépendante du compte utilisateur.
@@ -169,6 +170,31 @@ model Place {
   name          String
   type          String // COUNTRY | REGION | DEPARTMENT | CITY | PARISH | VILLAGE | HAMLET | ADDRESS | OTHER
   parentPlaceId String?
+  // Géocodées en tâche de fond (voir `lib/domain/places/scan-places.ts`) :
+  // `scanned` passe à `false` à la création (et devra être remis à `false`
+  // par tout traitement futur qui modifierait `name`), et repasse à `true`
+  // une fois la tentative de géocodage effectuée — que le lieu ait été
+  // localisé ou non, pour ne pas le retenter en boucle. `latitude`/
+  // `longitude` restent `null` tant que non scanné, ou si le géocodage
+  // n'a trouvé aucun résultat.
+  latitude      Float?
+  longitude     Float?
+  // Code pays ISO 3166-1 alpha-2 (ex. « FR ») renvoyé par Nominatim lors du
+  // géocodage — sert à afficher le drapeau du pays sur la fiche personne.
+  countryCode   String?
+  // Adresse reconstruite par Nominatim (`display_name`) lors du géocodage —
+  // proposée dans l'UI comme renommage suggéré pour normaliser des saisies
+  // hétérogènes (« Bemay - France », « Beaumont sur oise »…) sans jamais
+  // modifier `name` automatiquement. `null` tant que non scanné ; laissée
+  // telle quelle même une fois `name` aligné dessus par l'utilisateur (les
+  // deux deviennent alors identiques, ce qui masque naturellement la
+  // suggestion côté UI).
+  normalizedName String?
+  // L'utilisateur a explicitement rejeté la suggestion de renommage
+  // ci-dessus (bouton « Ignorer ») : ne plus la proposer, même si un futur
+  // re-scan renvoie à nouveau le même `normalizedName`.
+  normalizedNameDismissed Boolean @default(false)
+  scanned       Boolean  @default(false)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -178,6 +204,7 @@ model Place {
   events      Event[]
 
   @@index([treeId])
+  @@index([scanned])
 }
 
 // Un événement (naissance, mariage, décès…) rattaché à un arbre (itération 3).
@@ -320,7 +347,6 @@ model Media {
   storageReference String
   title            String?
   visibility       String   @default("TREE_MEMBERS") // PRIVATE | TREE_MEMBERS | PUBLIC
-  sensitivity      String   @default("NORMAL") // NORMAL | SENSITIVE
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
@@ -366,6 +392,29 @@ model Import {
   status           String   @default("CONFIRMED") // PREVIEW | CONFIRMED | ROLLED_BACK
   createdPersonIds Json? // ids des personnes créées (pour le rollback)
   createdAt        DateTime @default(now())
+
+  tree Tree @relation(fields: [treeId], references: [id], onDelete: Cascade)
+
+  @@index([treeId])
+}
+
+// Une session de fusion GEDCOM (import GEDCOM comparé et fusionné dans un
+// arbre déjà peuplé, plutôt qu'importé tel quel — voir `Import` ci-dessus
+// pour l'import direct). `parsed` conserve le résultat du parsing GEDCOM
+// (persons/families) pour que la validation (écran 2) puisse créer les
+// nouvelles personnes sans re-parser le fichier ; `diff` porte le
+// rapprochement déjà calculé (fiches à vérifier, nouvelles personnes,
+// compteur d'identiques) tel qu'affiché à l'écran.
+model GedcomImportSession {
+  id        String    @id @default(cuid())
+  treeId    String
+  fileName  String
+  status    String    @default("PENDING") // PENDING | APPLIED | CANCELLED
+  createdBy String
+  parsed    Json
+  diff      Json
+  createdAt DateTime  @default(now())
+  appliedAt DateTime?
 
   tree Tree @relation(fields: [treeId], references: [id], onDelete: Cascade)
 

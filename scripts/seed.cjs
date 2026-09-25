@@ -339,7 +339,6 @@ async function main() {
       checksum: photo1.checksum,
       storageReference: photo1.storageReference,
       title: "Victor et Madeleine",
-      sensitivity: "NORMAL",
     },
   });
   await prisma.media.create({
@@ -353,7 +352,6 @@ async function main() {
       checksum: photo2.checksum,
       storageReference: photo2.storageReference,
       title: "Marcel et Huguette",
-      sensitivity: "NORMAL",
     },
   });
   await prisma.media.create({
@@ -367,7 +365,6 @@ async function main() {
       checksum: doc.checksum,
       storageReference: doc.storageReference,
       title: "Acte de naissance (copie)",
-      sensitivity: "SENSITIVE",
     },
   });
 

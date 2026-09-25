@@ -45,6 +45,16 @@ function dateTextOf(range?: DateRange): string {
   return formatDateValueForInput(range?.start ?? range?.end);
 }
 
+/** Initiales (prénom + nom) affichées dans l'avatar du popup quand la
+ * personne n'a pas de photo — reprend `displayForm` en dernier recours si
+ * les tableaux de nom sont vides. */
+function initialsOf(person: GenealogyPerson): string {
+  const first = person.givenNames?.[0]?.[0];
+  const last = person.surnameParts?.[0]?.[0];
+  const initials = [first, last].filter(Boolean).join("");
+  return (initials || person.displayForm.slice(0, 2)).toUpperCase();
+}
+
 type CreatedPersonPayload = {
   id: string;
   slug: string;
@@ -85,10 +95,15 @@ const ADD_LABELS: Record<AddMode, string> = {
   sibling: messages.trees.genealogyAddSibling,
 };
 
-function defaultValueFor(mode: AddMode): PersonQuickAddValue {
+/** `genderHint` présélectionne le genre pour les modes qui n'en portent pas
+ * intrinsèquement (`child`/`sibling`) — voir les cases fils/fille et
+ * frère/sœur de `GenealogyPersonPanel.AddRelationOverlay`, qui partagent
+ * respectivement ces deux modes plutôt que d'en introduire de nouveaux. */
+function defaultValueFor(mode: AddMode, genderHint?: "MALE" | "FEMALE"): PersonQuickAddValue {
   const value = emptyPersonQuickAddValue();
   if (mode === "father") return { ...value, gender: "MALE" };
   if (mode === "mother") return { ...value, gender: "FEMALE" };
+  if (genderHint) return { ...value, gender: genderHint };
   return value;
 }
 
@@ -194,6 +209,7 @@ export function PersonPopup({
   canAddSibling,
   activeSpouseId,
   initialMode,
+  initialGender,
   onClose,
   onAdded,
   onEdited,
@@ -211,6 +227,12 @@ export function PersonPopup({
    * (voir `AddRelationButton`), qui choisit déjà le type avant d'ouvrir ce
    * popup — l'aperçu détail y serait redondant. */
   initialMode?: AddMode;
+  /** Genre présélectionné du formulaire d'ajout ouvert via `initialMode` —
+   * seul cas où `mode` seul ne suffit pas à déterminer le genre par défaut
+   * (voir `defaultValueFor`) : les cases fils/fille et frère/sœur de
+   * `GenealogyPersonPanel.AddRelationOverlay` partagent respectivement les
+   * modes `child`/`sibling`. */
+  initialGender?: "MALE" | "FEMALE";
   /** Conjoint actuellement affiché à côté de `person` (voir
    * `GenealogyTreeLoader.findActiveSpouseId`) : transmis explicitement à
    * l'ajout d'enfant pour qu'il soit relié aux DEUX parents sans ambiguïté,
@@ -242,7 +264,7 @@ export function PersonPopup({
   const [detail, setDetail] = useState<PersonDetail | null>(null);
   const [mode, setMode] = useState<Mode>(initialMode ?? "detail");
   const [draft, setDraft] = useState<PersonQuickAddValue>(
-    initialMode ? defaultValueFor(initialMode) : emptyPersonQuickAddValue(),
+    initialMode ? defaultValueFor(initialMode, initialGender) : emptyPersonQuickAddValue(),
   );
   const [status, setStatus] = useState<"idle" | "saving" | "error">("idle");
   const [centerStatus, setCenterStatus] = useState<"idle" | "saving" | "error">("idle");
@@ -423,6 +445,13 @@ export function PersonPopup({
   }
 
   const Icon = person.gender === "MALE" ? Mars : person.gender === "FEMALE" ? Venus : User;
+  const sexClass =
+    person.gender === "MALE"
+      ? "person-popup-avatar-male"
+      : person.gender === "FEMALE"
+        ? "person-popup-avatar-female"
+        : "";
+  const initials = initialsOf(person);
 
   return (
     <div
@@ -439,102 +468,110 @@ export function PersonPopup({
         aria-labelledby={titleId}
         data-testid="person-popup"
       >
-        {mode === "detail" && (
+        {mode !== "detail" && (
+          <button
+            type="button"
+            className="person-popup-close person-popup-close-standalone"
+            aria-label={t.trees.genealogyClosePopup}
+            data-testid="person-popup-close"
+            onClick={onClose}
+          >
+            <X aria-hidden="true" size={18} />
+          </button>
+        )}
+        {mode === "detail" ? (
           <>
-            <button
-              type="button"
-              className={`person-popup-center-star${isCenter ? " person-popup-center-star-active" : ""}`}
-              onClick={handleSetCenter}
-              disabled={isCenter || centerStatus === "saving"}
-              title={isCenter ? t.persons.isRootPerson : t.persons.setAsRootPerson}
-              aria-label={isCenter ? t.persons.isRootPerson : t.persons.setAsRootPerson}
-              aria-pressed={isCenter}
-              data-testid="person-popup-set-center"
-            >
-              <Star aria-hidden="true" size={18} fill={isCenter ? "currentColor" : "none"} />
-            </button>
+            <div className="person-popup-header">
+              <span className={`person-popup-avatar ${sexClass}`}>
+                {detail?.photoMediaId ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={`/api/v1/media/${detail.photoMediaId}`} alt="" />
+                ) : (
+                  initials || <Icon aria-hidden="true" size={20} />
+                )}
+              </span>
+              <div className="person-popup-identity">
+                <h3 id={titleId} className="card-title person-popup-name">
+                  {person.displayForm}
+                </h3>
+                <p className="person-popup-status" data-testid="person-popup-death">
+                  <span className="person-popup-status-dot" aria-hidden="true" />
+                  {detail === null ? "" : detail.living ? t.trees.genealogyAlive : t.trees.genealogyDeathLabel}
+                </p>
+              </div>
+              <div className="person-popup-header-actions">
+                <button
+                  type="button"
+                  className={`person-popup-icon-btn${isCenter ? " person-popup-icon-btn-active" : ""}`}
+                  onClick={handleSetCenter}
+                  disabled={isCenter || centerStatus === "saving"}
+                  title={isCenter ? t.persons.isRootPerson : t.persons.setAsRootPerson}
+                  aria-label={isCenter ? t.persons.isRootPerson : t.persons.setAsRootPerson}
+                  aria-pressed={isCenter}
+                  data-testid="person-popup-set-center"
+                >
+                  <Star aria-hidden="true" size={16} fill={isCenter ? "currentColor" : "none"} />
+                </button>
+                {onSwitchPivot && !isCenter && (
+                  <button
+                    type="button"
+                    className="person-popup-icon-btn"
+                    onClick={() => onSwitchPivot(person.id)}
+                    title={messages.genealogyV3.showTreeOf}
+                    aria-label={messages.genealogyV3.showTreeOf}
+                    data-testid="person-popup-switch-pivot"
+                  >
+                    <MoveUpRight aria-hidden="true" size={16} />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="person-popup-icon-btn"
+                  aria-label={t.trees.genealogyClosePopup}
+                  data-testid="person-popup-close"
+                  onClick={onClose}
+                >
+                  <X aria-hidden="true" size={16} />
+                </button>
+              </div>
+            </div>
             {centerStatus === "error" && (
               <p role="alert" className="status-msg status-error person-popup-center-error">
                 {t.persons.setAsRootPersonError}
               </p>
             )}
-            {onSwitchPivot && !isCenter && (
-              <button
-                type="button"
-                className="person-popup-switch-pivot"
-                onClick={() => onSwitchPivot(person.id)}
-                title={messages.genealogyV3.showTreeOf}
-                aria-label={messages.genealogyV3.showTreeOf}
-                data-testid="person-popup-switch-pivot"
-                style={{
-                  position: "absolute",
-                  top: 12,
-                  left: 44,
-                  border: "1px solid currentColor",
-                  borderRadius: 999,
-                  background: "transparent",
-                  width: 28,
-                  height: 28,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  cursor: "pointer",
-                }}
-              >
-                <MoveUpRight aria-hidden="true" size={16} />
-              </button>
-            )}
-          </>
-        )}
-        <button
-          type="button"
-          className="person-popup-close"
-          aria-label={t.trees.genealogyClosePopup}
-          data-testid="person-popup-close"
-          onClick={onClose}
-        >
-          <X aria-hidden="true" size={18} />
-        </button>
-        {mode === "detail" ? (
-          <>
-            <div className="person-popup-header">
-              <span className="person-popup-photo">
-                {detail?.photoMediaId ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={`/api/v1/media/${detail.photoMediaId}`} alt="" />
-                ) : (
-                  <Icon aria-hidden="true" size={32} />
-                )}
-              </span>
-              <h3 id={titleId} className="card-title person-popup-name">
-                {person.displayForm}
-              </h3>
-            </div>
 
-            {detail?.birth && (detail.birth.date || detail.birth.place) && (
-              <p className="person-popup-line" data-testid="person-popup-birth">
-                {t.trees.genealogyBirthLabel}
-                {" : "}
-                {[
-                  detail.birth.date ? formatDateRange(detail.birth.date) : null,
-                  detail.birth.place,
-                ]
-                  .filter(Boolean)
-                  .join(", ")}
-              </p>
-            )}
-            <p className="person-popup-line" data-testid="person-popup-death">
-              {detail === null
-                ? ""
-                : detail.living
-                  ? t.trees.genealogyAlive
-                  : `${t.trees.genealogyDeathLabel} : ${[
-                      detail.death?.date ? formatDateRange(detail.death.date) : null,
-                      detail.death?.place,
-                    ]
-                      .filter(Boolean)
-                      .join(", ")}`}
-            </p>
+            {(detail?.birth && (detail.birth.date || detail.birth.place)) ||
+            (!detail?.living && detail?.death && (detail.death.date || detail.death.place)) ? (
+              <div className="person-popup-facts">
+                {detail?.birth && (detail.birth.date || detail.birth.place) && (
+                  <div className="person-popup-fact" data-testid="person-popup-birth">
+                    <span className="person-popup-fact-label">{t.trees.genealogyBirthLabel}</span>
+                    <span>
+                      {[
+                        detail.birth.date ? formatDateRange(detail.birth.date) : null,
+                        detail.birth.place,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </div>
+                )}
+                {!detail?.living && detail?.death && (detail.death.date || detail.death.place) && (
+                  <div className="person-popup-fact">
+                    <span className="person-popup-fact-label">{t.trees.genealogyDeathLabel}</span>
+                    <span>
+                      {[
+                        detail.death.date ? formatDateRange(detail.death.date) : null,
+                        detail.death.place,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </div>
+                )}
+              </div>
+            ) : null}
 
             <div className="person-popup-row">
               <Link
@@ -584,7 +621,12 @@ export function PersonPopup({
             <h3 id={titleId} className="card-title">
               {ADD_LABELS[mode]}
             </h3>
-            <PersonQuickAddForm value={draft} onChange={setDraft} disabled={status === "saving"} />
+            <PersonQuickAddForm
+              value={draft}
+              onChange={setDraft}
+              disabled={status === "saving"}
+              childLabels={mode === "child"}
+            />
             <div className="modal-actions">
               <Button variant="ghost" onClick={backToDetail} disabled={status === "saving"}>
                 {t.treeNew.cancel}

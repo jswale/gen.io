@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { messages } from "@/i18n/messages";
 import { Button } from "@/features/ui/Button";
@@ -16,6 +16,9 @@ type PersonRow = {
 };
 
 type View = "grid" | "list";
+
+/** Délai avant d'interroger l'API pendant la frappe dans la recherche. */
+export const SEARCH_DEBOUNCE_MS = 300;
 
 /** Teinte pastel déterministe par personne (avatar), dérivée de son id —
  * même principe que les couvertures de la liste des arbres. */
@@ -57,19 +60,32 @@ export function PaginatedPersonList({
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [query, setQuery] = useState("");
   const [view, setView] = useState<View>("grid");
+  // Numéro de la dernière requête lancée : une réponse plus ancienne
+  // (frappe rapide) ne doit pas écraser les résultats plus récents.
+  const requestId = useRef(0);
+
+  // La recherche porte sur toutes les personnes de l'arbre, côté serveur,
+  // et non sur la seule page déjà chargée.
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(search.trim()), SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   useEffect(() => {
     load(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [treeId, refreshKey]);
+  }, [treeId, refreshKey, query]);
 
   async function load(cursor: string | null) {
+    const current = ++requestId.current;
     setLoading(true);
-    const url = `/api/v1/trees/${treeId}/persons?take=50${
-      cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""
-    }`;
-    const response = await fetch(url);
+    const params = new URLSearchParams({ take: "50" });
+    if (cursor) params.set("cursor", cursor);
+    if (query) params.set("q", query);
+    const response = await fetch(`/api/v1/trees/${treeId}/persons?${params}`);
+    if (current !== requestId.current) return;
     if (!response.ok) {
       setLoading(false);
       return;
@@ -79,19 +95,12 @@ export function PaginatedPersonList({
       nextCursor: string | null;
       hasMore: boolean;
     };
+    if (current !== requestId.current) return;
     setPersons((prev) => (cursor ? [...prev, ...body.persons] : body.persons));
     setNextCursor(body.nextCursor);
     setHasMore(body.hasMore);
     setLoading(false);
   }
-
-  const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    if (!query) return persons;
-    return persons.filter((person) =>
-      person.name.displayForm.toLowerCase().includes(query),
-    );
-  }, [persons, search]);
 
   const viewToggle = (
     <div className="view-toggle" role="group" aria-label={messages.persons.viewGrid}>
@@ -114,16 +123,13 @@ export function PaginatedPersonList({
     </div>
   );
 
-  if (!loading && persons.length === 0) {
+  if (!loading && persons.length === 0 && !query && !search) {
     return (
       <>
         <div className="person-list-head">
-          <div>
-            <h2 className="section-title tree-tab-title">{messages.trees.personsTitle}</h2>
-            <p className="person-list-count">
-              {messages.persons.countInTree.replace("{count}", String(totalCount))}
-            </p>
-          </div>
+          <p className="person-list-count">
+            {messages.persons.countInTree.replace("{count}", String(totalCount))}
+          </p>
           {viewToggle}
         </div>
         <EmptyState
@@ -138,12 +144,9 @@ export function PaginatedPersonList({
   return (
     <>
       <div className="person-list-head">
-        <div>
-          <h2 className="section-title tree-tab-title">{messages.trees.personsTitle}</h2>
-          <p className="person-list-count">
-            {messages.persons.countInTree.replace("{count}", String(totalCount))}
-          </p>
-        </div>
+        <p className="person-list-count">
+          {messages.persons.countInTree.replace("{count}", String(totalCount))}
+        </p>
         {viewToggle}
       </div>
 
@@ -159,16 +162,16 @@ export function PaginatedPersonList({
       </div>
 
       <p className="list-item-meta" data-testid="person-count">
-        {messages.pagination.showing.replace("{count}", String(filtered.length))}
+        {messages.pagination.showing.replace("{count}", String(persons.length))}
       </p>
 
-      {filtered.length === 0 ? (
+      {persons.length === 0 && !loading ? (
         <div className="empty-state" data-testid="no-search-results">
           <p>{messages.persons.searchEmpty}</p>
         </div>
       ) : view === "grid" ? (
         <ul className="person-grid" data-testid="person-list">
-          {filtered.map((person) => {
+          {persons.map((person) => {
             const years = yearsOf(person);
             const deceased = person.deathYear !== undefined;
             const hue = hueFromId(person.id);
@@ -215,7 +218,7 @@ export function PaginatedPersonList({
         </ul>
       ) : (
         <ul className="person-table" data-testid="person-list">
-          {filtered.map((person) => {
+          {persons.map((person) => {
             const years = yearsOf(person);
             const deceased = person.deathYear !== undefined;
             const hue = hueFromId(person.id);

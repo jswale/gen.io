@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Image, FileText, BookOpen, Quote, type LucideIcon } from "lucide-react";
 import { messages } from "@/i18n/messages";
 import { TextField } from "@/features/ui/TextField";
 import { Button } from "@/features/ui/Button";
@@ -16,11 +17,11 @@ export type EventOption = {
   subjectId: string;
 };
 
-const CONTENT_TYPES: { key: ContentType; label: () => string }[] = [
-  { key: "photo", label: () => messages.events.contentTypePhoto },
-  { key: "document", label: () => messages.events.contentTypeDocument },
-  { key: "story", label: () => messages.events.contentTypeStory },
-  { key: "source", label: () => messages.events.contentTypeSource },
+const CONTENT_TYPES: { key: ContentType; icon: LucideIcon; label: () => string }[] = [
+  { key: "photo", icon: Image, label: () => messages.events.contentTypePhoto },
+  { key: "document", icon: FileText, label: () => messages.events.contentTypeDocument },
+  { key: "story", icon: BookOpen, label: () => messages.events.contentTypeStory },
+  { key: "source", icon: Quote, label: () => messages.events.contentTypeSource },
 ];
 
 export function AddEventContentModal({
@@ -144,6 +145,7 @@ export function AddEventContentModal({
                     }
                   }}
                 >
+                  <type.icon size={18} aria-hidden="true" />
                   {type.label()}
                 </button>
               ))}

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
-import { Bell } from "lucide-react";
+import { GitBranch, LogOut, Moon, Sun, User } from "lucide-react";
 import { getMessages, type Locale } from "@/i18n/messages";
 import { useTheme } from "./ThemeToggle";
 
@@ -17,6 +17,7 @@ type User = {
 type NavBarProps = {
   user: User;
   locale?: Locale;
+  version?: string;
 };
 
 function getInitials(displayName: string | null, email: string): string {
@@ -31,21 +32,13 @@ function getInitials(displayName: string | null, email: string): string {
   return email.slice(0, 2).toUpperCase();
 }
 
-export function NavBar({ user, locale = "fr" }: NavBarProps) {
+export function NavBar({ user, locale = "fr", version }: NavBarProps) {
   const messages = getMessages(locale);
   const pathname = usePathname();
   const router = useRouter();
-  const [unreadCount, setUnreadCount] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const { isDark, toggle } = useTheme();
-
-  useEffect(() => {
-    fetch("/api/v1/notifications/count")
-      .then((r) => r.json())
-      .then((body: { unreadCount: number }) => setUnreadCount(body.unreadCount))
-      .catch(() => setUnreadCount(0));
-  }, []);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -72,7 +65,26 @@ export function NavBar({ user, locale = "fr" }: NavBarProps) {
       <div className="app-header-inner">
         <nav aria-label="Navigation principale" className="nav-content">
           <Link href="/trees" className="nav-brand">
-            {messages.app.name}
+            <svg
+              className="nav-brand-sprout"
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path className="nav-brand-stem" d="M12 22 C 12 17, 12 13, 12 10" />
+              <path className="nav-brand-leaf" d="M12 13 C 7 13, 4 9, 4 4 C 9 4, 12 8, 12 13 Z" />
+              <path className="nav-brand-leaf nav-brand-leaf-main" d="M12 10 C 12 5, 15 2, 20 2 C 20 7, 17 10, 12 10 Z" />
+              <path className="nav-brand-root" d="M8 22 H 16" />
+            </svg>
+            <span className="nav-brand-name">
+              <span className="nav-brand-initial" aria-hidden="true">
+                {messages.app.name.charAt(0)}
+              </span>
+              <span aria-hidden="true">{messages.app.name.slice(1)}</span>
+              <span className="visually-hidden">{messages.app.name}</span>
+            </span>
           </Link>
           <ul className="nav-links">
             {[
@@ -98,16 +110,6 @@ export function NavBar({ user, locale = "fr" }: NavBarProps) {
           </ul>
         </nav>
         <div className="nav-actions">
-          <Link href="/activity" className="nav-notification" title={messages.collaboration.notificationsTitle} aria-label={messages.collaboration.notificationsTitle}>
-            <span aria-hidden="true" className="nav-notification-bell">
-              <Bell size={18} strokeWidth={2} />
-            </span>
-            {unreadCount > 0 && (
-              <span className="nav-notification-badge" aria-label={`${unreadCount} notification(s) non lue(s)`}>
-                {unreadCount}
-              </span>
-            )}
-          </Link>
           <div className="nav-user-menu" ref={userMenuRef}>
             <button
               type="button"
@@ -134,7 +136,24 @@ export function NavBar({ user, locale = "fr" }: NavBarProps) {
                   className="nav-user-item"
                   onClick={() => setMenuOpen(false)}
                 >
+                  <span aria-hidden="true" className="nav-user-item-icon">
+                    <User size={16} strokeWidth={2} />
+                  </span>
                   {messages.account.title}
+                </Link>
+                <Link
+                  href="/version"
+                  role="menuitem"
+                  className="nav-user-item"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <span aria-hidden="true" className="nav-user-item-icon">
+                    <GitBranch size={16} strokeWidth={2} />
+                  </span>
+                  {messages.version.menuLabel}
+                  {version ? (
+                    <small className="nav-user-item-meta">({version})</small>
+                  ) : null}
                 </Link>
                 <div role="separator" className="nav-user-divider" />
                 <button
@@ -144,7 +163,11 @@ export function NavBar({ user, locale = "fr" }: NavBarProps) {
                   onClick={toggle}
                 >
                   <span aria-hidden="true" className="nav-user-item-icon">
-                    {isDark ? "☀" : "☾"}
+                    {isDark ? (
+                      <Sun size={16} strokeWidth={2} />
+                    ) : (
+                      <Moon size={16} strokeWidth={2} />
+                    )}
                   </span>
                   {isDark ? messages.theme.light : messages.theme.dark}
                 </button>
@@ -155,6 +178,9 @@ export function NavBar({ user, locale = "fr" }: NavBarProps) {
                   className="nav-user-item nav-user-item-danger"
                   onClick={handleLogout}
                 >
+                  <span aria-hidden="true" className="nav-user-item-icon">
+                    <LogOut size={16} strokeWidth={2} />
+                  </span>
                   {messages.auth.logout}
                 </button>
               </div>

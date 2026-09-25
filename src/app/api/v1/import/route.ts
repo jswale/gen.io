@@ -12,6 +12,9 @@ import { serializeName } from "@/lib/domain/names/persist";
 import { recordChange, CHANGE_ACTIONS } from "@/lib/audit/versioning";
 import { OBJECT_TYPES } from "@/lib/domain/changes/change";
 import { EVENT_TYPES, EVENT_ROLES } from "@/lib/domain/events/event";
+import { PLACE_TYPES } from "@/lib/domain/places/place";
+import { SOURCE_TYPES, ASSERTION_PREDICATES, ASSERTION_CONFIDENCE } from "@/lib/domain/sources/source";
+import { formatDateValue, type DateValue } from "@/lib/domain/dates/date";
 
 type PreviewPerson = {
   givenNames: string[];
@@ -57,7 +60,7 @@ export async function POST(request: NextRequest) {
   } else {
     try {
       JSON.parse(content);
-      parsed = { persons: [], families: [] }; // JSON brut accepté, mapping fin à étendre
+      parsed = { persons: [], families: [], sources: [], unhandled: [] }; // JSON brut accepté, mapping fin à étendre
     } catch {
       return NextResponse.json(
         { error: "Format non reconnu (GEDCOM ou JSON attendu)." },
@@ -100,6 +103,7 @@ export async function POST(request: NextRequest) {
       format: isGedcom ? "GEDCOM" : "JSON",
       preview,
       warnings: isGedcom ? [] : ["L'import JSON brut est accepté ; le mapping fin sera étendu."],
+      unhandled: parsed!.unhandled,
     });
   }
 
@@ -169,6 +173,133 @@ export async function POST(request: NextRequest) {
     // familles (`parsed.families`, référencées par xref).
     const createdPersonIds: string[] = [];
     const personIdByXref = new Map<string, string>();
+    // Un même lieu (texte PLAC) peut apparaître pour plusieurs événements —
+    // on ne crée qu'une seule fois le `Place` correspondant par import.
+    const placeIdByName = new Map<string, string>();
+    async function resolvePlaceId(name: string | undefined): Promise<string | undefined> {
+      if (!name) return undefined;
+      const cached = placeIdByName.get(name);
+      if (cached) return cached;
+      const created = await tx.place.create({
+        data: { treeId, name, type: PLACE_TYPES.OTHER },
+      });
+      placeIdByName.set(name, created.id);
+      return created.id;
+    }
+    // Le modèle Event n'a pas de champ « âge » dédié : GEDCOM AGE (âge de la
+    // personne au moment du fait) rejoint donc la description, à la suite
+    // d'une éventuelle note/cause déjà présente.
+    function descriptionWithAge(note: string | undefined, age: string | undefined): string | undefined {
+      const ageText = age ? `Âge : ${age}` : undefined;
+      return [note, ageText].filter((v): v is string => Boolean(v)).join(" — ") || undefined;
+    }
+    async function createFactEvent(
+      fact: { type: string; title?: string; date?: DateValue; place?: string; note?: string; age?: string },
+      participants: { personId: string; role: string }[],
+    ): Promise<string | undefined> {
+      if (participants.length === 0) return undefined;
+      const placeId = await resolvePlaceId(fact.place);
+      const description = descriptionWithAge(fact.note, fact.age);
+      const event = await tx.event.create({
+        data: {
+          treeId,
+          type: fact.type,
+          ...(fact.title ? { title: fact.title } : {}),
+          ...(fact.date ? { date: { start: fact.date } } : {}),
+          ...(placeId ? { placeId } : {}),
+          ...(description ? { description } : {}),
+          participations: { create: participants },
+        },
+      });
+      return event.id;
+    }
+    // Prédicat le plus précis qu'on puisse déduire du type de fait GEDCOM
+    // pour une citation qui lui est directement rattachée (SOUR imbriqué
+    // sous BIRT/DEAT/MARR/OCCU/RESI…) — à défaut, OTHER plutôt que deviner.
+    function predicateForFactType(type: string): string {
+      if (type === EVENT_TYPES.BIRTH) return ASSERTION_PREDICATES.BIRTH_DATE;
+      if (type === EVENT_TYPES.DEATH) return ASSERTION_PREDICATES.DEATH_DATE;
+      if (type === EVENT_TYPES.MARRIAGE) return ASSERTION_PREDICATES.MARRIAGE_DATE;
+      if (type === EVENT_TYPES.OCCUPATION) return ASSERTION_PREDICATES.OCCUPATION;
+      if (type === EVENT_TYPES.RESIDENCE) return ASSERTION_PREDICATES.RESIDENCE;
+      return ASSERTION_PREDICATES.OTHER;
+    }
+    // Libellé de ce que la citation vient appuyer, pour l'assertion : la date
+    // du fait si elle est connue (le plus informatif), sinon son lieu ou son
+    // titre, sinon un intitulé générique.
+    function assertionValueForFact(
+      fact: { title?: string; date?: DateValue; place?: string },
+      fallback: string,
+    ): string {
+      return (fact.date ? formatDateValue(fact.date) : undefined) ?? fact.place ?? fact.title ?? fallback;
+    }
+
+    // Sources GEDCOM (enregistrements `SOUR` de premier niveau) : créées une
+    // fois pour tout l'import, puis référencées ci-dessous par les citations
+    // de chaque personne/famille via leur xref d'origine.
+    const allSourceSlugs = new Set(
+      (await tx.source.findMany({ select: { slug: true } })).map((s) => s.slug),
+    );
+    const sourceIdByXref = new Map<string, string>();
+    for (const source of parsed!.sources) {
+      const title = source.title || `Source importée ${source.xref}`;
+      const slug = await uniqueSlug(slugify(title) || "source", async (candidate) => {
+        return allSourceSlugs.has(candidate);
+      });
+      allSourceSlugs.add(slug);
+      const created = await tx.source.create({
+        data: {
+          treeId,
+          title,
+          slug,
+          type: SOURCE_TYPES.OTHER,
+          ...(source.author ? { repository: source.author } : {}),
+        },
+      });
+      sourceIdByXref.set(source.xref, created.id);
+    }
+
+    // GEDCOM QUAY (0-3, fiabilité déclarée par le logiciel source) se
+    // transpose directement sur notre échelle de confiance.
+    function qualityToConfidence(quality: number | undefined): string {
+      if (quality === 3) return ASSERTION_CONFIDENCE.HIGH;
+      if (quality === 2) return ASSERTION_CONFIDENCE.MEDIUM;
+      if (quality === 0 || quality === 1) return ASSERTION_CONFIDENCE.LOW;
+      return ASSERTION_CONFIDENCE.UNKNOWN;
+    }
+    async function createCitations(
+      citations: { sourceXref: string; page?: string; quality?: number }[],
+      subjects: { personId: string; value: string }[],
+      options?: { eventId?: string; predicate?: string },
+    ) {
+      if (subjects.length === 0) return;
+      // Une citation directement rattachée à un fait précis (SOUR imbriqué
+      // sous BIRT/DEAT/MARR/OCCU/RESI…) donne un prédicat et un `eventId`
+      // fiables ; une citation posée au niveau de la personne/famille (sans
+      // fait précis) reste au prédicat générique OTHER.
+      const predicate = options?.predicate ?? ASSERTION_PREDICATES.OTHER;
+      for (const citation of citations) {
+        const sourceId = sourceIdByXref.get(citation.sourceXref);
+        if (!sourceId) continue;
+        const created = await tx.citation.create({
+          data: { sourceId, location: citation.page ?? "(non précisé)" },
+        });
+        for (const subject of subjects) {
+          await tx.assertion.create({
+            data: {
+              treeId,
+              subjectId: subject.personId,
+              predicate,
+              value: subject.value,
+              sourceId,
+              citationId: created.id,
+              ...(options?.eventId ? { eventId: options.eventId } : {}),
+              confidence: qualityToConfidence(citation.quality),
+            },
+          });
+        }
+      }
+    }
     let processed = 0;
     for (const person of parsed!.persons) {
       const name = createName({
@@ -210,26 +341,53 @@ export async function POST(request: NextRequest) {
       // pointerait vers une seule et même personne en base, ce qui viole la
       // contrainte d'unicité d'une relation (PARENT et CHILD identiques).
 
-      if (person.birthYear) {
-        await tx.event.create({
+      if (person.birthDate || person.birthPlace) {
+        const placeId = await resolvePlaceId(person.birthPlace);
+        const event = await tx.event.create({
           data: {
             treeId,
             type: EVENT_TYPES.BIRTH,
-            date: { start: { year: person.birthYear } },
+            ...(person.birthDate ? { date: { start: person.birthDate } } : {}),
+            ...(placeId ? { placeId } : {}),
             participations: { create: [{ personId: created.id, role: EVENT_ROLES.PRIMARY }] },
           },
         });
+        await createCitations(
+          person.birthCitations,
+          [{ personId: created.id, value: assertionValueForFact({ date: person.birthDate, place: person.birthPlace }, name.displayForm) }],
+          { eventId: event.id, predicate: ASSERTION_PREDICATES.BIRTH_DATE },
+        );
       }
-      if (person.deathYear) {
-        await tx.event.create({
+      if (person.deathDate || person.deathPlace || person.deathCause || person.deathAge) {
+        const placeId = await resolvePlaceId(person.deathPlace);
+        const description = descriptionWithAge(person.deathCause, person.deathAge);
+        const event = await tx.event.create({
           data: {
             treeId,
             type: EVENT_TYPES.DEATH,
-            date: { start: { year: person.deathYear } },
+            ...(person.deathDate ? { date: { start: person.deathDate } } : {}),
+            ...(placeId ? { placeId } : {}),
+            ...(description ? { description } : {}),
             participations: { create: [{ personId: created.id, role: EVENT_ROLES.PRIMARY }] },
           },
         });
+        await createCitations(
+          person.deathCitations,
+          [{ personId: created.id, value: assertionValueForFact({ date: person.deathDate, place: person.deathPlace }, name.displayForm) }],
+          { eventId: event.id, predicate: ASSERTION_PREDICATES.DEATH_DATE },
+        );
       }
+      for (const fact of person.facts) {
+        const eventId = await createFactEvent(fact, [{ personId: created.id, role: EVENT_ROLES.PRIMARY }]);
+        await createCitations(
+          fact.citations,
+          [{ personId: created.id, value: assertionValueForFact(fact, name.displayForm) }],
+          { eventId, predicate: predicateForFactType(fact.type) },
+        );
+      }
+      await createCitations(person.citations, [{ personId: created.id, value: name.displayForm }], {
+        predicate: ASSERTION_PREDICATES.NAME,
+      });
       processed += 1;
       send({ type: "progress", done: processed, total });
     }
@@ -288,6 +446,30 @@ export async function POST(request: NextRequest) {
             });
           }
         }
+
+        const spouseCandidates: ({ personId: string; role: string } | null)[] = [
+          husbandId ? { personId: husbandId, role: EVENT_ROLES.SPOUSE } : null,
+          wifeId && wifeId !== husbandId ? { personId: wifeId, role: EVENT_ROLES.SPOUSE } : null,
+        ];
+        const spouseParticipants = spouseCandidates.filter(
+          (p): p is { personId: string; role: string } => p !== null,
+        );
+        for (const fact of family.facts) {
+          const eventId = await createFactEvent(fact, spouseParticipants);
+          await createCitations(
+            fact.citations,
+            spouseParticipants.map((p) => ({
+              personId: p.personId,
+              value: assertionValueForFact(fact, "Acte lié à cette union"),
+            })),
+            { eventId, predicate: predicateForFactType(fact.type) },
+          );
+        }
+        await createCitations(
+          family.citations,
+          spouseParticipants.map((p) => ({ personId: p.personId, value: "Acte lié à cette union" })),
+        );
+
         processed += 1;
         send({ type: "progress", done: processed, total });
       }
@@ -324,6 +506,7 @@ export async function POST(request: NextRequest) {
       id: importRecord.id,
       created: createdPersonIds.length,
       skippedDuplicates: preview.length - createdPersonIds.length,
+      unhandled: parsed!.unhandled,
     };
   }
 }

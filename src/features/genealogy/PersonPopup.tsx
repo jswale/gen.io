@@ -548,7 +548,12 @@ export function PersonPopup({
             <h3 id={titleId} className="card-title">
               {ADD_LABELS[mode]}
             </h3>
-            <PersonQuickAddForm value={draft} onChange={setDraft} disabled={status === "saving"} />
+            <PersonQuickAddForm
+              value={draft}
+              onChange={setDraft}
+              disabled={status === "saving"}
+              childLabels={mode === "child"}
+            />
             <div className="modal-actions">
               <Button variant="ghost" onClick={backToDetail} disabled={status === "saving"}>
                 {t.treeNew.cancel}

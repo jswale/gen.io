@@ -26,6 +26,10 @@
   --danger-soft: oklch(0.95 0.03 25);
   --success: oklch(0.55 0.1 150);
   --success-soft: oklch(0.95 0.03 150);
+  /* Champs divergents à trancher (écran de fusion GEDCOM) : ni erreur
+     (danger) ni validation (success), un signal d'attention à part. */
+  --warning: oklch(0.55 0.13 75);
+  --warning-soft: oklch(0.95 0.04 75);
 
   /* Typographie */
   --font-serif: var(--font-lora), Georgia, "Times New Roman", serif;
@@ -53,6 +57,11 @@
 
   --header-height: 4rem;
   --content-max: 76rem;
+
+  /* Tons végétaux du pied de page (sauge / mousse) */
+  --leaf: oklch(0.56 0.07 150);
+  --leaf-soft: oklch(0.56 0.07 150 / 0.12);
+  --footer-bg: oklch(0.97 0.012 145);
 }
 
 [data-theme="dark"] {
@@ -78,6 +87,12 @@
   --danger-soft: oklch(0.28 0.05 25);
   --success: oklch(0.7 0.1 150);
   --success-soft: oklch(0.26 0.05 150);
+  --warning: oklch(0.75 0.12 75);
+  --warning-soft: oklch(0.28 0.05 75);
+
+  --leaf: oklch(0.72 0.07 150);
+  --leaf-soft: oklch(0.72 0.07 150 / 0.1);
+  --footer-bg: oklch(0.19 0.018 160);
 
   --select-arrow: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23b9c4ec' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
@@ -94,10 +109,20 @@ html[data-theme="dark"] {
   color-scheme: dark;
 }
 
-html,
-body {
+html {
   max-width: 100vw;
   overflow-x: hidden;
+}
+
+/* `overflow-x: hidden` seul sur `body` (en plus de `html`) ferait passer
+   son `overflow-y` calculé à `auto` (règle CSS standard : si l'un des deux
+   axes n'est pas `visible`, l'autre, laissé à `visible`, devient `auto`) —
+   `body` deviendrait alors un faux conteneur de défilement (jamais
+   réellement scrollé, puisque `html` défile déjà pour lui), ce qui casse
+   `position: sticky` pour tous ses descendants (voir `.person-summary-sidebar`) :
+   le calage horizontal reste donc porté par `html` seul. */
+body {
+  max-width: 100vw;
 }
 
 body {
@@ -146,8 +171,27 @@ a {
   top: 0;
   z-index: 20;
   height: var(--header-height);
+  background: color-mix(in oklch, var(--paper) 82%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* En sombre, la translucidité laissait transparaître (et saturer) les zones
+   colorées défilant dessous, comme la zone sensible rouge : le header virait
+   au marron. On le rend opaque. */
+html[data-theme="dark"] .app-header {
   background: var(--paper);
-  border-bottom: 1px solid var(--line);
+}
+
+/* Bordure basse qui s'estompe vers les côtés, en écho au pied de page. */
+.app-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--line-strong) 50%, transparent);
 }
 
 .app-header-inner {
@@ -170,12 +214,70 @@ a {
 .nav-brand {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-2);
   font-family: var(--font-serif);
   font-size: 1.375rem;
   font-weight: 600;
   letter-spacing: 0.2px;
   color: var(--ink);
   white-space: nowrap;
+}
+
+.nav-brand-name {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-brand-serif), var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.nav-brand-initial {
+  margin-right: 0.04em;
+  font-family: var(--font-brand-script), var(--font-serif);
+  font-size: 2.6rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 0.8;
+  color: var(--accent-strong);
+}
+
+.nav-brand-sprout {
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.nav-brand-stem,
+.nav-brand-root {
+  fill: none;
+  stroke: var(--leaf);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.nav-brand-leaf {
+  fill: var(--leaf-soft);
+  stroke: var(--leaf);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: bottom right;
+  transition: transform 0.5s ease;
+}
+
+.nav-brand-leaf-main {
+  fill: var(--leaf);
+  fill-opacity: 0.4;
+  transform-origin: bottom left;
+}
+
+.nav-brand:hover .nav-brand-leaf {
+  transform: rotate(-8deg);
+}
+
+.nav-brand:hover .nav-brand-leaf-main {
+  transform: rotate(8deg);
 }
 
 .nav-links {
@@ -187,26 +289,41 @@ a {
 }
 
 .nav-link {
-  padding: var(--space-2) 2px;
-  border-bottom: 2px solid transparent;
+  position: relative;
+  display: inline-block;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 999px;
   font-size: 0.9375rem;
   font-weight: 600;
   color: var(--ink-muted);
-  transition: color 120ms ease, border-color 120ms ease;
+  transition: color 160ms ease, background 160ms ease;
+}
+
+/* Soulignement végétal qui éclot depuis le centre, fondu aux extrémités. */
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to right, transparent, var(--leaf) 20%, var(--leaf) 80%, transparent);
+  transform: scaleX(0);
+  transition: transform 240ms ease;
 }
 
 .nav-link:hover {
   color: var(--ink);
+  background: var(--leaf-soft);
 }
 
 .nav-link-active {
   color: var(--ink);
-  border-bottom-color: var(--accent);
 }
 
-.nav-link-active:hover {
-  color: var(--ink);
-  border-bottom-color: var(--accent);
+.nav-link-active::after {
+  transform: scaleX(1);
 }
 
 .theme-toggle {
@@ -322,6 +439,7 @@ a {
   overflow: hidden;
   padding: 0;
   background: var(--accent);
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--leaf);
   color: var(--accent-contrast);
   font-family: var(--font-sans);
   font-size: 0.75rem;
@@ -402,9 +520,18 @@ a {
 .nav-user-item-icon {
   width: 1.25rem;
   margin-right: var(--space-2);
-  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: 0.875rem;
   line-height: 1;
+}
+
+.nav-user-item-meta {
+  margin-left: var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--ink-faint);
 }
 
 .nav-user-divider {
@@ -474,6 +601,126 @@ a {
   max-width: var(--content-max);
   margin: 0 auto;
   padding: var(--space-8) var(--space-6) var(--space-12);
+}
+
+/* Pied de page « végétal » : un brin feuillu sert de séparateur, deux
+   grandes feuilles nervurées en filigrane encadrent le contenu. */
+.app-footer {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(to bottom, var(--page-bg), var(--footer-bg));
+  padding: var(--space-4) var(--space-6);
+  color: var(--ink-muted);
+}
+
+.app-footer-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  max-width: var(--content-max);
+  margin: 0 auto var(--space-2);
+}
+
+.app-footer-rule {
+  flex: 1;
+  max-width: 14rem;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--leaf));
+}
+
+.app-footer-rule:last-child {
+  background: linear-gradient(to left, transparent, var(--leaf));
+}
+
+.app-footer-sprig {
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.app-footer-sprig .sprig-stem {
+  fill: none;
+  stroke: var(--leaf);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.app-footer-sprig .sprig-leaf {
+  fill: var(--leaf-soft);
+  stroke: var(--leaf);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  transition: transform 0.6s ease;
+}
+
+.app-footer-sprig .sprig-leaf-main {
+  fill: var(--leaf);
+  fill-opacity: 0.35;
+}
+
+.app-footer-sprig .sprig-bud {
+  fill: var(--leaf);
+}
+
+.app-footer:hover .sprig-leaf {
+  transform: rotate(-6deg);
+}
+
+.app-footer-watermark {
+  position: absolute;
+  bottom: -3rem;
+  width: 6rem;
+  height: auto;
+  fill: none;
+  stroke: var(--leaf);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+/* La feuille de gauche reste fixée en bas à gauche de l'écran pendant le
+   défilement (hors du flux du pied de page, dont `overflow: hidden` ne
+   découpe pas un élément `fixed`). Discrète et non cliquable, elle passe
+   au-dessus du contenu sans gêner la lecture ni les clics. */
+.app-footer-watermark-left {
+  position: fixed;
+  z-index: 1;
+  left: -1.5rem;
+  bottom: -3rem;
+  transform: rotate(-28deg);
+}
+
+/* Comme celle de gauche, la feuille de droite reste fixée en bas à droite. */
+.app-footer-watermark-right {
+  position: fixed;
+  z-index: 1;
+  right: -1.5rem;
+  bottom: -3rem;
+  transform: rotate(32deg) scaleX(-1);
+}
+
+.app-footer-copyright {
+  position: relative;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  font-family: var(--font-brand-serif), var(--font-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-brand-leaf,
+  .nav-link,
+  .nav-link::after,
+  .app-footer-sprig .sprig-leaf {
+    transition: none;
+  }
 }
 
 /* Fiche d'un arbre (voir `TreeDetailLayout`) : colonne flex qui s'étire sur
@@ -770,21 +1017,289 @@ select.input {
   gap: var(--space-4);
 }
 
-.delete-title {
+.account-page {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.account-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 3rem;
+}
+
+.account-nav {
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-6));
+  display: flex;
+  flex: 0 0 200px;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.account-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.account-nav-item:hover {
+  background: var(--paper-sunken);
+}
+
+.account-nav-item.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.account-nav-item.is-danger {
+  margin-top: var(--space-3);
   color: var(--danger);
 }
 
-.delete-card {
-  border-color: var(--danger-soft);
+.account-sections {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.account-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  scroll-margin-top: calc(var(--header-height) + var(--space-4));
+}
+
+.account-eyebrow {
+  margin: 0;
+  color: var(--ink-faint);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.account-eyebrow.is-danger {
+  color: var(--danger);
+}
+
+.account-hint {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-faint);
+  font-size: 0.75rem;
+}
+
+.account-hint-center {
+  max-width: 9rem;
+  text-align: center;
+}
+
+.account-hint-icon {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.account-profile-card {
+  display: flex;
+  gap: var(--space-6);
+}
+
+.account-avatar-col {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.account-profile-fields {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.account-inline-btn {
+  margin-top: 1.6rem;
+}
+
+.account-two-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.account-submit {
+  align-self: flex-end;
+}
+
+.account-link-btn {
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.account-link-btn:hover {
+  color: var(--danger);
+  text-decoration: underline;
+}
+
+.profile-actions {
+  align-items: center;
+}
+
+.profile-avatar.profile-avatar-button {
+  position: relative;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+.profile-avatar-button img,
+.profile-avatar-button > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-avatar-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--accent-strong);
+  color: var(--accent-contrast);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.profile-avatar-button:hover .profile-avatar-badge,
+.profile-avatar-button:focus-visible .profile-avatar-badge {
+  opacity: 1;
+}
+
+.password-field {
+  position: relative;
+}
+
+.password-field .input {
+  padding-right: 2.5rem;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.4rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  color: var(--ink);
+}
+
+.pref-check {
+  display: none;
+  margin-left: auto;
+}
+
+.pref-option:has(input:checked) .pref-check {
+  display: inline-flex;
+}
+
+.danger-zone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: 1.375rem var(--space-6);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-lg);
   background: var(--danger-soft);
 }
 
-.delete-card .card-title {
+.danger-zone-main {
+  display: flex;
+  gap: var(--space-4);
   color: var(--danger);
 }
 
-.delete-body {
-  color: var(--danger);
+.danger-zone-icon {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.danger-zone-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.danger-zone-body {
+  max-width: 28rem;
+  margin: var(--space-1) 0 0;
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 768px) {
+  .account-layout {
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .account-nav {
+    position: static;
+    flex: none;
+    flex-flow: row wrap;
+    width: 100%;
+  }
+
+  .account-nav-item.is-danger {
+    margin-top: 0;
+  }
+
+  .account-profile-card,
+  .danger-zone {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .account-two-cols {
+    grid-template-columns: 1fr;
+  }
 }
 
 .profile-preview-row {
@@ -894,6 +1409,64 @@ select.input {
   border-radius: var(--radius-lg);
   background: var(--paper-elevated);
   box-shadow: var(--shadow-lift);
+}
+
+/* Section « Membres » (page Administration) : liste puis invitation. */
+.member-list {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-2) 0 var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.member-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.member-add-title {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Popup « Fusion GEDCOM » : plus large que les confirmations, pour la zone
+   de dépôt du fichier. */
+.modal.gedcom-merge-modal {
+  max-width: 36rem;
+  max-height: calc(100vh - var(--space-12));
+  overflow-y: auto;
+}
+
+.gedcom-merge-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.gedcom-merge-modal-close {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: color 120ms ease, background 120ms ease;
+}
+
+.gedcom-merge-modal-close:hover {
+  color: var(--ink);
+  background: var(--paper-sunken);
 }
 
 .modal-lg {
@@ -1143,7 +1716,15 @@ select.input {
 /* ---------- Assertions ---------- */
 
 .assertion-group {
+  padding-bottom: var(--space-4);
   margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.assertion-group:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: none;
 }
 
 .assertion-group-head {
@@ -1194,6 +1775,12 @@ select.input {
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+/* L'espace ne se justifie que pour séparer la valeur de son détail
+   (confiance/source) — sans valeur affichée (assertion « Nom » redondante,
+   voir `AssertionList`), le détail est le premier contenu de l'item. */
+.assertion-value + .assertion-meta {
   margin-top: var(--space-2);
 }
 
@@ -1332,7 +1919,7 @@ select.input {
 }
 
 .timeline-card {
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-4) var(--space-6);
 }
 
 .timeline-head {
@@ -1395,6 +1982,7 @@ select.input {
 }
 
 .media-item {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -1430,14 +2018,36 @@ select.input {
   white-space: nowrap;
 }
 
+/* Croix rouge en haut à droite de la tuile, masquée par défaut et révélée
+   au survol/focus de la tuile — demande utilisateur (plus discret que le
+   lien texte "Supprimer" en permanence sous la vignette). */
 .media-delete {
-  align-self: flex-start;
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
   border: none;
-  background: transparent;
-  color: var(--danger);
-  font-family: inherit;
-  font-size: 0.75rem;
+  border-radius: 50%;
+  background: var(--danger);
+  color: white;
   cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms ease, background 120ms ease;
+  z-index: 1;
+}
+
+.media-item:hover .media-delete,
+.media-item:focus-within .media-delete,
+.media-delete:focus-visible {
+  opacity: 1;
+}
+
+.media-delete:hover {
+  filter: brightness(0.9);
 }
 
 .media-upload {
@@ -1471,10 +2081,6 @@ select.input {
 }
 
 /* ---------- Collaboration ---------- */
-
-.comment-block {
-  margin-top: var(--space-8);
-}
 
 .comment-list {
   list-style: none;
@@ -1782,6 +2388,11 @@ select.input {
   background: var(--paper);
 }
 
+.tree-stat-icon {
+  color: var(--accent);
+  margin-bottom: var(--space-2);
+}
+
 .tree-stat-value {
   font-family: var(--font-serif);
   font-size: 1.625rem;
@@ -1814,10 +2425,18 @@ select.input {
 }
 
 .tree-overview-card-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   font-family: var(--font-serif);
   font-weight: 600;
   font-size: 1.125rem;
   margin-bottom: var(--space-1);
+}
+
+.tree-overview-card-icon {
+  color: var(--accent);
+  flex-shrink: 0;
 }
 
 .tree-overview-card-subtitle {
@@ -1870,6 +2489,51 @@ select.input {
   margin-top: var(--space-2);
 }
 
+.tree-extremes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-4);
+}
+
+.tree-extremes-item {
+  display: block;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper-sunken);
+  text-decoration: none;
+  color: inherit;
+}
+
+.tree-extremes-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-muted);
+  margin-bottom: var(--space-1);
+}
+
+.tree-extremes-name {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.tree-extremes-year {
+  margin-top: var(--space-1);
+  font-size: 0.84375rem;
+  color: var(--ink-muted);
+}
+
+.tree-extremes-kinship {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+  font-size: 0.78125rem;
+  font-style: italic;
+  color: var(--ink-muted);
+}
+
 .tree-completion-list {
   display: flex;
   flex-direction: column;
@@ -1894,6 +2558,86 @@ select.input {
   border-radius: 50%;
   background: var(--accent);
   flex-shrink: 0;
+}
+
+.tree-completion-item a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.tree-completion-item a:hover {
+  text-decoration: underline;
+}
+
+.relations-confirm-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.relations-confirm-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.relations-confirm-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.relations-confirm-type {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-muted);
+}
+
+.relations-confirm-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm, 0.25rem);
+  background: none;
+  color: var(--accent);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.relations-confirm-action:hover {
+  background: var(--accent-soft);
+}
+
+.relations-confirm-action:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.relations-confirm-parent-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5, 1.25rem);
+}
+
+.relations-confirm-role-label {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  margin-right: var(--space-2);
+}
+
+.relations-confirm-person-link {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.relations-confirm-person-link:hover {
+  text-decoration: underline;
 }
 
 .tree-activity-list {
@@ -1967,6 +2711,65 @@ select.input {
 
 /* ---------- Lieux d'un arbre ---------- */
 
+.places-pending-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper-sunken);
+  font-size: 0.84375rem;
+  color: var(--ink-muted);
+}
+
+.place-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-6, 1.5rem);
+}
+
+.place-filter-bar + .empty-panel {
+  margin-top: var(--space-4);
+}
+
+.place-filter-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--paper);
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.place-filter-chip:hover {
+  background: var(--paper-sunken);
+}
+
+.place-filter-chip-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong, var(--accent));
+}
+
+.place-filter-chip-count {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--paper-sunken);
+  font-size: 0.71875rem;
+  font-weight: 600;
+}
+
+.place-filter-chip-active .place-filter-chip-count {
+  background: var(--paper);
+}
+
 .place-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
@@ -1977,6 +2780,7 @@ select.input {
 }
 
 .place-card {
+  position: relative;
   padding: var(--space-5, 1.25rem);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
@@ -1984,9 +2788,31 @@ select.input {
 }
 
 .place-card-name {
+  display: block;
+  padding-right: var(--space-5, 1.25rem);
   font-family: var(--font-serif);
   font-weight: 600;
   font-size: 1.0625rem;
+}
+
+.place-card-status {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  flex-shrink: 0;
+}
+
+.place-card-status-located {
+  color: var(--accent);
+}
+
+.place-card-status-unlocated {
+  color: var(--ink-faint, var(--ink-muted));
+}
+
+.place-card-status-pending {
+  color: var(--ink-faint, var(--ink-muted));
+  opacity: 0.6;
 }
 
 .place-card-meta {
@@ -1995,6 +2821,120 @@ select.input {
   margin-top: var(--space-3);
   font-size: 0.8125rem;
   color: var(--ink-muted);
+}
+
+.place-card-suggestion {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.place-card-suggestion-text {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.place-card-suggestion-apply {
+  flex-shrink: 0;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm, 0.25rem);
+  background: none;
+  color: var(--accent);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.place-card-suggestion-apply:hover {
+  background: var(--accent-soft);
+}
+
+.place-card-suggestion-apply:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.place-card-suggestion-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.place-card-suggestion-dismiss {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm, 0.25rem);
+  background: none;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.place-card-suggestion-dismiss:hover {
+  background: var(--paper-sunken);
+}
+
+.place-card-suggestion-dismiss:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.place-card-person-link {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.place-card-person-popover {
+  position: relative;
+}
+
+.place-card-person-toggle {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.place-card-person-list {
+  position: absolute;
+  z-index: 10;
+  top: 1.4rem;
+  left: 0;
+  min-width: 12rem;
+  max-height: 12rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  box-shadow: var(--shadow-md, 0 4px 12px rgba(0, 0, 0, 0.12));
+}
+
+.place-card-person-list li + li {
+  margin-top: var(--space-1);
+}
+
+.place-card-person-list a {
+  display: block;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm, 0.25rem);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  text-decoration: none;
+}
+
+.place-card-person-list a:hover {
+  background: var(--paper-sunken);
 }
 
 /* ---------- Liste des personnes d'un arbre ---------- */
@@ -2270,6 +3210,16 @@ select.input {
   background: var(--accent-soft);
 }
 
+/* Variante centrée du dépose-fichier générique (écran de fusion GEDCOM) :
+   son bouton « Parcourir » reste le seul élément interactif visible (le
+   vrai `<input type=file>` est masqué, contrairement à `GedcomImport.tsx`
+   qui affiche le sien) — d'où un centrage propre à cette variante plutôt
+   qu'appliqué à `.gedcom-dropzone` partagée. */
+.gedcom-dropzone--centered {
+  align-items: center;
+  text-align: center;
+}
+
 .btn-spinner {
   display: inline-block;
   width: 1em;
@@ -2328,6 +3278,23 @@ select.input {
   font-weight: 600;
   color: var(--ink);
   white-space: nowrap;
+}
+
+/* Rapport des éléments GEDCOM rencontrés mais non importés (sources,
+   médias…), affiché après un import réussi (voir `GedcomImport.tsx`). */
+.gedcom-unhandled {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--paper-sunken);
+  border: 1px solid var(--line);
+}
+
+.gedcom-unhandled .list-clean {
+  max-height: 12rem;
+  overflow-y: auto;
+  font-size: 0.85rem;
+  font-family: var(--font-mono, monospace);
 }
 
 /* ---------- État vide ---------- */
@@ -2672,7 +3639,7 @@ select.input {
   width: 100%;
   flex: 1;
   min-height: 480px;
-  background: transparent;
+  background: var(--paper-sunken);
   overflow: hidden;
 }
 
@@ -2700,12 +3667,1198 @@ select.input {
 }
 
 /* Conteneur du chargeur d'arbre : colonne flex qui laisse `.genealogy-flow`
-   s'étirer sur tout l'espace vertical restant (voir `.tree-detail-content`). */
+   s'étirer sur tout l'espace vertical restant (voir `.tree-detail-content`).
+   Étiré en pleine largeur de la fenêtre (au lieu d'être borné par
+   `.app-main` / `--content-max`) via la technique classique de "full
+   bleed" : on sort du conteneur centré en repositionnant l'élément par
+   rapport au viewport plutôt qu'à son parent. */
 .genealogy-loader {
   display: flex;
   flex-direction: column;
   flex: 1;
+  width: 100vw;
+  position: relative;
+  left: 50%;
+  margin-left: -50vw;
+  /* Annule le padding-top de `.app-main` : la page arbre (plein écran, sans
+     titre ni onglets au-dessus) ne doit avoir aucun espace avant la
+     toolbar. */
+  margin-top: calc(-1 * var(--space-8));
   min-height: 0;
+}
+
+/* Toolbar au-dessus du canevas de l'arbre (voir `GenealogyTreeLoader`) :
+   pleine largeur comme `.genealogy-loader` qui la contient, compteur de
+   personnes affichées à gauche, recherche de personnes à droite. Même fond
+   que `.genealogy-flow` juste en dessous (`--paper-sunken`) : la séparation
+   se fait uniquement via l'ombre portée en bas, sans coin arrondi. */
+.genealogy-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-6);
+  background: var(--paper-sunken);
+  box-shadow: var(--shadow-card);
+  position: relative;
+  z-index: 1;
+}
+
+/* `position: relative` sert d'ancrage à `.genealogy-toolbar-expand`
+   (position absolute ci-dessous) : le bouton est ainsi sorti du flux, son
+   animation de survol ne pousse jamais le texte `.genealogy-person-count`
+   (demande utilisateur) — seul `padding-left` réserve sa place, fixe,
+   indépendante de l'état du bouton. */
+.genealogy-toolbar-left {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-left: 1.75rem;
+}
+
+.genealogy-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.genealogy-person-count {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.genealogy-generation-count {
+  font-size: 0.8125rem;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+/* Sous-menu propre à la vue Arbre (voir `GenealogySubmenu`), sous
+   `.genealogy-toolbar` : distinct des onglets généraux de l'arbre
+   (`.tree-tabs`), pleine largeur comme `.genealogy-loader`. N'affiche que
+   l'icône de chaque lien inactif (jamais son libellé, quelle que soit la
+   largeur d'écran) — demande utilisateur ; voir `.genealogy-submenu-tooltip`
+   pour le nom au survol/focus, et `.genealogy-submenu-current-label` pour
+   celui de la section active, affiché en permanence. `justify-content`
+   centre les icônes dans la largeur pleine page — demande utilisateur. */
+.genealogy-submenu {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-6);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+
+.genealogy-submenu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: var(--space-3) var(--space-1);
+  border-bottom: 2px solid transparent;
+  color: var(--ink-muted);
+  transition: color 120ms ease, border-color 120ms ease;
+}
+
+.genealogy-submenu-item:hover {
+  color: var(--ink);
+  border-bottom-color: var(--line-strong);
+}
+
+.genealogy-submenu-item-active {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+/* Nom de la section courante : contrairement aux autres liens (icône
+   seule + `.genealogy-submenu-tooltip` au survol), reste affiché en
+   permanence à côté de son icône — demande utilisateur, pour qu'on sache
+   toujours où on se trouve sans avoir à survoler. */
+.genealogy-submenu-current-label {
+  margin-left: var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Nom de la section, masqué par défaut et révélé à droite de l'icône
+   au survol/focus — infobulle maison plutôt que `title` natif (mal
+   positionné, non stylable). `aria-hidden` côté JSX : le nom accessible du
+   lien vient de son `aria-label`, pas de ce texte. */
+.genealogy-submenu-tooltip {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  margin-left: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: var(--shadow-card);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+  z-index: 5;
+}
+
+.genealogy-submenu-item:hover .genealogy-submenu-tooltip,
+.genealogy-submenu-item:focus-visible .genealogy-submenu-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Toolbar + sous-menu communs aux pages de l'arbre autres qu'Arbre (voir
+   `GenealogyPageNav`) : pleine largeur de la fenêtre plutôt que bornés par
+   `.app-main` / `--content-max`, comme sur la page Arbre — `marginLeft`/
+   `width` posés en JS par le composant (mesure réelle, pas `100vw`, qui
+   inclut l'ascenseur et décale le calcul sur ces pages qui défilent).
+   `margin-top` annule le padding-top de `.app-main` (mêmes raisons que
+   `.genealogy-loader`) ; `margin-bottom` sépare du contenu de page qui suit,
+   resté lui dans la largeur normale. */
+.genealogy-page-nav {
+  margin-top: calc(-1 * var(--space-8));
+  margin-bottom: var(--space-6);
+}
+
+
+/* Bouton rectangulaire (gros radius, pas un cercle) collé au bord gauche de
+   la toolbar : `left` négatif le pousse volontairement hors de l'écran (au
+   repos, son bord gauche dépasse x=0 et se retrouve tronqué par
+   `overflow-x: hidden` sur `body`), ne laissant dépasser que le chevron —
+   demande utilisateur. Position absolute (voir `.genealogy-toolbar-left`) :
+   son animation de survol/focus (`left` moins négatif pour glisser dans le
+   champ visible) ne déplace donc jamais le texte à côté.
+   */
+.genealogy-toolbar-expand {
+  position: absolute;
+  left: -1.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2rem;
+  border: none;
+  border-radius: 16px;
+  background: var(--paper-elevated);
+  box-shadow: var(--shadow-card);
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: width 180ms ease, left 180ms ease, background 180ms ease,
+    color 180ms ease, box-shadow 180ms ease;
+}
+
+.genealogy-toolbar-expand:hover,
+.genealogy-toolbar-expand:focus-visible {
+  width: 3rem;
+  left: -2rem;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-lift);
+  outline: none;
+}
+
+.genealogy-toolbar-expand svg {
+  transform: translateX(4px);
+  transition: transform 180ms ease;
+}
+
+.genealogy-toolbar-expand:hover svg,
+.genealogy-toolbar-expand:focus-visible svg {
+  transform: translateX(6px);
+}
+
+/* Panneau latéral gauche (voir `GenealogyPersonPanel`), ouvert par le bouton
+   chevron de la toolbar : superposé au canevas (`position: absolute` dans
+   `.genealogy-loader`, déjà `position: relative`), coulissé hors champ par
+   défaut plutôt que démonté — une seule transition sur `transform` au lieu
+   d'un montage/démontage React à chaque bascule. Classes et mise en page
+   reprises telles quelles de la maquette de handoff
+   `panneau-lateral-personne.html` (demande utilisateur), les couleurs oklch
+   fixes de la maquette étant remplacées par les tokens `--paper*`/`--ink*`
+   existants pour suivre le thème clair/sombre de l'appli. */
+.genealogy-person-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  width: min(340px, 90vw);
+  padding: 22px 20px 40px;
+  background: var(--paper);
+  border-right: 1px solid var(--line);
+  box-shadow: 4px 0 24px oklch(0.2 0.02 255 / 0.08);
+  overflow-y: auto;
+  transform: translateX(-100%);
+  pointer-events: none;
+  transition: transform 220ms ease;
+}
+
+.genealogy-person-panel--open {
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.genealogy-person-panel__close {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  padding: 4px;
+  margin-bottom: 16px;
+  border: none;
+  background: transparent;
+  color: var(--ink-faint);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.genealogy-person-panel__close:hover {
+  color: var(--ink);
+}
+
+.genealogy-person-panel__empty {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.genealogy-person-panel__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.genealogy-person-panel__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  color: var(--accent-contrast);
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.genealogy-person-panel__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.genealogy-person-panel__name {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.genealogy-person-panel__status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.genealogy-person-panel__status-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Lien de parenté avec la personne source de l'arbre (« Votre père »,
+   « Votre tante »… — voir `computeKinshipLabel`). */
+.genealogy-person-panel__kinship {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.genealogy-person-panel__facts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 0;
+  margin-bottom: 16px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.genealogy-person-panel__fact {
+  display: flex;
+  gap: 6px;
+}
+
+.genealogy-person-panel__fact-label {
+  flex-shrink: 0;
+  color: var(--ink-faint);
+}
+
+.genealogy-person-panel__actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+/* Rangée de boutons ronds icône + libellé (voir Profil/Modifier) — demande
+   utilisateur, calquée sur la maquette de référence (barre d'actions à la
+   Ancestry.fr). */
+.genealogy-person-panel__action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 11px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.genealogy-person-panel__action-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--paper-sunken);
+  color: var(--ink);
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.genealogy-person-panel__action:hover .genealogy-person-panel__action-icon,
+.genealogy-person-panel__action:focus-visible .genealogy-person-panel__action-icon {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+/* Grille visuelle « Ajouter » (voir `AddRelationOverlay`) : overlay plein
+   écran par-dessus l'arbre, cases positionnées en croix autour de la
+   personne (père/mère en haut, frère-sœur/conjoint de part et d'autre,
+   enfant en bas) — demande utilisateur, maquette fournie. */
+.genealogy-add-overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  overflow: auto;
+  background: rgb(20 22 28 / 0.72);
+  backdrop-filter: blur(2px);
+}
+
+/* `width: max-content` (pas `100%`) : la grille ne doit jamais être plus
+   large que son contenu réel, sinon les colonnes `1fr`... — voir en fait
+   `max-content` ci-dessous sur `.genealogy-add-overlay__grid`, qui règle la
+   cause ; ce `max-content` ici s'assure que CE conteneur ne force pas non
+   plus une largeur supplémentaire (centré par `place-items: center` sur
+   `.genealogy-add-overlay-backdrop`). */
+.genealogy-add-overlay {
+  position: relative;
+  width: max-content;
+  max-width: min(46rem, 100%);
+  padding: 48px 24px 24px;
+}
+
+.genealogy-add-overlay__close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: none;
+  background: transparent;
+  color: var(--paper);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Sept pistes de colonnes, toujours présentes qu'une case soit affichée ou
+   non dedans (voir `AddRelationTile.gridArea`) — c'est ce qui garde
+   père/mère et fils/fille centrés sur l'axe vertical de la carte centrale
+   même quand une relation déjà connue fait disparaître sa case (voir
+   `hasFather`/`hasMother`) : la piste qu'elle occupait garde sa largeur,
+   rien ne se décale. Les pistes "gouttière" (`gutter-left`/`-mid`/`-right`
+   et les deux lignes de même largeur) portent les traits de connexion
+   (`TreeConnector`, voir `.genealogy-add-overlay__connector` ci-dessous) :
+   plus fiable qu'un `gap` uniforme + traits positionnés en `%` approximatifs,
+   la largeur des traits est alors garantie par la grille elle-même.
+   `max-content` (pas `1fr`) sur les quatre colonnes de contenu : avec `1fr`,
+   ces colonnes absorbaient tout l'espace restant jusqu'à `max-width` sur
+   `.genealogy-add-overlay`, et `justify-items: center` centrait alors
+   chaque case DANS cette colonne trop large — laissant un vide entre la case
+   et le trait de connexion, qui s'arrête lui à la limite de la colonne (bug
+   signalé : "les lignes ajoutées ne vont pas d'une boîte à l'autre").
+   `max-content` fait coller chaque colonne à la largeur réelle de son
+   contenu, donc les cases touchent exactement leur trait. La zone `siblings`
+   s'étend sur les cinq lignes plutôt que la seule ligne centrale : son
+   contenu (deux cases empilées, plus haut qu'une case seule) ne pousse donc
+   pas la ligne centrale à grandir, ce qui aurait cassé l'égalité des
+   espacements au-dessus/en-dessous de la personne. Ce même étalement sur
+   cinq lignes suppose que la ligne 1 (père/mère) et la ligne 5 (fils/fille)
+   ont une hauteur comparable pour rester centré sur la personne — `minmax`
+   (pas `auto` seul) leur donne une hauteur plancher même quand AUCUNE case
+   n'y est affichée (père ET mère déjà connus : la ligne 1 s'effondrerait
+   sinon à 0, décentrant la paire frère/sœur vers le bas — bug signalé
+   "frère/sœur doit être aligné verticalement avec la case principale"). Ce
+   plancher (67px) est la hauteur réelle d'une case sur une ligne (mesurée) :
+   plus haut, il aurait laissé un vide entre la jambe du connecteur et la
+   case (bug signalé "il manque le retour vers les boîtes") ; une case dont
+   le texte est plus long et grandit au-delà reste sans problème (le
+   plancher n'agit que quand la ligne serait plus petite). */
+.genealogy-add-overlay__grid {
+  display: grid;
+  grid-template-columns:
+    minmax(152px, max-content) 28px minmax(152px, max-content) 14px
+    minmax(152px, max-content) 28px minmax(152px, max-content);
+  grid-template-rows: minmax(67px, auto) 28px auto 28px minmax(67px, auto);
+  grid-template-areas:
+    "siblings siblingsConnector father           .   mother           .                 ."
+    "siblings siblingsConnector parentConnector  parentConnector  parentConnector  .     ."
+    "siblings siblingsConnector center           center           center           spouseConnector spouse"
+    "siblings siblingsConnector childConnector   childConnector   childConnector   .     ."
+    "siblings siblingsConnector son              .   daughter         .                 .";
+  align-items: center;
+  justify-items: center;
+}
+
+/* Frère/sœur empilés dans la zone `siblings`, qui s'étend sur les cinq
+   lignes de la grille (voir le commentaire de `.genealogy-add-overlay__
+   grid`) — `align-items: center` sur la grille centre alors cette paire sur
+   toute la hauteur du bloc père/mère+personne+fils/fille, donc sur la
+   hauteur de la personne, sans agrandir la ligne centrale. */
+.genealogy-add-overlay__siblings {
+  grid-area: siblings;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 1;
+}
+
+/* Traits de connexion façon arbre généalogique (voir `TreeConnector`) —
+   demande utilisateur, maquette avec traits entre la personne et chaque
+   groupe de cases. Couleur claire semi-transparente : posés sur le fond
+   sombre de l'overlay (voir `.genealogy-add-overlay-backdrop`), jamais sur
+   une case elle-même. */
+.genealogy-add-overlay__connector {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.genealogy-add-overlay__connector--horizontal {
+  align-self: center;
+  height: 2px;
+  background: oklch(1 0 0 / 0.4);
+}
+
+/* Tronc (carte centrale jusqu'au milieu de la piste-gouttière), pont
+   horizontal (au milieu) et jambes (du pont jusqu'à chaque case) — voir
+   `TreeConnector`. Sans les jambes, le tracé s'arrêtait au pont, ce qui
+   donnait un simple « T » sans retour visible vers père/mère ou fils/fille
+   (signalé par l'utilisateur). `bridgeAt="start"` (père/mère, au-dessus de
+   la personne) : le tronc part du BAS (case centrale) vers le milieu, les
+   jambes remontent du milieu vers le HAUT (père/mère). `bridgeAt="end"`
+   (fils/fille, en dessous) : l'inverse — tronc du HAUT vers le milieu,
+   jambes du milieu vers le BAS. */
+.genealogy-add-overlay__connector-stem {
+  position: absolute;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-1px);
+  background: oklch(1 0 0 / 0.4);
+}
+
+.genealogy-add-overlay__connector--start .genealogy-add-overlay__connector-stem {
+  top: 50%;
+  bottom: 0;
+}
+
+.genealogy-add-overlay__connector--end .genealogy-add-overlay__connector-stem {
+  top: 0;
+  bottom: 50%;
+}
+
+.genealogy-add-overlay__connector-bridge {
+  position: absolute;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-1px);
+  background: oklch(1 0 0 / 0.4);
+}
+
+.genealogy-add-overlay__connector-leg {
+  position: absolute;
+  width: 2px;
+  background: oklch(1 0 0 / 0.4);
+}
+
+.genealogy-add-overlay__connector-leg--left {
+  left: 25%;
+  transform: translateX(-1px);
+}
+
+.genealogy-add-overlay__connector-leg--right {
+  left: 75%;
+  transform: translateX(-1px);
+}
+
+.genealogy-add-overlay__connector--start .genealogy-add-overlay__connector-leg {
+  top: 0;
+  bottom: 50%;
+}
+
+.genealogy-add-overlay__connector--end .genealogy-add-overlay__connector-leg {
+  top: 50%;
+  bottom: 0;
+}
+
+/* Fourche horizontale frère/sœur (voir `TreeConnector`, `axis=
+   "horizontal-fork"`) — même principe que la fourche verticale ci-dessus,
+   tournée à 90°. Pas de `width/height: 100%` hérité de `.genealogy-add-
+   overlay__connector` : la zone `siblingsConnector` s'étend sur les cinq
+   lignes de la grille (comme `siblings`, voir son commentaire) pour laisser
+   la place à la fourche, mais CE conteneur doit garder sa hauteur propre
+   (deux cases de 67px + 14px d'écart = 148px, exactement celle du bloc
+   `.genealogy-add-overlay__siblings`) pour que `align-items: center` sur la
+   grille les centre tous les deux au même endroit — sans quoi les jambes ne
+   tomberaient pas en face de leur case. */
+.genealogy-add-overlay__connector--horizontal-fork {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  height: auto;
+}
+
+.genealogy-add-overlay__connector-slot {
+  position: relative;
+  height: 67px;
+  flex-shrink: 0;
+}
+
+.genealogy-add-overlay__connector-leg--horizontal {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 50%;
+  height: 2px;
+  transform: translateY(-1px);
+  background: oklch(1 0 0 / 0.4);
+}
+
+.genealogy-add-overlay__connector-bridge--vertical {
+  position: absolute;
+  left: 50%;
+  top: 33.5px;
+  height: 81px;
+  width: 2px;
+  transform: translateX(-1px);
+  background: oklch(1 0 0 / 0.4);
+}
+
+.genealogy-add-overlay__connector-stem--horizontal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  right: 0;
+  height: 2px;
+  transform: translateY(-1px);
+  background: oklch(1 0 0 / 0.4);
+}
+
+/* `justify-self: stretch` : la carte occupe toute la largeur de sa zone
+   (3 colonnes, père/gouttière/mère) au lieu d'être centrée dedans — sinon,
+   dès que cette zone est plus large que la carte elle-même (cas courant,
+   colonnes dimensionnées par les cases père/mère/fils/fille), un vide
+   séparait la carte des traits de connexion frère-sœur/conjoint (bug
+   signalé : "les lignes ajoutées ne vont pas d'une boîte à l'autre"). */
+.genealogy-add-overlay__center {
+  grid-area: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-self: stretch;
+  gap: 8px;
+  min-width: 9rem;
+  padding: 14px 18px;
+  border: 2.5px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper-elevated);
+  box-shadow: var(--shadow-lift);
+}
+
+/* Bordure colorée selon le genre de la personne — demande utilisateur,
+   même code couleur que les cases autour (voir `.genealogy-add-overlay__
+   tile--female`/`--neutral`, bleu = homme par défaut sur `.tile`/`.center`,
+   pas de modificateur dédié). Couleurs en dur (mêmes valeurs que
+   `.person-popup-avatar-male/-female`), pas `var(--male-color)`/
+   `var(--female-color)` : ces variables n'existent que sous
+   `.family-chart-flow.f3` (widget "Vue d'ensemble" sans rapport), invalides
+   ici — le bord retombait silencieusement sur `currentColor` (texte, gris
+   foncé) au lieu du bleu/rose attendu. */
+.genealogy-add-overlay__center--male {
+  border-color: #4f8ef7;
+}
+
+.genealogy-add-overlay__center--female {
+  border-color: #f685b4;
+}
+
+.genealogy-add-overlay__center--neutral {
+  border-color: var(--line);
+}
+
+.genealogy-add-overlay__center-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.genealogy-add-overlay__center-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: center;
+}
+
+/* Naissance/décès sous le nom, sur deux lignes — demande utilisateur. */
+.genealogy-add-overlay__center-years {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 11px;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.genealogy-add-overlay__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 9.5rem;
+  padding: 14px 16px;
+  border: 2.5px solid #4f8ef7;
+  border-radius: var(--radius-lg);
+  background: var(--paper-elevated);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.genealogy-add-overlay__tile:hover,
+.genealogy-add-overlay__tile:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+  outline: none;
+}
+
+.genealogy-add-overlay__tile--female {
+  border-color: #f685b4;
+}
+
+.genealogy-add-overlay__tile--neutral {
+  border-color: var(--line);
+}
+
+.genealogy-add-overlay__tile-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-muted);
+}
+
+.genealogy-add-overlay__tile--male .genealogy-add-overlay__tile-icon {
+  color: #4f8ef7;
+}
+
+.genealogy-add-overlay__tile--female .genealogy-add-overlay__tile-icon {
+  color: #f685b4;
+}
+
+.genealogy-person-panel__section {
+  margin-bottom: 20px;
+}
+
+.genealogy-person-panel__section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+}
+
+.genealogy-person-panel__section-title:hover {
+  color: var(--ink-muted);
+}
+
+.genealogy-person-panel__section-chevron {
+  flex-shrink: 0;
+  transition: transform 150ms ease;
+}
+
+.genealogy-person-panel__section-chevron--closed {
+  transform: rotate(-90deg);
+}
+
+.genealogy-person-panel__group {
+  margin-bottom: 14px;
+}
+
+.genealogy-person-panel__group:last-child {
+  margin-bottom: 0;
+}
+
+.genealogy-person-panel__group-label {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.genealogy-person-panel__group-people {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* `<button>` (voir `PersonChip`) : clic recentre l'arbre sur cette personne
+   et bascule le panneau sur ses propres informations (demande utilisateur)
+   — réinitialisation des styles de bouton par défaut. Le survol (fond +
+   léger décalage, demande utilisateur) rend visible quel élément de la
+   liste est concerné avant le clic. */
+.genealogy-person-panel__person-chip {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  gap: 9px;
+  margin: 0 -8px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+.genealogy-person-panel__person-chip:hover,
+.genealogy-person-panel__person-chip:focus-visible {
+  background: var(--paper-sunken);
+}
+
+.genealogy-person-panel__chip-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: var(--accent-contrast);
+  font-weight: 600;
+  font-size: 11px;
+}
+
+/* Trois lignes par personne (demande utilisateur) : nom, type de lien
+   (« Son père », « Sa sœur »…), puis années de naissance/décès. */
+.genealogy-person-panel__chip-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.genealogy-person-panel__chip-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.genealogy-person-panel__chip-relation {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.genealogy-person-panel__chip-years {
+  font-size: 11.5px;
+  color: var(--ink-faint);
+}
+
+.genealogy-person-panel__timeline {
+  position: relative;
+  padding-left: 20px;
+}
+
+.genealogy-person-panel__timeline-line {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 4px;
+  width: 2px;
+  background: var(--line);
+}
+
+.genealogy-person-panel__event {
+  position: relative;
+  padding-bottom: 16px;
+}
+
+.genealogy-person-panel__event:last-child {
+  padding-bottom: 0;
+}
+
+.genealogy-person-panel__event-dot {
+  position: absolute;
+  top: 4px;
+  left: -20px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--paper);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.genealogy-person-panel__event-dot--death {
+  background: var(--danger);
+  box-shadow: 0 0 0 3px var(--danger-soft);
+}
+
+.genealogy-person-panel__event-dot--birth {
+  background: var(--success);
+  box-shadow: 0 0 0 3px var(--success-soft);
+}
+
+.genealogy-person-panel__event-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.genealogy-person-panel__event-label--death {
+  color: var(--danger);
+}
+
+.genealogy-person-panel__event-age {
+  font-weight: 400;
+  color: var(--ink-faint);
+}
+
+/* Nom cliquable dans une ligne d'événement (voir `PersonNameLink`) — même
+   comportement que `.genealogy-person-panel__person-chip` de « Famille
+   immédiate » : centre l'arbre et bascule le panneau sur cette personne. */
+.genealogy-person-panel__event-name-link {
+  border: none;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.genealogy-person-panel__event-name-link:hover,
+.genealogy-person-panel__event-name-link:focus-visible {
+  color: var(--accent-strong);
+  text-decoration: underline;
+}
+
+.genealogy-person-panel__event-year {
+  margin-bottom: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-faint);
+}
+
+.genealogy-person-panel__event-place {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.genealogy-search {
+  position: relative;
+  flex: 1;
+  min-width: 12rem;
+  max-width: 20rem;
+}
+
+.genealogy-search-input {
+  width: 100%;
+}
+
+.genealogy-search-results {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 20rem;
+  overflow-y: auto;
+  background: var(--paper-elevated);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lift);
+  padding: var(--space-1);
+  list-style: none;
+}
+
+.genealogy-search-empty {
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.8125rem;
+  color: var(--ink-faint);
+}
+
+.genealogy-search-result {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.genealogy-search-result:hover,
+.genealogy-search-result:focus-visible {
+  background: var(--paper-sunken);
+  outline: none;
+}
+
+.genealogy-search-result-name {
+  font-weight: 600;
+}
+
+.genealogy-search-result-meta {
+  font-size: 0.8125rem;
+  color: var(--ink-faint);
+}
+
+/* Roue dentelée de la toolbar (voir `GenealogyToolbarSettings`) : ouvre un
+   menu déroulant avec le réglage popup/panneau latéral. */
+.genealogy-settings {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.genealogy-settings-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--paper-elevated);
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.genealogy-settings-trigger:hover,
+.genealogy-settings-trigger[aria-expanded="true"] {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+.genealogy-settings-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 15rem;
+  padding: var(--space-3);
+  background: var(--paper-elevated);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lift);
+}
+
+.genealogy-settings-menu-label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.genealogy-settings-toggle {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.genealogy-settings-toggle-btn {
+  flex: 1;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.genealogy-settings-toggle-btn:hover {
+  border-color: var(--line-strong);
+}
+
+.genealogy-settings-toggle-btn--active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* Nom de l'arbre + menu déroulant pour en changer (voir
+   `GenealogyTreeSwitcher`), à gauche de la toolbar avant le compteur de
+   personnes — même forme de déclencheur que `.genealogy-settings-trigger`,
+   mais en pilule libellée plutôt qu'en icône seule. */
+.genealogy-tree-switcher {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.genealogy-tree-switcher-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 14rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--paper-elevated);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.genealogy-tree-switcher-trigger:hover,
+.genealogy-tree-switcher-trigger[aria-expanded="true"] {
+  background: var(--paper);
+  border-color: var(--accent);
+}
+
+.genealogy-tree-switcher-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.genealogy-tree-switcher-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 14rem;
+  max-height: 18rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+  background: var(--paper-elevated);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lift);
+}
+
+.genealogy-tree-switcher-option {
+  display: block;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.genealogy-tree-switcher-option:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.genealogy-tree-switcher-option-selected {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.genealogy-tree-switcher-empty {
+  padding: var(--space-2) var(--space-3);
+  color: var(--ink-faint);
+  font-size: 0.8125rem;
 }
 
 .genealogy-flow .react-flow__attribution {
@@ -2748,54 +4901,66 @@ select.input {
   --genealogy-add-parents-trunk-height: 6.5rem;
 }
 
-/* conteneurs haut/bas d'une carte : regroupent en ligne le bouton de
-   bascule d'affichage (parents/enfants déjà chargés) et le bouton « + »
-   d'extension (données absentes), pour qu'ils ne se chevauchent jamais même
-   quand les deux sont présents en même temps. */
-.genealogy-top-controls,
-.genealogy-bottom-controls {
+/* conteneur haut d'une carte : bouton de bascule d'affichage (parents déjà
+   chargés). */
+.genealogy-top-controls {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
   z-index: 5;
   display: flex;
   gap: 0.25rem;
-}
-
-.genealogy-top-controls {
-  /* Collé au ras de la carte (comme `.genealogy-bottom-controls`), pas au
-     milieu de l'interligne entre générations — demande utilisateur. */
+  /* Collé au ras de la carte, pas au milieu de l'interligne entre
+     générations — demande utilisateur. */
   top: -0.625rem;
 }
 
-.genealogy-bottom-controls {
-  bottom: -0.625rem;
+/* conteneur du bouton d'extension des descendants (données absentes,
+   requête réseau) — reprend l'icône double cercle Mars/Venus du bouton
+   « Afficher son arbre généalogique » (`.genealogy-switch-pivot-wrap`),
+   mais centrée sous la carte et orientée vers le bas : trait descendant
+   depuis le bas de la carte, puis les deux cercles empilés en dessous —
+   demande utilisateur. */
+.genealogy-expand-down-wrap {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: -0.625rem;
+  z-index: 5;
+  width: 1.25rem;
+  height: 2.6rem;
 }
 
-/* bouton rond « + » : signale des ascendants ou descendants existants mais
-   non chargés (itération 15, chargement borné). */
-.genealogy-expand-btn {
+.genealogy-expand-down-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--genealogy-descent-line, var(--line-strong));
+  overflow: visible;
+}
+
+.genealogy-expand-down-btn {
+  position: absolute;
+  inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  width: 1.25rem;
-  height: 1.25rem;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
   padding: 0;
-  border: 1px solid var(--accent-strong);
-  border-radius: 50%;
-  background: var(--paper-elevated);
-  color: var(--accent-strong);
-  font-size: 0.85rem;
-  line-height: 1;
+  border: none;
+  background: transparent;
   cursor: pointer;
 }
 
-.genealogy-expand-btn:hover:not(:disabled) {
-  background: var(--accent);
-  color: #fff;
+.genealogy-expand-down-btn:hover .genealogy-switch-pivot-circle {
+  filter: brightness(0.88);
 }
 
-.genealogy-expand-btn:disabled {
+.genealogy-expand-down-btn-loading {
   cursor: default;
   opacity: 0.6;
 }
@@ -3282,18 +5447,25 @@ select.input {
   stroke-width: 2;
 }
 
-/* Popup détail au clic sur une fiche (voir `PersonPopup`) : photo/icône +
-   nom, lignes naissance/décès, puis une rangée « Profil » (bouton de
-   couleur foncée) + menu déroulant « Ajouter ». */
+/* Popup détail au clic sur une fiche (voir `PersonPopup`) : avatar (initiales
+   ou photo, coloré selon le genre) + nom + statut vivant/décédé, encadré de
+   faits (naissance/décès), puis une rangée « Profil » (bouton de couleur
+   foncée) + menu déroulant « Ajouter ». Reprend la mise en page de la
+   maquette fournie (carte compacte, faits bordés), adaptée aux jetons de
+   thème existants (`--paper`, `--ink-*`, `--accent*`) pour rester cohérente
+   en mode sombre. */
 .person-popup {
   position: relative;
-  max-width: 34rem;
+  max-width: 24rem;
 }
 
-.person-popup-close {
+.person-popup-close-standalone {
   position: absolute;
   top: var(--space-3);
   right: var(--space-3);
+}
+
+.person-popup-close {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3312,10 +5484,81 @@ select.input {
   color: var(--ink);
 }
 
-.person-popup-center-star {
-  position: absolute;
-  top: var(--space-3);
-  left: var(--space-3);
+.person-popup-center-error {
+  margin: calc(var(--space-2) * -1) 0 0;
+  font-size: 0.75rem;
+}
+
+.person-popup-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.person-popup-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.875rem;
+  height: 2.875rem;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--ink-faint);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.person-popup-avatar-male {
+  background: #4f8ef7;
+}
+
+.person-popup-avatar-female {
+  background: #f685b4;
+}
+
+.person-popup-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.person-popup-identity {
+  flex: 1;
+  min-width: 0;
+}
+
+.person-popup-name {
+  margin: 0;
+}
+
+.person-popup-status {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.person-popup-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.person-popup-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.person-popup-icon-btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3329,73 +5572,51 @@ select.input {
   cursor: pointer;
 }
 
-.person-popup-center-star:hover:not(:disabled) {
+.person-popup-icon-btn:hover:not(:disabled) {
   background: var(--paper);
   color: var(--accent-strong);
 }
 
-.person-popup-center-star:disabled {
+.person-popup-icon-btn:disabled {
   cursor: default;
 }
 
-.person-popup-center-star-active {
+.person-popup-icon-btn-active {
   color: var(--accent-strong);
 }
 
-.person-popup-center-error {
-  position: absolute;
-  top: calc(var(--space-3) + 1.75rem + var(--space-1));
-  left: var(--space-3);
-  margin: 0;
-  font-size: 0.75rem;
-  max-width: 10rem;
-}
-
-.person-popup-header {
+.person-popup-facts {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
   margin-bottom: var(--space-3);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
 }
 
-.person-popup-photo {
+.person-popup-fact {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 3.5rem;
-  height: 3.5rem;
+  gap: var(--space-2);
+}
+
+.person-popup-fact-label {
   flex-shrink: 0;
-  overflow: hidden;
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--ink-muted);
-}
-
-.person-popup-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.person-popup-name {
-  margin: 0;
-}
-
-.person-popup-line {
-  margin: 0 0 var(--space-2);
-  color: var(--ink-muted);
-  font-size: 0.9rem;
+  min-width: 4.25rem;
+  color: var(--ink-faint);
 }
 
 .person-popup-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-2);
-  margin-top: var(--space-4);
 }
 
 .person-popup-profile {
+  flex: 1;
+  text-align: center;
   text-decoration: none;
 }
 
@@ -3454,7 +5675,138 @@ select.input {
   color: var(--accent-strong);
 }
 
+/* Sélecteur de genre en menu déroulant (formulaire de saisie rapide) — mêmes
+   couleurs que `.person-popup-avatar-male/-female` (bleu/rose), pour rester
+   cohérent avec le reste de l'app. */
+.gender-dropdown {
+  position: relative;
+}
+
+.gender-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+.gender-dropdown-trigger:hover {
+  border-color: var(--ink-faint);
+}
+
+.gender-dropdown-trigger-label {
+  flex: 1;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.gender-dropdown-chevron {
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.gender-dropdown-trigger.gender-icon-male {
+  border-color: #4f8ef7;
+  color: #4f8ef7;
+}
+
+.gender-dropdown-trigger.gender-icon-female {
+  border-color: #f685b4;
+  color: #f685b4;
+}
+
+.gender-dropdown-trigger.gender-icon-nonbinary {
+  border-color: var(--accent-strong);
+  color: var(--accent-strong);
+}
+
+.gender-dropdown-trigger.gender-icon-unknown {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.gender-dropdown-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  box-shadow: var(--shadow-md, 0 4px 16px rgba(0, 0, 0, 0.12));
+}
+
+.gender-dropdown-option {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border: none;
+  border-radius: var(--radius-sm, 0.25rem);
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gender-dropdown-option:hover {
+  background: var(--paper-sunken);
+  color: var(--ink);
+}
+
+.gender-dropdown-option.gender-icon-male.gender-dropdown-option-selected {
+  background: color-mix(in oklch, #4f8ef7 15%, var(--paper));
+  color: #4f8ef7;
+}
+
+.gender-dropdown-option.gender-icon-female.gender-dropdown-option-selected {
+  background: color-mix(in oklch, #f685b4 15%, var(--paper));
+  color: #f685b4;
+}
+
+.gender-dropdown-option.gender-icon-nonbinary.gender-dropdown-option-selected {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.gender-dropdown-option.gender-icon-unknown.gender-dropdown-option-selected {
+  background: var(--paper-sunken);
+  color: var(--ink);
+}
+
 /* ---------- Fiche personne : résumé (photo, informations, relations) ---------- */
+
+/* Fil d'Ariane léger (arbre / personne) à la place de la toolbar +
+   sous-menu partagés des pages de la section arbre : la fiche personne est
+   une vue autonome, pas un onglet de plus dans cette navigation. */
+.person-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.8125rem;
+}
+
+.person-breadcrumb-link {
+  color: var(--ink-faint);
+}
+
+.person-breadcrumb-link:hover {
+  color: var(--ink-muted);
+}
+
+.person-breadcrumb-sep {
+  color: var(--line-strong);
+}
+
+.person-breadcrumb-current {
+  color: var(--accent);
+  font-weight: 600;
+}
 
 .person-summary {
   display: grid;
@@ -3474,19 +5826,67 @@ select.input {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  /* La personne active reste visible pendant qu'on parcourt la fiche
+     (informations, chronologie, lieux, médias, sources) sur les écrans
+     assez larges pour garder les deux colonnes côte à côte. */
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-4));
+  align-self: start;
+}
+
+@media (max-width: 56rem) {
+  .person-summary-sidebar {
+    position: static;
+  }
 }
 
 .person-summary-card {
   position: relative;
   border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
-/* Étoile « personne centrale de l'arbre » ancrée en haut à gauche de la
+/* Carte compacte du contenu (photos/documents/sources) sous la carte de la
+   personne active — pendant du chiffre du panneau « Contenu » du corps de
+   page, visible sans avoir à défiler. */
+.person-summary-stats-card {
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-4);
+}
+
+.person-summary-card-title-compact {
+  font-size: 0.9375rem;
+  margin-bottom: var(--space-3);
+}
+
+.person-summary-stats {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  text-align: center;
+}
+
+.person-summary-stat-value {
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.person-summary-stat-label {
+  margin-top: 0.15rem;
+  font-size: 0.6875rem;
+  color: var(--ink-muted);
+}
+
+/* Étoile « personne centrale de l'arbre » ancrée en haut à droite de la
    tuile (voir `.root-person-star`), au-dessus de la photo. */
 .person-summary-root-star {
   position: absolute;
   top: var(--space-3);
-  left: var(--space-3);
+  right: var(--space-3);
   z-index: 1;
   display: flex;
   align-items: center;
@@ -3500,12 +5900,15 @@ select.input {
 
 .person-summary-photo-frame {
   position: relative;
+  width: 8rem;
 }
 
 .person-summary-photo {
   aspect-ratio: 1;
-  border-radius: var(--radius-lg);
+  border-radius: 999px;
   overflow: hidden;
+  border: 4px solid var(--paper-elevated);
+  box-shadow: var(--shadow-lift);
   background: repeating-linear-gradient(
     45deg,
     var(--accent-soft),
@@ -3537,6 +5940,8 @@ select.input {
   border: none;
   border-radius: 999px;
   background: var(--paper-elevated);
+  opacity: 0;
+  transition: opacity 120ms ease;
   color: var(--ink);
   cursor: pointer;
   box-shadow: var(--shadow-lift);
@@ -3544,6 +5949,13 @@ select.input {
 
 .person-summary-photo-edit:hover {
   background: var(--accent-soft);
+}
+
+/* Visible seulement au survol (ou au focus clavier) de la photo, pour ne
+   pas alourdir la tuile portrait en permanence. */
+.person-summary-photo-frame:hover .person-summary-photo-edit,
+.person-summary-photo-edit:focus-visible {
+  opacity: 1;
 }
 
 .person-portrait-picker-grid {
@@ -3587,21 +5999,112 @@ select.input {
 }
 
 .person-summary-name {
+  width: 100%;
   margin-top: var(--space-3);
   font-family: var(--font-serif);
-  font-size: 1.375rem;
+  font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.25;
 }
 
 .person-summary-years {
+  width: 100%;
   color: var(--ink-muted);
   font-size: 0.875rem;
 }
 
 .person-summary-place {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.3rem;
   color: var(--ink-faint);
   font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.person-summary-place svg {
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+}
+
+.country-flag {
+  width: 0.9em;
+  height: auto;
+  margin-left: 0.3rem;
+  border-radius: 2px;
+  vertical-align: super;
+}
+
+.person-summary-place svg.country-flag {
+  margin-top: 0;
+}
+
+.place-match-badge {
+  position: relative;
+  display: inline-block;
+  margin-left: 0.3rem;
+}
+
+.place-match-badge-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.place-match-badge-popup {
+  position: absolute;
+  z-index: 20;
+  top: 1.4rem;
+  left: 0;
+  display: block;
+  width: 16rem;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  box-shadow: var(--shadow-md, 0 4px 12px rgba(0, 0, 0, 0.12));
+  text-align: left;
+  white-space: normal;
+  font-weight: normal;
+  text-transform: none;
+}
+
+.place-match-badge-text {
+  display: block;
+  margin: 0 0 var(--space-2);
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--ink-muted);
+}
+
+.place-match-badge-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.person-summary-badges {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.person-summary-divider {
+  width: 100%;
+  height: 1px;
+  background: var(--line);
+  margin: var(--space-4) 0;
 }
 
 .badge-neutral {
@@ -3615,7 +6118,7 @@ select.input {
    `.person-chronology-chip`), plutôt que la pastille arrondie par défaut
    des badges. */
 .person-summary-gender-badge {
-  margin-top: var(--space-3);
+  align-self: center;
   border: none;
   border-radius: var(--radius-sm);
   font-weight: 400;
@@ -3626,17 +6129,80 @@ select.input {
    suivent sur la même ligne, d'où un espacement HORIZONTAL (`margin-left`,
    pas `margin-top` qui n'a aucun effet entre éléments en ligne). */
 .person-summary-sosa-badge {
-  margin-top: var(--space-3);
-  margin-left: var(--space-3);
   border-radius: var(--radius-sm);
   font-weight: 400;
+}
+
+/* Lien de parenté avec la personne source de l'arbre (« Votre père »,
+   « Cousin germain »…) — même style de pastille que dans le panneau
+   latéral de l'arbre (`.genealogy-person-panel__kinship`). */
+.person-summary-kinship {
+  display: inline-flex;
+  align-items: center;
+  margin-top: var(--space-2);
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 0.6875rem;
+  font-weight: 600;
 }
 
 .person-summary-edit {
   margin-top: var(--space-3);
 }
 
+.person-summary-view-in-tree {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
 .person-summary-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* Onglets de la colonne principale (Vue d'ensemble / Chronologie /
+   Lieux & médias / Sources) — la fiche personne regroupe beaucoup de blocs,
+   les répartir en onglets évite un trop long défilement. */
+.person-summary-tablist {
+  display: flex;
+  gap: var(--space-6);
+  border-bottom: 1px solid var(--line);
+}
+
+.person-summary-tab {
+  padding: var(--space-2) 2px var(--space-3);
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+
+.person-summary-tab:hover {
+  color: var(--ink);
+}
+
+.person-summary-tab-active {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+.person-summary-tabpanel {
+  margin-top: var(--space-6);
+}
+
+.person-summary-tabpanel-stack {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
@@ -3661,8 +6227,14 @@ select.input {
 
 .person-info-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: var(--space-4) var(--space-6);
+}
+
+@media (max-width: 40rem) {
+  .person-info-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 32rem) {
@@ -3682,7 +6254,13 @@ select.input {
 
 .person-info-item-value {
   font-size: 0.9375rem;
+  font-weight: 600;
   color: var(--ink);
+}
+
+.person-info-item-value-empty {
+  font-weight: 400;
+  color: var(--ink-faint);
 }
 
 .person-relations-group {
@@ -3710,9 +6288,9 @@ select.input {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 0.3rem 0.7rem 0.3rem 0.3rem;
+  padding: 0.3rem 0.8rem 0.3rem 0.3rem;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-lg);
   background: var(--paper);
   font-size: 0.84375rem;
   color: var(--ink);
@@ -3733,11 +6311,153 @@ select.input {
   color: oklch(0.98 0.005 260);
   font-weight: 600;
   font-size: 0.6875rem;
+  flex-shrink: 0;
+}
+
+.person-relation-chip-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.person-relation-chip-name {
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.person-relation-chip-years {
+  font-size: 0.71875rem;
+  color: var(--ink-muted);
+  line-height: 1.2;
 }
 
 .person-relations-empty {
   font-size: 0.84375rem;
   color: var(--ink-faint);
+}
+
+/* ---------- Carte de chaleur des lieux d'un arbre ---------- */
+
+.place-heatmap-wrap {
+  position: relative;
+  margin-top: var(--space-3);
+}
+
+.place-heatmap {
+  width: 100%;
+  height: 22rem;
+  border-radius: var(--radius-2, 0.5rem);
+  overflow: hidden;
+  border: 1px solid var(--border-soft, oklch(0.9 0.005 260));
+}
+
+.place-heatmap:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+}
+
+.place-heatmap-fullscreen {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.place-heatmap-fullscreen:hover {
+  background: var(--paper-sunken);
+}
+
+.place-heatmap-popup-name {
+  margin: 0 0 var(--space-1, 0.25rem);
+  font-weight: 600;
+}
+
+.place-heatmap-popup-people {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.8125rem;
+  max-height: 10rem;
+  overflow-y: auto;
+}
+
+.place-heatmap-unresolved {
+  margin-top: var(--space-3);
+}
+
+.place-heatmap-unresolved-toggle {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.place-heatmap-unresolved-list {
+  margin-top: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+/* ---------- Carte des lieux personne ---------- */
+
+.person-places-map {
+  width: 100%;
+  height: 18rem;
+  margin-top: var(--space-3);
+  border-radius: var(--radius-2, 0.5rem);
+  overflow: hidden;
+  border: 1px solid var(--border-soft, oklch(0.9 0.005 260));
+}
+
+.person-places-map-locating {
+  margin-top: var(--space-2);
+  font-size: 0.8125rem;
+  color: var(--ink-faint);
+}
+
+.person-place-marker-dot {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent, oklch(0.55 0.16 265));
+  border: 2px solid oklch(0.98 0.005 260);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.person-place-arrow-glyph {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1;
+  color: var(--accent, oklch(0.55 0.16 265));
+  text-shadow: 0 0 2px oklch(0.98 0.005 260 / 0.9), 0 0 2px oklch(0.98 0.005 260 / 0.9);
+}
+
+.person-place-popup-name {
+  margin: 0 0 var(--space-1, 0.25rem);
+  font-weight: 600;
+}
+
+.person-place-popup-events {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.8125rem;
 }
 
 /* ---------- Chronologie personne ---------- */
@@ -3747,6 +6467,72 @@ select.input {
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-4);
+  flex-wrap: nowrap;
+}
+
+.person-chronology-header-text {
+  min-width: 0;
+}
+
+.person-chronology-header > .btn {
+  flex-shrink: 0;
+}
+
+.chronology-scope-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-3);
+}
+
+.chronology-scope-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.chronology-scope-toggle-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.switch {
+  position: relative;
+  width: 2.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+  flex-shrink: 0;
+}
+
+.switch[aria-checked="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.switch-thumb {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 120ms ease;
+}
+
+.switch[aria-checked="true"] .switch-thumb {
+  background: var(--accent-contrast);
+  border-color: var(--accent-contrast);
+  transform: translateX(1rem);
 }
 
 .person-chronology-subtitle {
@@ -3759,7 +6545,7 @@ select.input {
 .person-chronology {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5, 1.25rem);
+  gap: var(--space-6, 1.5rem);
   list-style: none;
   border-left: 2px solid var(--line);
   margin-left: 0.3rem;
@@ -3774,27 +6560,39 @@ select.input {
 .person-chronology-dot {
   position: absolute;
   left: calc(var(--space-5, 1.25rem) * -1 - 0.45rem);
-  top: 0.1rem;
+  top: 0.2rem;
   width: 0.8rem;
   height: 0.8rem;
   border-radius: 50%;
   background: var(--accent);
   border: 2px solid var(--paper);
-  box-shadow: 0 0 0 1px var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
 .person-chronology-dot-death {
   background: var(--danger);
-  box-shadow: 0 0 0 1px var(--danger);
+  box-shadow: 0 0 0 4px var(--danger-soft);
+}
+
+.person-chronology-dot-birth {
+  background: var(--success);
+  box-shadow: 0 0 0 4px var(--success-soft);
 }
 
 .person-chronology-year {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  margin-right: var(--space-2);
+  letter-spacing: 0.01em;
+  color: var(--ink-faint);
 }
 
 .person-chronology-label {
-  color: var(--ink-muted);
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .person-chronology-edit-link {
@@ -3929,6 +6727,13 @@ a.person-chronology-chip:hover {
   font-weight: 600;
   color: var(--accent);
   cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.person-chronology-item:hover .person-chronology-add-link,
+.person-chronology-item:focus-within .person-chronology-add-link {
+  opacity: 1;
 }
 
 .person-chronology-add-link:hover {
@@ -3976,7 +6781,12 @@ a.person-chronology-chip:hover {
 }
 
 .content-type-tab {
-  padding: var(--space-2) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1, 0.25rem);
+  padding: var(--space-3) var(--space-2);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--paper);
@@ -4224,13 +7034,22 @@ a.person-chronology-chip:hover {
 .person-sources-list {
   display: flex;
   flex-direction: column;
+  list-style: none;
 }
 
 .person-sources-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--line);
   font-size: 0.875rem;
   color: var(--ink-muted);
+}
+
+.person-sources-list li svg {
+  flex-shrink: 0;
+  color: var(--ink-faint);
 }
 
 .person-sources-list li:last-child {
@@ -4241,4 +7060,680 @@ a.person-chronology-chip:hover {
 .react-flow .react-flow__marker .arrowclosed {
   stroke: var(--accent);
   fill: var(--accent);
+}
+
+/* ==========================================================================
+   Fusion GEDCOM (écran d'administration + écran de comparaison)
+   ========================================================================== */
+
+.admin-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.gedcom-merge-nav-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 40rem;
+}
+
+.gedcom-merge-icon-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.gedcom-merge-nav-card-body {
+  flex: 1;
+}
+
+.gedcom-merge-nav-card-body .card-title {
+  margin-bottom: var(--space-1);
+}
+
+.gedcom-merge-upload-intro {
+  max-width: 40rem;
+  margin-bottom: var(--space-6);
+}
+
+.gedcom-merge-upload-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.gedcom-merge-upload-head .card-title {
+  margin-bottom: 0;
+}
+
+.gedcom-merge-upload-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 40rem;
+}
+
+.gedcom-merge-upload-card > .btn {
+  align-self: flex-start;
+}
+
+/* --- Bandeau de statistiques + barre d'actions sticky ---------------------- */
+
+.gedcom-merge-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.gedcom-merge-stat-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--paper-sunken);
+  color: var(--ink);
+}
+
+.gedcom-merge-stat-chip svg {
+  flex-shrink: 0;
+}
+
+.gedcom-merge-stat-chip strong {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.gedcom-merge-stat-chip--new {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.gedcom-merge-stat-chip--review {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.gedcom-merge-stat-chip--identical {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.gedcom-merge-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-6);
+}
+
+.gedcom-merge-sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  /* Marge pour que la barre sticky ne recouvre jamais le dernier contenu. */
+  padding-bottom: var(--space-4);
+}
+
+.gedcom-merge-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.gedcom-merge-section-title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.gedcom-merge-section-subtitle {
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+.gedcom-merge-bulk-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.gedcom-merge-bulk-action {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.gedcom-merge-bulk-action:hover {
+  color: var(--accent-strong);
+  text-decoration: underline;
+}
+
+.gedcom-merge-person-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.gedcom-merge-sticky-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding: var(--space-4) var(--space-8);
+  margin: 0 calc(-1 * var(--space-8));
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -4px 12px oklch(0.28 0.02 255 / 0.06);
+}
+
+.gedcom-merge-sticky-bar-summary {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.gedcom-merge-sticky-bar-summary strong {
+  color: var(--ink);
+}
+
+.gedcom-merge-sticky-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* --- PersonDiffCard ---------------------------------------------------- */
+
+.person-diff-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.person-diff-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.person-diff-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.person-diff-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.person-diff-name {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.person-diff-name a {
+  color: inherit;
+}
+
+.person-diff-meta {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.person-diff-fields-head,
+.field-diff-row {
+  display: grid;
+  grid-template-columns: 9.375rem 1fr 1fr 11.625rem;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.person-diff-fields-head {
+  padding: 0 var(--space-3);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.field-diff-row {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--warning-soft);
+}
+
+.field-diff-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--warning);
+}
+
+.field-diff-value {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 0.8125rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.field-diff-value--empty {
+  color: var(--ink-faint);
+  font-style: italic;
+}
+
+.field-diff-value--import {
+  border-color: color-mix(in oklch, var(--warning) 45%, var(--line));
+}
+
+.field-diff-toggle {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.field-diff-toggle-option {
+  flex: 1;
+  padding: var(--space-2) var(--space-2);
+  border: none;
+  border-radius: calc(var(--radius-sm) - 2px);
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+
+.field-diff-toggle-option:hover {
+  color: var(--ink);
+}
+
+.field-diff-toggle-option[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.person-diff-identical-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) 0;
+  font-size: 0.8125rem;
+  color: var(--ink-faint);
+}
+
+.person-diff-identical-summary svg {
+  flex-shrink: 0;
+}
+
+/* --- NewPersonRow -------------------------------------------------------- */
+
+.new-person-list {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2) var(--space-6);
+}
+
+.new-person-row {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr 9.5rem 15rem;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.parent-conflict-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.parent-conflict-row:last-child {
+  border-bottom: none;
+}
+
+.parent-conflict-row .field-diff-toggle {
+  min-width: 18rem;
+}
+
+.new-person-duplicate {
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--warning-soft);
+  font-size: 0.8125rem;
+  color: var(--warning);
+}
+
+.new-person-duplicate a {
+  font-weight: 600;
+  color: inherit;
+  text-decoration: underline;
+}
+
+.person-details-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.person-details-caret {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.person-details-caret:hover {
+  color: var(--ink);
+  background: var(--paper-sunken);
+}
+
+.person-details-caret svg {
+  transition: transform 150ms ease;
+}
+
+.person-details-caret .person-details-caret-open {
+  transform: rotate(90deg);
+}
+
+.person-details {
+  margin: var(--space-2) 0 0 var(--space-6);
+  padding: var(--space-2) var(--space-3);
+  border-left: 2px solid var(--line-strong);
+  font-size: 0.8125rem;
+}
+
+.person-details-row {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: var(--space-2);
+  padding: 2px 0;
+}
+
+.person-details-row dt {
+  color: var(--ink-faint);
+}
+
+.person-details-row dd {
+  margin: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.child-group {
+  margin-bottom: var(--space-4);
+}
+
+.child-group-title {
+  font-weight: 700;
+  margin-bottom: var(--space-2);
+  color: var(--ink);
+}
+
+.child-group-columns {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) 3fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.child-group-heading {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+  margin-bottom: var(--space-2);
+}
+
+.child-group-existing {
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper-sunken);
+}
+
+.child-group-existing-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+.child-group-existing-item:last-child {
+  border-bottom: none;
+}
+
+@media (max-width: 900px) {
+  .child-group-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.new-person-attached-diff {
+  grid-column: 2 / -1;
+}
+
+.new-person-attach-label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  flex: 1;
+}
+
+.new-person-attach-label .input {
+  flex: 1;
+  min-width: 14rem;
+  max-width: 100%;
+}
+
+.new-person-row:last-child {
+  border-bottom: none;
+}
+
+.new-person-row--excluded .new-person-name,
+.new-person-row--excluded .new-person-dates {
+  color: var(--ink-faint);
+}
+
+.new-person-name {
+  font-size: 0.84375rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.new-person-dates {
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+.new-person-relation {
+  justify-self: start;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--paper-sunken);
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+}
+
+.gedcom-merge-identical-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.gedcom-merge-identical-banner svg:first-child {
+  color: var(--success);
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .person-diff-fields-head {
+    display: none;
+  }
+
+  .field-diff-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+
+  .field-diff-label {
+    padding-bottom: var(--space-1);
+  }
+
+  .new-person-row {
+    grid-template-columns: 1.75rem 1fr;
+  }
+
+  .new-person-dates,
+  .new-person-relation {
+    grid-column: 2;
+  }
+
+  .gedcom-merge-sticky-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .gedcom-merge-sticky-bar-actions {
+    justify-content: flex-end;
+  }
+}
+/* Page Version : rendu du CHANGELOG.md */
+.changelog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 60rem;
+}
+.changelog-release {
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--paper-elevated);
+}
+.changelog-release:has(.changelog-version-next) {
+  border-left-color: var(--warning);
+}
+.changelog-release h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-2);
+  font-size: 1.25rem;
+}
+.changelog-version {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+.changelog-version-next {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+.changelog-date {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.changelog-section {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.changelog-section-added {
+  color: var(--success);
+}
+.changelog-section-changed {
+  color: var(--accent);
+}
+.changelog-section-fixed {
+  color: var(--warning);
+}
+.changelog-section-removed {
+  color: var(--danger);
+}
+.changelog ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+.changelog li {
+  margin: 0.35rem 0;
+}
+.changelog li::marker {
+  color: var(--ink-faint);
+}
+.changelog code {
+  font-size: 0.875em;
 }

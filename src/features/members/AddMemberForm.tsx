@@ -9,7 +9,28 @@ import { Card } from "@/features/ui/Card";
 
 type Status = "idle" | "success" | "error";
 
-export function AddMemberForm({ treeId }: { treeId: string }) {
+export type TreeMemberRow = {
+  userId: string;
+  name: string;
+  role: string;
+};
+
+const ROLE_LABELS: Record<string, string> = {
+  OWNER: messages.members.roleOwner,
+  ADMIN: messages.members.roleAdmin,
+  CONTRIBUTOR: messages.members.roleContributor,
+  READER: messages.members.roleReader,
+};
+
+// Section « Membres » de la page Administration : la liste des membres de
+// l'arbre, suivie du formulaire d'invitation.
+export function AddMemberForm({
+  treeId,
+  members = [],
+}: {
+  treeId: string;
+  members?: TreeMemberRow[];
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("CONTRIBUTOR");
@@ -38,7 +59,20 @@ export function AddMemberForm({ treeId }: { treeId: string }) {
 
   return (
     <Card data-testid="add-member-form">
-      <h3 className="card-title">{messages.members.addTitle}</h3>
+      <h3 className="card-title">{messages.members.title}</h3>
+      {members.length === 0 ? (
+        <p className="list-item-meta">{messages.members.empty}</p>
+      ) : (
+        <ul className="list-clean member-list" data-testid="member-list">
+          {members.map((member) => (
+            <li key={member.userId} className="member-row">
+              <span className="list-item-name">{member.name}</span>
+              <span className="list-item-meta">{ROLE_LABELS[member.role] ?? member.role}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <h4 className="member-add-title">{messages.members.addTitle}</h4>
       <form onSubmit={handleSubmit} className="relation-form">
         <TextField
           label={messages.members.emailLabel}

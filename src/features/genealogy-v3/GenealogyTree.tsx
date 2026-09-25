@@ -115,13 +115,17 @@ type GenealogyFlowData = {
 type GenealogyFlowNode = Node<GenealogyFlowData, "person">;
 
 /**
- * Bouton « + » d'extension des descendants (données absentes, requête
- * réseau). Le bouton équivalent pour les ascendants a été retiré : l'unique
- * bouton « Afficher les parents » (`VisibilityToggleButton`, direction
- * "parents", voir `PersonBlock`) couvre désormais aussi bien les parents
- * déjà chargés (bascule) que les ascendants restants à charger (déclenche
- * `onExpand(personId, "ancestors")`) que l'absence confirmée de parent
- * (ouvre les boîtes d'ajout).
+ * Bouton d'extension des descendants (données absentes, requête réseau) —
+ * reprend l'icône double cercle Mars/Venus du bouton « Afficher son arbre
+ * généalogique » (`onSwitchPivot`, voir plus bas) plutôt qu'un simple « + » :
+ * même symbolique (ramification vers père/mère), centrée sous la carte, les
+ * deux cercles empilés en dessous du point de jonction — demande
+ * utilisateur. Le bouton équivalent pour les ascendants a été retiré :
+ * l'unique bouton « Afficher les parents » (`VisibilityToggleButton`,
+ * direction "parents", voir `PersonBlock`) couvre désormais aussi bien les
+ * parents déjà chargés (bascule) que les ascendants restants à charger
+ * (déclenche `onExpand(personId, "ancestors")`) que l'absence confirmée de
+ * parent (ouvre les boîtes d'ajout).
  */
 function ExpandButton({
   expanding,
@@ -132,22 +136,37 @@ function ExpandButton({
 }) {
   const label = messages.trees.genealogyExpandDescendants;
   return (
-    <button
-      type="button"
-      className="genealogy-expand-btn genealogy-expand-down"
-      aria-label={label}
-      title={label}
-      disabled={expanding}
-      data-testid="genealogy-expand-descendants"
-      onClick={(event) => {
-        // Empêche le clic de se propager au nœud React Flow (déplacement,
-        // sélection) : seule l'extension doit se déclencher.
-        event.stopPropagation();
-        onClick();
-      }}
-    >
-      {expanding ? "…" : "+"}
-    </button>
+    <div className="genealogy-expand-down-wrap">
+      <svg
+        className="genealogy-expand-down-lines"
+        viewBox="0 0 20 40"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path d="M10 0 L10 12 L10 24" fill="none" stroke="currentColor" strokeWidth="1.3" />
+      </svg>
+      <button
+        type="button"
+        className={`genealogy-expand-down-btn${expanding ? " genealogy-expand-down-btn-loading" : ""}`}
+        aria-label={label}
+        title={label}
+        disabled={expanding}
+        data-testid="genealogy-expand-descendants"
+        onClick={(event) => {
+          // Empêche le clic de se propager au nœud React Flow (déplacement,
+          // sélection) : seule l'extension doit se déclencher.
+          event.stopPropagation();
+          onClick();
+        }}
+      >
+        <span className="genealogy-switch-pivot-circle genealogy-switch-pivot-circle-father" aria-hidden="true">
+          <Mars aria-hidden="true" />
+        </span>
+        <span className="genealogy-switch-pivot-circle genealogy-switch-pivot-circle-mother" aria-hidden="true">
+          <Venus aria-hidden="true" />
+        </span>
+      </button>
+    </div>
   );
 }
 
@@ -607,14 +626,12 @@ function PersonBlock({
           {years && <span className="genealogy-person-years">{years}</span>}
         </span>
       </Link>
-      <div className="genealogy-bottom-controls">
-        {boundary?.hasMoreDescendants && onExpand && (
-          <ExpandButton
-            expanding={expanding}
-            onClick={() => onExpand(person.id, "descendants")}
-          />
-        )}
-      </div>
+      {boundary?.hasMoreDescendants && onExpand && (
+        <ExpandButton
+          expanding={expanding}
+          onClick={() => onExpand(person.id, "descendants")}
+        />
+      )}
     </div>
   );
 }

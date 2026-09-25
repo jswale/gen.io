@@ -1,0 +1,11 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3100:3100"
+    volumes:
+      - gen-data:/data
+    restart: unless-stopped
+
+volumes:
+  gen-data:

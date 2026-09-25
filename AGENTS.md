@@ -28,7 +28,7 @@
   - Un slug = `slugify(nom)` (minuscules, sans accents, tirets, ≤ 60 caractères) rendu **unique** par suffixe `-2`, `-3`… (`uniqueSlug` dans `src/lib/domain/slugs/slug.ts`).
 - **Les IDs internes (cuid) restent utilisés par l'API** (`/api/v1/...`) et les relations en base ; le slug ne sert qu'à l'affichage dans les URL publiques. Les routes API sont déjà en anglais.
 - Toute nouvelle ressource paginable doit respecter ce couple `id` (interne) + `slug` (URL), avec `slug` en colonne `@unique` côté Prisma — et un chemin de route en anglais.
-- À chaque itération/chantier terminé : marquer `✅` dans le tableau de suivi de `roadmap.md` (§8), documenter dans le journal (§9), poser un tag git `iter-N-nom` et **mettre à jour `CHANGELOG.md`** (une section par version, reliée au tag) avant d'enchaîner.
+- À chaque itération/chantier terminé : marquer `✅` dans le tableau de suivi de `roadmap.md` (§8), documenter dans le journal (§9), poser un tag git `iter-N-nom` avant d'enchaîner. Le `CHANGELOG.md` suit les règles de `CLAUDE.md` : section « Non publié » enrichie après chaque commit ; à chaque bump, entrée de version concise et non technique reliée au tag, et `version` de `package.json` mise à jour.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

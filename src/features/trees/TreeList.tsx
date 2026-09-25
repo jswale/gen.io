@@ -68,7 +68,7 @@ export function TreeList({ trees }: { trees: TreeListItem[] }) {
         const extraCollaborators = collaborators.length - visibleCollaborators.length;
         return (
           <li key={tree.id}>
-            <Link href={`/trees/${tree.slug}`} className="tree-card">
+            <Link href={`/trees/${tree.slug}/tree`} className="tree-card">
               <div
                 className="tree-card-cover"
                 style={{

@@ -15,7 +15,8 @@
 // en bordure. `GenealogyTree` reste un composant de rendu pur ; ce composant
 // porte l'état accumulé et les appels réseau.
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronRight } from "lucide-react";
 import {
   GenealogyTree,
   type BoundaryFlags,
@@ -28,6 +29,11 @@ import {
 } from "@/lib/domain/genealogy-v3/tree-v3";
 import { RELATION_ROLES, RELATION_TYPES } from "@/lib/domain/relations/relation";
 import { PersonPopup, type AddMode } from "./PersonPopup";
+import { GenealogySubmenu } from "./GenealogySubmenu";
+import { GenealogyToolbar } from "./GenealogyToolbar";
+import { GenealogyPersonPanel } from "./GenealogyPersonPanel";
+import { GenealogyToolbarSettings, type PersonClickMode } from "./GenealogyToolbarSettings";
+import { messages } from "@/i18n/messages";
 
 export type GenealogyNeighborhoodPayload = {
   centerId: string | null;
@@ -36,6 +42,14 @@ export type GenealogyNeighborhoodPayload = {
   boundary: Record<string, BoundaryFlags>;
   totalPersons: number;
 };
+
+/** Clé `localStorage` du réglage popup/panneau latéral (voir
+ * `personClickMode`) — partagée par tous les arbres, pas par arbre : c'est
+ * une préférence d'interface, pas une donnée de l'arbre. */
+const PERSON_CLICK_MODE_STORAGE_KEY = "genealogy-person-click-mode";
+
+/** Clé `localStorage` des conjoints actifs choisis (`activeSpouseOf`), par arbre. */
+const activeSpouseStorageKey = (treeId: string) => `genealogy-active-spouse:${treeId}`;
 
 /**
  * Nombre de générations d'ascendants chargées d'un coup par le bouton
@@ -93,10 +107,18 @@ function initialCenterLabel(initial: GenealogyNeighborhoodPayload): string {
 
 export function GenealogyTreeLoader({
   treeId,
+  treeSlug,
+  treeName,
+  generations,
   initial,
+  canManageMembers,
 }: {
   treeId: string;
+  treeSlug: string;
+  treeName: string;
+  generations: number;
   initial: GenealogyNeighborhoodPayload;
+  canManageMembers?: boolean;
 }) {
   const [persons, setPersons] = useState<Map<string, GenealogyPerson>>(
     () => new Map(initial.persons.map((p) => [p.id, p])),
@@ -109,6 +131,19 @@ export function GenealogyTreeLoader({
   );
   const [expandingIds, setExpandingIds] = useState<Set<string>>(new Set());
   const [activeSpouseOf, setActiveSpouseOf] = useState<Record<string, string>>({});
+  // Conjoints choisis mémorisés par arbre : restaurés après le montage (rendu
+  // serveur/client identique, `localStorage` absent côté serveur).
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(activeSpouseStorageKey(treeId));
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") setActiveSpouseOf(parsed);
+      }
+    } catch {
+      // Valeur illisible ou localStorage indisponible — on ignore.
+    }
+  }, [treeId]);
   // Une seule bascule pour parents+fratrie (règle observée chez Ancestry.fr :
   // masquer les parents fait disparaître la fratrie avec eux) — le même Set
   // sert aux deux options de `buildGenealogyForest` ci-dessous, plutôt que
@@ -120,10 +155,49 @@ export function GenealogyTreeLoader({
   // `handleShowParents`), remplace l'ancien bouton « + » d'extension des
   // ascendants dans ce cas précis (aucun ascendant à charger).
   const [addParentsFor, setAddParentsFor] = useState<Set<string>>(new Set());
+  // Panneau latéral gauche (voir `GenealogyPersonPanel`), ouvert/fermé par le
+  // bouton chevron de la toolbar. Affiche la personne pivot courante par
+  // défaut (`centerId`), ou la dernière personne cliquée dans l'arbre quand
+  // `personClickMode` vaut "panel" (voir `handleCardClick` et
+  // `GenealogyToolbarSettings`) — `panelPersonId` reste `null` tant que
+  // l'utilisateur n'a pas cliqué de carte dans ce mode.
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [panelPersonId, setPanelPersonId] = useState<string | null>(null);
+  // Réglage de la roue dentelée de la toolbar : ouvrir la fenêtre pop-up ou
+  // le panneau latéral (défaut) au clic sur une carte de l'arbre — n'affecte
+  // pas les autres déclencheurs du popup (boutons d'ajout de parent, bouton
+  // « Modifier » du panneau lui-même), qui doivent toujours pouvoir ouvrir le
+  // popup complet quel que soit ce réglage. Persisté en `localStorage` (voir
+  // `handleClickModeChange`) : initialisé à "panel" ici (identique
+  // rendu serveur/client, `localStorage` inexistant côté serveur), corrigé
+  // juste après le montage si un autre choix était mémorisé.
+  const [personClickMode, setPersonClickMode] = useState<PersonClickMode>("panel");
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(PERSON_CLICK_MODE_STORAGE_KEY);
+      if (stored === "popup" || stored === "panel") setPersonClickMode(stored);
+    } catch {
+      // localStorage indisponible (navigation privée…) — reste au défaut.
+    }
+  }, []);
+  function handleClickModeChange(mode: PersonClickMode) {
+    setPersonClickMode(mode);
+    try {
+      localStorage.setItem(PERSON_CLICK_MODE_STORAGE_KEY, mode);
+    } catch {
+      // Idem : la préférence ne sera simplement pas mémorisée.
+    }
+  }
   const [popupPersonId, setPopupPersonId] = useState<string | null>(null);
   // Mode d'ajout présélectionné à l'ouverture du popup (père/mère) — déclenché
   // par une boîte d'ajout de parent, plutôt que la vue détail par défaut.
   const [popupInitialMode, setPopupInitialMode] = useState<AddMode | null>(null);
+  /** Genre présélectionné du formulaire d'ajout (voir
+   * `GenealogyPersonPanel.onAddRelation`/`PersonPopup.initialGender`) — les
+   * cases fils/fille et frère/sœur de la grille visuelle du panneau
+   * partagent respectivement les modes `child`/`sibling`, qui ne portent
+   * aucune information de genre à eux seuls. */
+  const [popupInitialGender, setPopupInitialGender] = useState<"MALE" | "FEMALE" | null>(null);
   // Initialisée à la valeur de départ : la personne centrale de l'arbre est
   // celle autour de laquelle le voisinage n-2/n+2 INITIAL a été calculé (voir
   // `resolveGenealogyCenter`), pas la dernière personne étendue via
@@ -266,7 +340,15 @@ export function GenealogyTreeLoader({
   }, [centerId, relations]);
 
   function handleSwitchSpouse(personId: string, spouseId: string) {
-    setActiveSpouseOf((prev) => ({ ...prev, [personId]: spouseId }));
+    setActiveSpouseOf((prev) => {
+      const next = { ...prev, [personId]: spouseId };
+      try {
+        localStorage.setItem(activeSpouseStorageKey(treeId), JSON.stringify(next));
+      } catch {
+        // localStorage indisponible : le choix ne sera pas mémorisé.
+      }
+      return next;
+    });
   }
 
   /**
@@ -335,16 +417,51 @@ export function GenealogyTreeLoader({
 
   function handleOpenPopup(personId: string) {
     setPopupInitialMode(null);
+    setPopupInitialGender(null);
     setPopupPersonId(personId);
+  }
+
+  /** Clic sur une carte de l'arbre (voir `GenealogyTree.onOpenPopup`) :
+   * ouvre le popup détail ou le panneau latéral selon `personClickMode` —
+   * les autres déclencheurs du popup (ajout de parent, bouton « Modifier »
+   * du panneau) appellent `handleOpenPopup` directement, pas cette
+   * fonction, pour rester indépendants de ce réglage. */
+  function handleCardClick(personId: string) {
+    if (personClickMode === "panel") {
+      setPanelPersonId(personId);
+      setPanelOpen(true);
+      return;
+    }
+    handleOpenPopup(personId);
   }
 
   function handleAddParent(personId: string, role: "father" | "mother") {
     setPopupInitialMode(role);
+    setPopupInitialGender(null);
     setPopupPersonId(personId);
   }
 
-  async function handleExpand(personId: string, direction: ExpandDirection) {
-    setExpandingIds((prev) => new Set(prev).add(personId));
+  /** Choix fait dans le menu « Ajouter » du panneau latéral (voir
+   * `GenealogyPersonPanel.onAddRelation`) : ouvre le popup détail
+   * directement sur ce formulaire d'ajout — même mécanique que
+   * `handleAddParent`, généralisée aux cinq types de relation. */
+  function handleAddRelation(personId: string, mode: AddMode, genderHint?: "MALE" | "FEMALE") {
+    setPanelOpen(false);
+    setPopupInitialMode(mode);
+    setPopupInitialGender(genderHint ?? null);
+    setPopupPersonId(personId);
+  }
+
+  /** `silent` : n'affiche pas le spineur d'extension sur la carte ni ne
+   * recentre la vue (voir `requestFocus`) — utilisé par l'effet de
+   * préchargement des parents du panneau latéral ci-dessous, qui ne doit pas
+   * faire bouger le canevas juste parce que le panneau s'ouvre. */
+  async function handleExpand(
+    personId: string,
+    direction: ExpandDirection,
+    options?: { silent?: boolean },
+  ) {
+    if (!options?.silent) setExpandingIds((prev) => new Set(prev).add(personId));
     try {
       const params = new URLSearchParams({
         personId,
@@ -368,18 +485,64 @@ export function GenealogyTreeLoader({
         return next;
       });
       setBoundary((prev) => mergeBoundary(prev, data.boundary, direction));
-      // Les nouveaux blocs chargés redistribuent toute la mise en page :
-      // recentre la vue sur la personne cliquée, sans quoi elle peut se
-      // retrouver hors champ (demande utilisateur).
-      requestFocus(personId);
+      if (!options?.silent) {
+        // Les nouveaux blocs chargés redistribuent toute la mise en page :
+        // recentre la vue sur la personne cliquée, sans quoi elle peut se
+        // retrouver hors champ (demande utilisateur).
+        requestFocus(personId);
+      }
     } finally {
-      setExpandingIds((prev) => {
-        const next = new Set(prev);
-        next.delete(personId);
-        return next;
-      });
+      if (!options?.silent) {
+        setExpandingIds((prev) => {
+          const next = new Set(prev);
+          next.delete(personId);
+          return next;
+        });
+      }
     }
   }
+
+  /** Personnes pour qui le préchargement silencieux ci-dessous a déjà été
+   * tenté (trouvé un parent ou non) — évite de le retenter en boucle. Une
+   * `ref`, pas un état : ne doit jamais provoquer de rendu ni dépendre de
+   * `relations`/`forest`, qui changent de référence à CHAQUE fusion de
+   * données (voir `setRelations` dans `handleExpand`, `new Map(prev)`
+   * systématique) — les inclure dans les dépendances de l'effet rebouclait
+   * indéfiniment tant que la personne ouverte n'avait toujours aucun parent
+   * connu (recherche vide → nouvelle tentative → nouvelle fusion → nouvelle
+   * référence → nouvelle tentative…), un appel réseau en boucle qui a fini
+   * par casser l'affichage de l'arbre (lignes disparues, signalé par
+   * l'utilisateur). */
+  const silentAncestorPreloadAttempted = useRef(new Set<string>());
+  /** Précharge silencieusement les parents (et, via le serveur, la fratrie —
+   * voir `ANCESTOR_EXPAND_DEPTH`) de la personne affichée dans le panneau
+   * latéral, dès son ouverture — demande utilisateur : sans cela,
+   * père/mère/frère/sœur de la grille d'ajout (voir
+   * `GenealogyPersonPanel.AddRelationOverlay`) ne reflètent que ce qui est
+   * déjà chargé sur le canevas, pas la réalité en base (ex. personne dont
+   * les parents n'ont jamais été révélés via « Afficher les parents »). Une
+   * seule tentative par personne (voir `silentAncestorPreloadAttempted`
+   * ci-dessus) : ni un parent déjà connu localement (pas de requête réseau
+   * superflue), ni une personne sans aucun parent en base (sans quoi
+   * chaque ouverture du panneau la retenterait pour rien). */
+  useEffect(() => {
+    if (!panelOpen) return;
+    const effectivePersonId = panelPersonId ?? centerId;
+    if (!effectivePersonId || silentAncestorPreloadAttempted.current.has(effectivePersonId)) {
+      return;
+    }
+    const hasKnownParentLocally = [...relations.values()].some(
+      (relation) =>
+        relation.type === RELATION_TYPES.PARENT_CHILD &&
+        relation.participations.some(
+          (p) => p.role === RELATION_ROLES.CHILD && p.personId === effectivePersonId,
+        ),
+    );
+    if (hasKnownParentLocally) return;
+    silentAncestorPreloadAttempted.current.add(effectivePersonId);
+    void handleExpand(effectivePersonId, "ancestors", { silent: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [panelOpen, panelPersonId, centerId]);
 
   /**
    * Change de personne pivot ("Afficher son arbre généalogique") : recharge
@@ -393,14 +556,19 @@ export function GenealogyTreeLoader({
    * masqués) repartent à zéro sur le nouveau pivot — aucune persistance de
    * session, comme documenté.
    */
-  async function handleSwitchPivot(personId: string) {
+  async function handleSwitchPivot(personId: string, labelOverride?: string) {
     if (personId === centerId || pivotLoading) return;
     // Capturé AVANT le remplacement de `persons` ci-dessous : `personId` est
     // par construction déjà affiché à l'écran à cet instant (carte cliquée,
     // ou entrée déjà présente dans `breadcrumb`), donc résolvable maintenant
     // — il pourrait ne plus l'être une fois `persons` remplacé (voir
-    // commentaire de `breadcrumb` plus haut).
+    // commentaire de `breadcrumb` plus haut). `labelOverride` couvre le seul
+    // autre appelant (recherche de la toolbar, voir `GenealogyTreeSearch`) :
+    // la personne trouvée n'est pas forcément déjà chargée dans `persons` ni
+    // présente dans `breadcrumb`, mais son nom est déjà connu du résultat de
+    // recherche.
     const label =
+      labelOverride ??
       persons.get(personId)?.displayForm ??
       breadcrumb.find((entry) => entry.id === personId)?.label ??
       personId;
@@ -482,6 +650,49 @@ export function GenealogyTreeLoader({
 
   return (
     <div className="genealogy-loader">
+      <GenealogyToolbar
+        treeId={treeId}
+        treeName={treeName}
+        personCountLabel={messages.trees.genealogyPersonCount
+          .replace("{count}", String(persons.size))
+          .replace("{total}", String(initial.totalPersons))}
+        generationLabel={
+          generations > 0
+            ? messages.trees.generationCount.replace("{count}", String(generations))
+            : undefined
+        }
+        onSearchSelect={(personId, _slug, label) => void handleSwitchPivot(personId, label)}
+        leading={
+          <button
+            type="button"
+            className="genealogy-toolbar-expand"
+            aria-label={messages.trees.genealogyToolbarExpand}
+            aria-expanded={panelOpen}
+            onClick={() => setPanelOpen((open) => !open)}
+          >
+            <ChevronRight size={16} aria-hidden="true" />
+          </button>
+        }
+        trailing={<GenealogyToolbarSettings mode={personClickMode} onChange={handleClickModeChange} />}
+      />
+      <GenealogySubmenu treeSlug={treeSlug} canManageMembers={canManageMembers} />
+      <GenealogyPersonPanel
+        open={panelOpen}
+        treeId={treeId}
+        personId={panelPersonId ?? centerId}
+        personById={persons}
+        relations={relations}
+        onClose={() => setPanelOpen(false)}
+        onOpenDetails={(personId) => {
+          setPanelOpen(false);
+          handleOpenPopup(personId);
+        }}
+        onSelectPerson={(personId) => {
+          setPanelPersonId(personId);
+          requestFocus(personId);
+        }}
+        onAddRelation={handleAddRelation}
+      />
       <GenealogyTree
         forest={forest}
         boundary={boundary}
@@ -501,7 +712,7 @@ export function GenealogyTreeLoader({
         addParentsFor={addParentsFor}
         onToggleAddParents={handleToggleAddParents}
         onAddParent={handleAddParent}
-        onOpenPopup={handleOpenPopup}
+        onOpenPopup={handleCardClick}
         centerId={centerId ?? undefined}
         focusRequest={focusRequest}
         onSwitchPivot={handleSwitchPivot}
@@ -520,9 +731,11 @@ export function GenealogyTreeLoader({
               canAddSibling={forest.hasParents.has(popupPersonId)}
               activeSpouseId={findActiveSpouseId(popupPersonId)}
               initialMode={popupInitialMode ?? undefined}
+              initialGender={popupInitialGender ?? undefined}
               onClose={() => {
                 setPopupPersonId(null);
                 setPopupInitialMode(null);
+                setPopupInitialGender(null);
               }}
               onAdded={handlePersonAdded}
               onEdited={handlePersonEdited}
@@ -531,6 +744,7 @@ export function GenealogyTreeLoader({
               onSwitchPivot={(personId) => {
                 setPopupPersonId(null);
                 setPopupInitialMode(null);
+                setPopupInitialGender(null);
                 void handleSwitchPivot(personId);
               }}
             />

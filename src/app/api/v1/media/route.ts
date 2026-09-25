@@ -3,7 +3,6 @@ import { prisma } from "@/lib/db/prisma";
 import { requirePermission } from "@/lib/security/guard";
 import { PERMISSIONS } from "@/lib/domain/permissions/permissions";
 import {
-  isMediaSensitivity,
   isMediaVisibility,
   mediaTypeFromMime,
   sha256,
@@ -48,7 +47,6 @@ export async function POST(request: NextRequest) {
   const eventId = formData.get("eventId");
   const title = formData.get("title");
   const visibility = formData.get("visibility");
-  const sensitivity = formData.get("sensitivity");
   const file = formData.get("file");
 
   if (typeof treeId !== "string" || !treeId) {
@@ -97,9 +95,6 @@ export async function POST(request: NextRequest) {
         : {}),
       ...(typeof visibility === "string" && isMediaVisibility(visibility)
         ? { visibility }
-        : {}),
-      ...(typeof sensitivity === "string" && isMediaSensitivity(sensitivity)
-        ? { sensitivity }
         : {}),
     },
   });

@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.env*
+*.db
+*.db.bak*
+.storage
+test-results
+playwright-report
+sample
+docs
+tsconfig.tsbuildinfo

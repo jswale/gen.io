@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Info, Users, Images, BookOpen, CirclePlus } from "lucide-react";
+import { Info, Users, Images, BookOpen, CirclePlus, Network, MapPin, ListChecks, FileText } from "lucide-react";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/db/prisma";
 import { getServerMessages } from "@/i18n/server";
@@ -7,10 +7,16 @@ import { notFound } from "next/navigation";
 import { hashToken } from "@/lib/security/password";
 import { SESSION_COOKIE } from "@/lib/security/auth";
 import { can, PERMISSIONS, type TreeRole } from "@/lib/domain/permissions/permissions";
+import { kinshipLabelFromGraph, loadKinshipGraph } from "@/lib/domain/genealogy/load-kinship";
+import { resolveGenealogyCenter } from "@/lib/domain/genealogy/fetch-neighborhood";
 import { parseName } from "@/lib/domain/names/persist";
+import { CountryFlag } from "@/lib/domain/places/country-flag";
+import { PlaceMatchBadge } from "@/features/places/PlaceMatchBadge";
+import { simplifyPlaceName } from "@/lib/domain/places/simplify-name";
 import { isDateRange, formatDateValue } from "@/lib/domain/dates/date";
 import { isLiving } from "@/lib/domain/security/living";
 import { EVENT_TYPES } from "@/lib/domain/events/event";
+import { EVENT_TYPE_LABELS } from "@/lib/domain/events/event-labels";
 import { ASSERTION_PREDICATES } from "@/lib/domain/sources/source";
 import { Card } from "@/features/ui/Card";
 import { Badge } from "@/features/ui/Badge";
@@ -18,16 +24,13 @@ import { Button } from "@/features/ui/Button";
 import { RootPersonStar } from "@/features/persons/RootPersonStar";
 import { EditPersonModal } from "@/features/persons/EditPersonModal";
 import { PersonPortraitPicker } from "@/features/persons/PersonPortraitPicker";
+import { PersonSummaryTabs } from "@/features/persons/PersonSummaryTabs";
 import { AddRelationButton } from "@/features/persons/AddRelationButton";
 import { PersonChronology } from "@/features/events/PersonChronology";
+import { PersonPlacesMap } from "@/features/places/PersonPlacesMap";
 import { AddContentButton } from "@/features/events/AddContentButton";
-import { CreateSourceForm } from "@/features/sources/CreateSourceForm";
-import { CreateAssertionForm } from "@/features/sources/CreateAssertionForm";
 import { AssertionList } from "@/features/sources/AssertionList";
 import { CommentSection } from "@/features/collaboration/CommentSection";
-import { TreeDetailHeader } from "@/features/trees/TreeDetailHeader";
-import { TreeTabs } from "@/features/trees/TreeTabs";
-import { loadTreeHeaderStats } from "@/lib/domain/trees/tree-detail-context";
 import { loadTreeSosaNumbers } from "@/lib/domain/genealogy/load-tree-sosa";
 
 function hueFromId(id: string): number {
@@ -47,13 +50,53 @@ function initialsOf(displayForm: string): string {
     .toUpperCase();
 }
 
+/** Années naissance-décès affichées sous le nom dans les puces de relation —
+ * même format que `PersonChip`/`yearsOf` de l'arbre (`GenealogyPersonPanel`) :
+ * "?" pour l'année manquante, rien du tout si aucune des deux n'est connue. */
+function formatYears(birthYear?: number, deathYear?: number): string | null {
+  if (birthYear === undefined && deathYear === undefined) return null;
+  return `${birthYear ?? "?"} – ${deathYear ?? "?"}`;
+}
+
+/** Nom du lieu suivi du drapeau de son pays (déduit du géocodage) en
+ * exposant, quand connu — même principe que sur la carte de chaleur des
+ * lieux de l'arbre. Une correspondance de renommage suggérée par Nominatim,
+ * non encore appliquée ni ignorée, s'affiche en icône cliquable pour
+ * l'appliquer directement depuis la fiche personne. */
+function PlaceValue({
+  place,
+}: {
+  place:
+    | {
+        id: string;
+        name: string;
+        countryCode: string | null;
+        normalizedName: string | null;
+        normalizedNameDismissed: boolean;
+      }
+    | undefined;
+}) {
+  if (!place?.name) return null;
+  const suggestion =
+    place.normalizedName && place.normalizedName !== place.name && !place.normalizedNameDismissed
+      ? place.normalizedName
+      : null;
+  return (
+    <span className="place-value" title={place.name}>
+      {simplifyPlaceName(place.name)}
+      <CountryFlag countryCode={place.countryCode} className="place-value-flag" />
+      {suggestion && <PlaceMatchBadge placeId={place.id} normalizedName={suggestion} />}
+    </span>
+  );
+}
+
 function RelationGroup({
   label,
   people,
   empty,
 }: {
   label: string;
-  people: { id: string; slug: string; displayForm: string }[];
+  people: { id: string; slug: string; displayForm: string; birthYear?: number; deathYear?: number }[];
   empty: string;
 }) {
   return (
@@ -63,18 +106,24 @@ function RelationGroup({
         <p className="person-relations-empty">{empty}</p>
       ) : (
         <div className="person-relations-chips">
-          {people.map((person) => (
-            <Link key={person.id} href={`/people/${person.slug}`} className="person-relation-chip">
-              <span
-                className="person-relation-chip-avatar"
-                style={{ background: `oklch(0.52 0.1 ${hueFromId(person.id)})` }}
-                aria-hidden="true"
-              >
-                {initialsOf(person.displayForm)}
-              </span>
-              {person.displayForm}
-            </Link>
-          ))}
+          {people.map((person) => {
+            const years = formatYears(person.birthYear, person.deathYear);
+            return (
+              <Link key={person.id} href={`/people/${person.slug}`} className="person-relation-chip">
+                <span
+                  className="person-relation-chip-avatar"
+                  style={{ background: `oklch(0.52 0.1 ${hueFromId(person.id)})` }}
+                  aria-hidden="true"
+                >
+                  {initialsOf(person.displayForm)}
+                </span>
+                <span className="person-relation-chip-info">
+                  <span className="person-relation-chip-name">{person.displayForm}</span>
+                  {years && <span className="person-relation-chip-years">{years}</span>}
+                </span>
+              </Link>
+            );
+          })}
         </div>
       )}
     </div>
@@ -109,13 +158,7 @@ export default async function PersonPage({
   const name = parseName(person.name);
   const tree = person.memberships[0]?.tree ?? null;
 
-  let treeHeader: {
-    personCount: number;
-    generations: number;
-    canManageMembers: boolean;
-    canDeleteTree: boolean;
-    canEdit: boolean;
-  } | null = null;
+  let treeHeader: { canEdit: boolean } | null = null;
   if (tree) {
     const store = await cookies();
     const token = store.get(SESSION_COOKIE)?.value;
@@ -129,12 +172,7 @@ export default async function PersonPage({
           })
         : null;
     const role = membership?.role as TreeRole | undefined;
-    const { personCount, generations } = await loadTreeHeaderStats(tree.id);
     treeHeader = {
-      personCount,
-      generations,
-      canManageMembers: role ? can(role, PERMISSIONS.MANAGE_MEMBERS) : false,
-      canDeleteTree: role ? can(role, PERMISSIONS.DELETE) : false,
       canEdit: role ? can(role, PERMISSIONS.EDIT) : false,
     };
   }
@@ -145,6 +183,20 @@ export default async function PersonPage({
   const sosaNumber = tree
     ? (await loadTreeSosaNumbers(tree.id, tree.rootPersonId)).get(person.id)
     : undefined;
+
+  // Lien de parenté avec la personne source de l'arbre (« Votre père »,
+  // « Cousin germain »…), même calcul que le panneau latéral de l'arbre
+  // (voir `GenealogyPersonPanel`/`kinship.ts`) — hors ascendance directe
+  // (donc complémentaire du numéro Sosa ci-dessus), affiché sur la fiche
+  // même sans y avoir ouvert l'arbre.
+  let kinshipLabel: string | null = null;
+  if (tree) {
+    const genealogyCenterId = await resolveGenealogyCenter(tree.id, tree.rootPersonId);
+    if (genealogyCenterId && genealogyCenterId !== person.id) {
+      const graph = await loadKinshipGraph(tree.id);
+      kinshipLabel = kinshipLabelFromGraph(graph, genealogyCenterId, person.id);
+    }
+  }
 
   const events = person.eventParticipations.map((p) => ({
     id: p.event.id,
@@ -157,20 +209,52 @@ export default async function PersonPage({
 
   const eventIds = events.map((e) => e.id);
 
-  const [places, sources, citations, assertions, media, stories, treeMemberships, ownParticipations] = tree
+  // Lieux connus de la personne : uniquement ceux de ses propres événements
+  // (pas ceux des proches, affichés dans la chronologie familiale). Pour
+  // chaque lieu, on garde la liste de ses faits (type + date) à afficher
+  // dans l'info-bulle de la carte, et l'ordre chronologique des lieux (à
+  // partir des faits datés) pour tracer le trajet de vie sous forme de
+  // flèches.
+  type PersonPlaceEvent = { type: string; dateLabel?: string };
+  const personPlacesById = new Map<
+    string,
+    { id: string; name: string; latitude: number | null; longitude: number | null; events: PersonPlaceEvent[] }
+  >();
+  const datedPlaceSequence: { placeId: string; year: number }[] = [];
+  for (const event of events) {
+    if (!event.place) continue;
+    const entry = personPlacesById.get(event.place.id) ?? {
+      id: event.place.id,
+      name: event.place.name,
+      latitude: event.place.latitude,
+      longitude: event.place.longitude,
+      events: [],
+    };
+    const typeLabel =
+      event.type === EVENT_TYPES.CUSTOM_EVENT && event.title
+        ? event.title
+        : (EVENT_TYPE_LABELS[event.type] ?? event.type);
+    entry.events.push({
+      type: typeLabel,
+      dateLabel: event.date ? formatDateValue(event.date.start ?? event.date.end!) : undefined,
+    });
+    personPlacesById.set(event.place.id, entry);
+
+    const year = event.date?.start?.year ?? event.date?.end?.year;
+    if (year !== undefined) datedPlaceSequence.push({ placeId: event.place.id, year });
+  }
+  const personPlaces = [...personPlacesById.values()];
+  datedPlaceSequence.sort((a, b) => a.year - b.year);
+  const personPlaceOrder: string[] = [];
+  for (const { placeId } of datedPlaceSequence) {
+    if (personPlaceOrder[personPlaceOrder.length - 1] !== placeId) personPlaceOrder.push(placeId);
+  }
+
+  const [places, assertions, media, stories, treeMemberships, ownParticipations] = tree
     ? await Promise.all([
         prisma.place.findMany({
           where: { treeId: tree.id },
           orderBy: { name: "asc" },
-        }),
-        prisma.source.findMany({
-          where: { treeId: tree.id },
-          include: { _count: { select: { assertions: true } } },
-          orderBy: { title: "asc" },
-        }),
-        prisma.citation.findMany({
-          where: { source: { treeId: tree.id } },
-          orderBy: { createdAt: "desc" },
         }),
         prisma.assertion.findMany({
           where: { subjectId: person.id },
@@ -199,7 +283,7 @@ export default async function PersonPage({
             })
           : Promise.resolve([]),
       ])
-    : [[], [], [], [], [], [], [], []];
+    : [[], [], [], [], [], []];
 
   const living = isLiving({
     eventTypes: person.eventParticipations.map((p) => p.event.type),
@@ -221,11 +305,19 @@ export default async function PersonPage({
     },
   });
 
-  type RelationRef = { id: string; slug: string; displayForm: string };
+  type RelationRef = {
+    id: string;
+    slug: string;
+    displayForm: string;
+    gender: string;
+    birthYear?: number;
+    deathYear?: number;
+  };
   const toRelationRef = (p: (typeof relationParticipations)[number]["relation"]["participations"][number]): RelationRef => ({
     id: p.person.id,
     slug: p.person.slug,
     displayForm: parseName(p.person.name).displayForm,
+    gender: p.person.gender,
   });
 
   const parents: RelationRef[] = [];
@@ -242,6 +334,34 @@ export default async function PersonPage({
     if (rp.relation.type === "UNION" && rp.role === "SPOUSE") {
       spouses.push(...others.filter((p) => p.role === "SPOUSE").map(toRelationRef));
     }
+  }
+
+  // Années naissance/décès des proches (parents/conjoint(e)s/enfants),
+  // affichées sous leur nom dans les puces de relation — même information que
+  // celle déjà montrée sous chaque proche dans le panneau de l'arbre v3
+  // (voir `PersonChip`/`yearsOf`, `GenealogyPersonPanel.tsx`).
+  const relativeYearsById = new Map<string, { birthYear?: number; deathYear?: number }>();
+  const relativeIdsForYears = [...new Set([...parents, ...spouses, ...children].map((r) => r.id))];
+  if (relativeIdsForYears.length > 0) {
+    const relativeBirthDeathEvents = await prisma.eventParticipation.findMany({
+      where: {
+        personId: { in: relativeIdsForYears },
+        event: { type: { in: [EVENT_TYPES.BIRTH, EVENT_TYPES.DEATH] } },
+      },
+      include: { event: true },
+    });
+    for (const participation of relativeBirthDeathEvents) {
+      if (!isDateRange(participation.event.date)) continue;
+      const year = participation.event.date.start?.year ?? participation.event.date.end?.year;
+      if (year === undefined) continue;
+      const entry = relativeYearsById.get(participation.personId) ?? {};
+      if (participation.event.type === EVENT_TYPES.BIRTH) entry.birthYear = year;
+      if (participation.event.type === EVENT_TYPES.DEATH) entry.deathYear = year;
+      relativeYearsById.set(participation.personId, entry);
+    }
+  }
+  for (const ref of [...parents, ...spouses, ...children]) {
+    Object.assign(ref, relativeYearsById.get(ref.id));
   }
 
   const birthEvent = events.find((e) => e.type === EVENT_TYPES.BIRTH);
@@ -268,7 +388,18 @@ export default async function PersonPage({
     type: event.type,
     title: event.title,
     date: event.date,
-    place: event.place ? { id: event.place.id, name: event.place.name } : undefined,
+    place: event.place
+      ? {
+          id: event.place.id,
+          name: event.place.name,
+          normalizedName:
+            event.place.normalizedName &&
+            event.place.normalizedName !== event.place.name &&
+            !event.place.normalizedNameDismissed
+              ? event.place.normalizedName
+              : null,
+        }
+      : undefined,
     description: event.description,
     otherParticipants: (ownParticipantsByEvent.get(event.id) ?? [])
       .filter((p) => p.personId !== person.id)
@@ -298,6 +429,9 @@ export default async function PersonPage({
   const relativeIds = relativeRefs.map((r) => r.id);
   const relativeRefById = new Map(relativeRefs.map((r) => [r.id, r]));
   const personBirthYear = birthEvent?.date?.start?.year ?? birthEvent?.date?.end?.year;
+  const personDeathYear = living
+    ? undefined
+    : (deathEvent?.date?.start?.year ?? deathEvent?.date?.end?.year);
 
   const relativeParticipations =
     relativeIds.length > 0 && personBirthYear !== undefined
@@ -343,7 +477,10 @@ export default async function PersonPage({
     }))
     .filter(({ date }) => {
       const year = date?.start?.year ?? date?.end?.year;
-      return year !== undefined && personBirthYear !== undefined && year >= personBirthYear;
+      if (year === undefined || personBirthYear === undefined) return false;
+      if (year < personBirthYear) return false;
+      if (personDeathYear !== undefined && year > personDeathYear) return false;
+      return true;
     })
     .map(({ participation, date }) => ({
       id: `${participation.eventId}-${participation.personId}`,
@@ -409,33 +546,19 @@ export default async function PersonPage({
   const deathYear = living ? undefined : deathEvent?.date?.start?.year;
 
   const treeBase = tree ? `/trees/${tree.slug}` : null;
-  const treeTabs = treeBase
-    ? [
-        { href: treeBase, label: t.trees.overviewTitle },
-        { href: `${treeBase}/tree`, label: t.trees.genealogyTitle },
-        { href: `${treeBase}/people`, label: t.trees.personsTitle },
-        { href: `${treeBase}/timeline`, label: t.events.timelineTitle },
-        { href: `${treeBase}/media`, label: t.trees.mediaTitle },
-        { href: `${treeBase}/places`, label: t.trees.placesTitle },
-        { href: `${treeBase}/activity`, label: t.trees.activityTitle },
-        { href: `${treeBase}/sources`, label: t.sources.treeSourcesTitle },
-      ]
-    : [];
 
   return (
     <section>
-      {tree && treeHeader && (
-        <>
-          <TreeDetailHeader
-            tree={tree}
-            base={treeBase!}
-            personCount={treeHeader.personCount}
-            generations={treeHeader.generations}
-            canManageMembers={treeHeader.canManageMembers}
-            canDeleteTree={treeHeader.canDeleteTree}
-          />
-          <TreeTabs tabs={treeTabs} ariaLabel={t.trees.title} activeHref={`${treeBase}/people`} />
-        </>
+      {tree && (
+        <nav className="person-breadcrumb" aria-label={t.persons.breadcrumbLabel}>
+          <Link href={treeBase!} className="person-breadcrumb-link">
+            {tree.name}
+          </Link>
+          <span className="person-breadcrumb-sep" aria-hidden="true">
+            /
+          </span>
+          <span className="person-breadcrumb-current">{name.displayForm}</span>
+        </nav>
       )}
 
       <div className="person-summary">
@@ -465,228 +588,312 @@ export default async function PersonPage({
               </p>
             )}
             {birthEvent?.place?.name && (
-              <p className="person-summary-place">{birthEvent.place.name}</p>
+              <p className="person-summary-place">
+                <MapPin aria-hidden="true" size={13} />
+                <PlaceValue place={birthEvent.place} />
+              </p>
             )}
-            <Badge className="badge-neutral person-summary-gender-badge">{genderLabel}</Badge>
-            {sosaNumber !== undefined && (
-              <Badge className="person-summary-sosa-badge" data-testid="person-sosa-badge">
-                {t.persons.sosaLabel.replace("{number}", String(sosaNumber))}
-              </Badge>
+            <div className="person-summary-badges">
+              <Badge className="badge-neutral person-summary-gender-badge">{genderLabel}</Badge>
+              {sosaNumber !== undefined && (
+                <Badge className="person-summary-sosa-badge" data-testid="person-sosa-badge">
+                  {t.persons.sosaLabel.replace("{number}", String(sosaNumber))}
+                </Badge>
+              )}
+            </div>
+            {kinshipLabel && (
+              <p className="person-summary-kinship" data-testid="person-kinship-label">
+                {kinshipLabel}
+              </p>
             )}
+            {treeBase && (
+              <>
+                <div className="person-summary-divider" />
+                <Link
+                  href={`${treeBase}/tree?person=${person.slug}`}
+                  className="btn btn-outline person-summary-view-in-tree"
+                  data-testid="person-view-in-tree"
+                >
+                  <Network aria-hidden="true" size={16} />
+                  {t.persons.viewInTreeAction}
+                </Link>
+              </>
+            )}
+          </Card>
+
+          <Card className="person-summary-stats-card" padded>
+            <h3 className="person-summary-card-title person-summary-card-title-compact">
+              <Images aria-hidden="true" />
+              {t.persons.summaryContentTitle}
+            </h3>
+            <div className="person-summary-stats">
+              <div>
+                <p className="person-summary-stat-value">{photoCount}</p>
+                <p className="person-summary-stat-label">{t.persons.summaryPhotos}</p>
+              </div>
+              <div>
+                <p className="person-summary-stat-value">{documentCount}</p>
+                <p className="person-summary-stat-label">{t.persons.summaryDocuments}</p>
+              </div>
+              <div>
+                <p className="person-summary-stat-value">{sourceList.length}</p>
+                <p className="person-summary-stat-label">{t.persons.summarySources}</p>
+              </div>
+            </div>
           </Card>
         </div>
 
         <div className="person-summary-main">
-          <Card padded>
-            <div className="person-chronology-header">
-              <h3 className="person-summary-card-title">
-                <Info aria-hidden="true" />
-                {t.persons.summaryInfoTitle}
-              </h3>
-              <EditPersonModal
-                personId={person.id}
-                givenNames={name.givenNames}
-                surnameParts={name.surnameParts}
-                prefix={name.prefix}
-                suffix={name.suffix}
-                gender={person.gender}
-                living={living}
-                birthDate={birthEvent?.date}
-                birthPlace={birthEvent?.place?.name}
-                deathDate={deathEvent?.date}
-                deathPlace={deathEvent?.place?.name}
-              />
-            </div>
-            <div className="person-info-grid">
-              <div>
-                <p className="person-info-item-label">{t.persons.summaryBirthDate}</p>
-                <p className="person-info-item-value">
-                  {birthEvent?.date ? formatDateValue(birthEvent.date.start ?? birthEvent.date.end!) : t.persons.missing}
-                </p>
-              </div>
-              <div>
-                <p className="person-info-item-label">{t.persons.summaryBirthPlace}</p>
-                <p className="person-info-item-value">
-                  {birthEvent?.place?.name ?? t.persons.missing}
-                </p>
-              </div>
-              <div>
-                <p className="person-info-item-label">{t.persons.summaryDeathDate}</p>
-                <p className="person-info-item-value">
-                  {deathEvent?.date
-                    ? formatDateValue(deathEvent.date.start ?? deathEvent.date.end!)
-                    : t.persons.missing}
-                </p>
-              </div>
-              <div>
-                <p className="person-info-item-label">{t.persons.summaryDeathPlace}</p>
-                <p className="person-info-item-value">
-                  {deathEvent?.place?.name ?? t.persons.missing}
-                </p>
-              </div>
-              <div>
-                <p className="person-info-item-label">{t.persons.summaryBurial}</p>
-                <p className="person-info-item-value">
-                  {burialEvent?.place?.name ?? t.persons.missing}
-                </p>
-              </div>
-              <div>
-                <p className="person-info-item-label">{t.persons.summaryProfession}</p>
-                <p className="person-info-item-value">
-                  {professionAssertion?.value ?? t.persons.missing}
-                </p>
-              </div>
-            </div>
-          </Card>
+          <PersonSummaryTabs
+            overview={
+              <div className="person-summary-tabpanel-stack">
+                <Card padded>
+                  <div className="person-chronology-header">
+                    <h3 className="person-summary-card-title">
+                      <Info aria-hidden="true" />
+                      {t.persons.summaryInfoTitle}
+                    </h3>
+                    <EditPersonModal
+                      personId={person.id}
+                      givenNames={name.givenNames}
+                      surnameParts={name.surnameParts}
+                      prefix={name.prefix}
+                      suffix={name.suffix}
+                      gender={person.gender}
+                      living={living}
+                      birthDate={birthEvent?.date}
+                      birthPlace={birthEvent?.place?.name}
+                      deathDate={deathEvent?.date}
+                      deathPlace={deathEvent?.place?.name}
+                    />
+                  </div>
+                  <div className="person-info-grid">
+                    <div>
+                      <p className="person-info-item-label">{t.persons.summaryBirthDate}</p>
+                      <p
+                        className={
+                          birthEvent?.date
+                            ? "person-info-item-value"
+                            : "person-info-item-value person-info-item-value-empty"
+                        }
+                      >
+                        {birthEvent?.date ? formatDateValue(birthEvent.date.start ?? birthEvent.date.end!) : t.persons.missing}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="person-info-item-label">{t.persons.summaryBirthPlace}</p>
+                      <p
+                        className={
+                          birthEvent?.place?.name
+                            ? "person-info-item-value"
+                            : "person-info-item-value person-info-item-value-empty"
+                        }
+                      >
+                        {birthEvent?.place?.name ? <PlaceValue place={birthEvent.place} /> : t.persons.missing}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="person-info-item-label">{t.persons.summaryDeathDate}</p>
+                      <p
+                        className={
+                          deathEvent?.date
+                            ? "person-info-item-value"
+                            : "person-info-item-value person-info-item-value-empty"
+                        }
+                      >
+                        {deathEvent?.date
+                          ? formatDateValue(deathEvent.date.start ?? deathEvent.date.end!)
+                          : t.persons.missing}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="person-info-item-label">{t.persons.summaryDeathPlace}</p>
+                      <p
+                        className={
+                          deathEvent?.place?.name
+                            ? "person-info-item-value"
+                            : "person-info-item-value person-info-item-value-empty"
+                        }
+                      >
+                        {deathEvent?.place?.name ? <PlaceValue place={deathEvent.place} /> : t.persons.missing}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="person-info-item-label">{t.persons.summaryBurial}</p>
+                      <p
+                        className={
+                          burialEvent?.place?.name
+                            ? "person-info-item-value"
+                            : "person-info-item-value person-info-item-value-empty"
+                        }
+                      >
+                        {burialEvent?.place?.name ? <PlaceValue place={burialEvent.place} /> : t.persons.missing}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="person-info-item-label">{t.persons.summaryProfession}</p>
+                      <p
+                        className={
+                          professionAssertion?.value
+                            ? "person-info-item-value"
+                            : "person-info-item-value person-info-item-value-empty"
+                        }
+                      >
+                        {professionAssertion?.value ?? t.persons.missing}
+                      </p>
+                    </div>
+                  </div>
+                </Card>
 
-          <Card padded>
-            <div className="person-chronology-header">
-              <h3 className="person-summary-card-title">
-                <Users aria-hidden="true" />
-                {t.persons.summaryRelationsTitle}
-              </h3>
-              {tree ? (
-                <AddRelationButton
-                  treeId={tree.id}
-                  person={{
-                    id: person.id,
-                    slug: person.slug,
-                    displayForm: name.displayForm,
-                    gender: person.gender,
-                    givenNames: name.givenNames,
-                    surnameParts: name.surnameParts,
-                  }}
-                  canAddSibling={parents.length > 0}
-                  activeSpouseId={spouses[0]?.id}
-                  isCenter={tree.rootPersonId === person.id}
-                />
-              ) : (
-                <Button variant="accent-soft" disabled>
-                  <CirclePlus aria-hidden="true" size={16} />
-                  {t.persons.addRelationAction}
-                </Button>
-              )}
-            </div>
-            <RelationGroup label={t.persons.summaryParents} people={parents} empty={t.persons.summaryNoParents} />
-            <RelationGroup label={t.persons.summarySpouse} people={spouses} empty={t.persons.summaryNoSpouse} />
-            <RelationGroup label={t.persons.summaryChildren} people={children} empty={t.persons.summaryNoChildren} />
-          </Card>
-
-          {tree && (
-            <PersonChronology
-              treeId={tree.id}
-              personId={person.id}
-              personName={name.displayForm}
-              events={allChronologyEvents}
-              places={places.map((place) => ({ id: place.id, name: place.name }))}
-              otherPersons={otherPersons}
-              canEdit={treeHeader?.canEdit ?? false}
-            />
-          )}
-
-          <Card padded>
-            <div className="person-chronology-header">
-              <h3 className="person-summary-card-title">
-                <Images aria-hidden="true" />
-                {t.persons.summaryContentTitle}
-              </h3>
-              {tree && treeHeader?.canEdit && (
-                <AddContentButton
+                <Card padded>
+                  <div className="person-chronology-header">
+                    <h3 className="person-summary-card-title">
+                      <Users aria-hidden="true" />
+                      {t.persons.summaryRelationsTitle}
+                    </h3>
+                    {tree ? (
+                      <AddRelationButton
+                        treeId={tree.id}
+                        person={{
+                          id: person.id,
+                          slug: person.slug,
+                          displayForm: name.displayForm,
+                          gender: person.gender,
+                          givenNames: name.givenNames,
+                          surnameParts: name.surnameParts,
+                          birthYear,
+                          deathYear,
+                        }}
+                        hasFather={parents.some((parent) => parent.gender === "MALE")}
+                        hasMother={parents.some((parent) => parent.gender === "FEMALE")}
+                        canAddSibling={parents.length > 0}
+                        activeSpouseId={spouses[0]?.id}
+                        isCenter={tree.rootPersonId === person.id}
+                      />
+                    ) : (
+                      <Button variant="accent-soft" disabled>
+                        <CirclePlus aria-hidden="true" size={16} />
+                        {t.persons.addRelationAction}
+                      </Button>
+                    )}
+                  </div>
+                  <RelationGroup label={t.persons.summaryParents} people={parents} empty={t.persons.summaryNoParents} />
+                  <RelationGroup label={t.persons.summarySpouse} people={spouses} empty={t.persons.summaryNoSpouse} />
+                  <RelationGroup label={t.persons.summaryChildren} people={children} empty={t.persons.summaryNoChildren} />
+                </Card>
+              </div>
+            }
+            chronology={
+              tree ? (
+                <PersonChronology
                   treeId={tree.id}
                   personId={person.id}
                   personName={name.displayForm}
                   events={allChronologyEvents}
+                  places={places.map((place) => ({ id: place.id, name: place.name }))}
+                  otherPersons={otherPersons}
+                  canEdit={treeHeader?.canEdit ?? false}
                 />
-              )}
-            </div>
-            <div className="person-content-stats">
-              <div className="person-content-stat">
-                <p className="person-content-stat-value">{photoCount}</p>
-                <p className="person-content-stat-label">{t.persons.summaryPhotos}</p>
-              </div>
-              <div className="person-content-stat">
-                <p className="person-content-stat-value">{documentCount}</p>
-                <p className="person-content-stat-label">{t.persons.summaryDocuments}</p>
-              </div>
-              <div className="person-content-stat">
-                <p className="person-content-stat-value">{sourceList.length}</p>
-                <p className="person-content-stat-label">{t.persons.summarySources}</p>
-              </div>
-            </div>
-          </Card>
+              ) : (
+                <p className="person-relations-empty">{t.persons.summarySourcesEmpty}</p>
+              )
+            }
+            places={
+              <div className="person-summary-tabpanel-stack">
+                {tree && <PersonPlacesMap places={personPlaces} placeOrder={personPlaceOrder} />}
 
-          <Card padded>
-            <h3 className="person-summary-card-title">
-              <BookOpen aria-hidden="true" />
-              {t.persons.summarySourcesTitle}
-            </h3>
-            {sourceList.length === 0 ? (
-              <p className="person-relations-empty">{t.persons.summarySourcesEmpty}</p>
-            ) : (
-              <ul className="person-sources-list">
-                {sourceList.map((source) => (
-                  <li key={source.id}>{source.title}</li>
-                ))}
-              </ul>
-            )}
-          </Card>
+                <Card padded>
+                  <div className="person-chronology-header">
+                    <h3 className="person-summary-card-title">
+                      <Images aria-hidden="true" />
+                      {t.persons.summaryContentTitle}
+                    </h3>
+                    {tree && treeHeader?.canEdit && (
+                      <AddContentButton
+                        treeId={tree.id}
+                        personId={person.id}
+                        personName={name.displayForm}
+                        events={allChronologyEvents}
+                      />
+                    )}
+                  </div>
+                  <div className="person-content-stats">
+                    <div className="person-content-stat">
+                      <p className="person-content-stat-value">{photoCount}</p>
+                      <p className="person-content-stat-label">{t.persons.summaryPhotos}</p>
+                    </div>
+                    <div className="person-content-stat">
+                      <p className="person-content-stat-value">{documentCount}</p>
+                      <p className="person-content-stat-label">{t.persons.summaryDocuments}</p>
+                    </div>
+                    <div className="person-content-stat">
+                      <p className="person-content-stat-value">{sourceList.length}</p>
+                      <p className="person-content-stat-label">{t.persons.summarySources}</p>
+                    </div>
+                  </div>
+                </Card>
+              </div>
+            }
+            sources={
+              <div className="person-summary-tabpanel-stack">
+                <Card padded>
+                  <h3 className="person-summary-card-title">
+                    <BookOpen aria-hidden="true" />
+                    {t.persons.summarySourcesTitle}
+                  </h3>
+                  {sourceList.length === 0 ? (
+                    <p className="person-relations-empty">{t.persons.summarySourcesEmpty}</p>
+                  ) : (
+                    <ul className="person-sources-list">
+                      {sourceList.map((source) => (
+                        <li key={source.id}>
+                          <FileText aria-hidden="true" size={14} />
+                          {source.title}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Card>
+
+                <Card padded>
+                  <h3 className="person-summary-card-title">
+                    <ListChecks aria-hidden="true" />
+                    {t.sources.assertionsTitle}
+                  </h3>
+                  <AssertionList
+                    subjectName={name.displayForm}
+                    assertions={assertions.map((assertion) => ({
+                      id: assertion.id,
+                      predicate: assertion.predicate,
+                      value: assertion.value,
+                      confidence: assertion.confidence,
+                      notes: assertion.notes ?? undefined,
+                      source: { id: assertion.source.id, title: assertion.source.title },
+                      citation: assertion.citation
+                        ? { id: assertion.citation.id, location: assertion.citation.location }
+                        : null,
+                    }))}
+                  />
+                </Card>
+              </div>
+            }
+          />
+
+          {tree && (
+            <CommentSection
+              treeId={tree.id}
+              objectType="PERSON"
+              objectId={person.id}
+              items={comments.map((c) => ({
+                id: c.id,
+                body: c.body,
+                author: c.author.displayName ?? c.author.email,
+                createdAt: c.createdAt.toISOString(),
+              }))}
+            />
+          )}
         </div>
       </div>
-
-      <h2 className="section-title">{t.sources.title}</h2>
-      {tree ? (
-        <>
-          <CreateSourceForm treeId={tree.id} />
-          <CreateAssertionForm
-            treeId={tree.id}
-            personId={person.id}
-            sources={sources.map((source) => ({
-              id: source.id,
-              title: source.title,
-            }))}
-            citations={citations.map((citation) => ({
-              id: citation.id,
-              location: citation.location,
-            }))}
-          />
-        </>
-      ) : (
-        <div className="empty-state">
-          <p>{t.persons.noTree}</p>
-        </div>
-      )}
-
-      <h2 className="section-title">{t.sources.assertionsTitle}</h2>
-      <AssertionList
-        assertions={assertions.map((assertion) => ({
-          id: assertion.id,
-          predicate: assertion.predicate,
-          value: assertion.value,
-          confidence: assertion.confidence,
-          notes: assertion.notes ?? undefined,
-          source: { id: assertion.source.id, title: assertion.source.title },
-          citation: assertion.citation
-            ? { id: assertion.citation.id, location: assertion.citation.location }
-            : null,
-        }))}
-      />
-
-      {tree && (
-        <div className="comment-block">
-          <h2 className="section-title">{t.collaboration.commentsTitle}</h2>
-          <CommentSection
-            treeId={tree.id}
-            objectType="PERSON"
-            objectId={person.id}
-            items={comments.map((c) => ({
-              id: c.id,
-              body: c.body,
-              author: c.author.displayName ?? c.author.email,
-              createdAt: c.createdAt.toISOString(),
-            }))}
-          />
-        </div>
-      )}
     </section>
   );
 }

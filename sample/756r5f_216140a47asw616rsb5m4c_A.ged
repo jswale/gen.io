@@ -1,0 +1,5769 @@
+﻿0 HEAD
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 LANG French
+1 SOUR MYHERITAGE
+2 NAME MyHeritage Family Tree Builder
+2 VERS 5.5.1
+2 _RTLSAVE RTL
+2 CORP MyHeritage.com
+1 DEST MYHERITAGE
+1 DATE 24 SEP 2026
+1 FILE Exported by MyHeritage.com from Jonathan Family Tree in Miltown Web Site on Thu, 24 Sep 2026
+1 _PROJECT_GUID 1E732V8A-CARH-CY69-6953-6953OA8C7VTE
+1 _EXPORTED_FROM_SITE_ID 1757036420
+0 @I500001@ INDI
+1 _UPD 15 SEP 2026 05:52:32 GMT -0500 
+1 NAME percival /Swayles Swale/
+2 GIVN percival
+2 SURN Swayles Swale
+1 SEX M
+1 BIRT
+2 DATE 1590
+2 PLAC Wescoe Hill Lane, Harewood, Yorkshire, England
+1 RESI
+2 EMAIL miltown.games@@gmail.com
+1 DEAT Y
+2 DATE 13 AUG 1642
+2 PLAC Harewood, Yorkshire, England
+1 BURI
+2 DATE 13 AUG 1642
+2 PLAC Harewood, Yorkshire, England, United Kingdom
+1 FAMS @F500001@
+1 FAMC @F500002@
+1 SOUR @S500001@
+2 PAGE Percival Swayles
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 2001102
+1 SOUR @S500003@
+2 PAGE https://www.myheritage.fr/profile-OYYV7WHV4BR4ZZWASUW2HC2667SZEKI-11000316/percival-swayles-swale
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 11000316
+1 SOUR @S500014@
+2 PAGE https://www.myheritage.fr/profile-OYYV6ZHCNPFWIDQTY6GZTZKBRYLXA4A-1510771/percival-swale
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 1510771
+1 SOUR @S500007@
+2 PAGE https://www.myheritage.fr/profile-OYYV6KMVO3I5MZ4WSKS7V7FDV2XL2VY-1000058/percival-swale
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 1000058
+1 SOUR @S500039@
+2 PAGE https://www.myheritage.fr/profile-OYYV7IZUQ6NKWXWBOST6SRZPEQ35Q6Y-7003338/percival-swayles-swale
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 7003338
+1 SOUR @S500005@
+2 PAGE https://www.myheritage.fr/profile-OYYV6E4W6XLWVG546QTTEZ4VF2XDGIQ-4000444/percival-swayles
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 4000444
+1 RIN MH:I500001
+1 _UID 6AA8EC230EBF867E1A424625F46E6366
+0 @I500002@ INDI
+1 _UPD 15 SEP 2026 04:54:39 GMT -0500 
+1 NAME Isabel /Renton/
+2 GIVN Isabel
+2 SURN Renton
+2 _MARNM Swayles Swale
+1 SEX F
+1 BIRT
+2 DATE 1585
+2 PLAC Lofthouse, Yorkshire, England
+1 DEAT Y
+2 DATE 1 JAN 1640
+2 PLAC Yorkshire, England
+1 FAMS @F500001@
+1 FAMC @F500003@
+1 SOUR @S500002@
+2 PAGE Isabel Swayles Swale (born Renton)
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 11000317
+1 SOUR @S500003@
+2 PAGE https://www.myheritage.fr/profile-OYYV7WHV4BR4ZZWASUW2HC2667SZEKI-11000317/isabel-swayles-swale-born-renton
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 11000317
+1 SOUR @S500011@
+2 QUAY 4
+2 DATA
+3 TEXT Isabel Swales (née Renton)&amp;lt;br&amp;gt;Sexe : Femme&amp;lt;br&amp;gt;Naissance : 1585 - Lofthouse, Yorkshire, England&amp;lt;br&amp;gt;Décès : 1 janv 1640 - Yorkshire, England&amp;lt;br&amp;gt
+4 CONC ;Parents : Christopher Renton, Isabella Renton (née Scarbrough)&amp;lt;br&amp;gt;Mari : Percival Swales&amp;lt;br&amp;gt;Enfant : William Swayle, Percival Swayle, William Swales, Thomas Swale, Issabe
+4 CONC ll Swayle&amp;lt;br&amp;gt;Cette personne semble avoir des parents en double. Voir sur FamilySearch pour voir les informations complètes.
+2 EVEN Record
+3 ROLE 40001:2474159224:
+1 RIN MH:I500002
+1 _UID 6AA913D0BADC5A35E130B047D985EB63
+0 @I500003@ INDI
+1 _UPD 15 SEP 2026 05:04:14 GMT -0500 
+1 NAME Richardi Henricus /Swailes Swayles Swales Swale Swails/
+2 GIVN Richardi Henricus
+2 SURN Swailes Swayles Swales Swale Swails
+1 SEX M
+1 BIRT
+2 DATE 12 JUL 1570
+2 PLAC York, Yorkshire, England
+1 BIRT
+2 DATE 1570
+2 PLAC York, Yorkshire, England
+1 EVEN
+2 TYPE MARR
+2 DATE 5 OCT 1589
+2 PLAC Swillington, Yorkshire, England
+2 AGE About 18-19
+1 EVEN
+2 TYPE MARR
+2 DATE 5 OCT 1589
+2 PLAC Swillington, York, England
+2 AGE About 18-19
+1 DEAT Y
+2 DATE 12 OCT 1643
+2 PLAC Harewood, All Saints, Yorkshire, England
+2 AGE About 67-68
+1 DEAT Y
+2 DATE 12 OCT 1638
+2 PLAC Harewood, All Saints, Yorkshire, England
+2 AGE About 67-68
+1 BURI
+2 DATE 15 OCT 1638
+2 PLAC Harewood, All Saints, Yorkshire, England
+1 FAMS @F500002@
+1 FAMC @F500004@
+1 SOUR @S500001@
+2 PAGE Richardus Swailes Swayles Swales Swale Swails
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 SOUR @S500003@
+2 PAGE https://www.myheritage.fr/profile-OYYV7WHV4BR4ZZWASUW2HC2667SZEKI-11000329/richardus-swailes
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 11000329
+1 SOUR @S500004@
+2 PAGE Richardus Swailes Swayles Swales Swale Swails
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 16000960
+1 SOUR @S500005@
+2 PAGE https://www.myheritage.fr/profile-OYYV6E4W6XLWVG546QTTEZ4VF2XDGIQ-4000474/richardus-swailes-swayles-swales-swale-swails
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 4000474
+1 SOUR @S500007@
+2 PAGE https://www.myheritage.fr/profile-OYYV6KMVO3I5MZ4WSKS7V7FDV2XL2VY-1500602/richardi-henricus-swayle-swails-swale
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 1500602
+1 SOUR @S500002@
+2 PAGE Richardus Swailes Swayles Swales Swale Swails
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 11000333
+1 SOUR @S500009@
+2 PAGE Richardus Swayles
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 1000293
+1 RIN MH:I500003
+1 _UID 6AA91420A6BAB7EDE91905C6BCC64A1A
+0 @I500004@ INDI
+1 _UPD 15 SEP 2026 04:54:40 GMT -0500 
+1 NAME Margareta /Barmbie/
+2 GIVN Margareta
+2 SURN Barmbie
+1 SEX F
+1 BIRT
+2 DATE 1570
+2 PLAC York, Yorkshire, England
+1 EVEN
+2 TYPE MARR
+2 DATE 15 SEP 1560
+2 PLAC Saint Denis, York, York, England
+2 AGE 17-18
+1 EVEN
+2 TYPE MARR
+2 DATE 5 OCT 1589
+2 PLAC Swillington, Yorkshire, England
+2 AGE 46-47
+1 EVEN
+2 TYPE MARR
+2 PLAC Yorkshire: Swillington - Parish Registers (Christenings, Marriages & Burials), 1540-1812
+1 DEAT Y
+2 DATE 1642
+2 PLAC Harewood, All Saints, Yorkshire, England
+2 AGE 69-70
+1 FAMS @F500002@
+1 SOUR @S500001@
+2 PAGE Margareta Wilcocke Swayles
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 SOUR @S500003@
+2 PAGE https://www.myheritage.fr/profile-OYYV7WHV4BR4ZZWASUW2HC2667SZEKI-11000330/margreta-swailes-born-barmbie
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 11000330
+1 RIN MH:I500004
+1 _UID 6AA914210E1CB7F7E91905C6BCC64A1A
+0 @I500005@ INDI
+1 _UPD 15 SEP 2026 04:47:13 GMT -0500 
+1 NAME Thomas /Swales/
+2 GIVN Thomas
+2 SURN Swales
+2 NSFX of Helmsley
+1 SEX M
+1 BIRT
+2 DATE 26 MAY 1622
+2 PLAC Harewood, Yorkshire, England
+1 DEAT Y
+2 DATE 1688
+2 PLAC Harewood, West Riding of Yorkshire.
+2 AGE 65-66
+1 RESI
+2 ADDR
+3 ADR1 Helmsley, Yorkshire, England
+3 ADR2 Helmsley, Yorkshire, England
+1 FAMS @F500007@
+1 FAMC @F500001@
+1 SOUR @S500001@
+2 PAGE Thomas Swales, of Helmsley
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500005
+1 _UID 6AA91421543847FEE91905C6BCC64A1A
+0 @I500006@ INDI
+1 _UPD 15 SEP 2026 04:49:32 GMT -0500 
+1 NAME Christopher /Renton/
+2 GIVN Christopher
+2 SURN Renton
+1 SEX M
+1 BIRT
+2 DATE JUL 1566
+2 PLAC Halifax, Yorkshire, England
+1 DEAT Y
+2 DATE ABT 1629
+2 PLAC Yorkshire, England
+2 AGE About 62-63
+1 FAMS @F500003@
+1 SOUR @S500002@
+2 PAGE Christopher Renton
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500006
+1 _UID 6AA914AC607F65031A1B22BAD4E20856
+0 @I500007@ INDI
+1 _UPD 15 SEP 2026 04:49:32 GMT -0500 
+1 NAME Isabella /Scarbrough/
+2 GIVN Isabella
+2 SURN Scarbrough
+1 SEX F
+1 BIRT
+2 DATE 21 FEB 1570
+2 PLAC Halifax Sowerby, Yorkshire, England
+1 DEAT Y
+2 DATE ABT 1638
+2 PLAC Harewood, Yorkshire, England
+2 AGE About 67-68
+1 FAMS @F500003@
+1 SOUR @S500002@
+2 PAGE Isabella Renton (born Scarbrough)
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500007
+1 _UID 6AA914AC8C5015091A1B22BAD4E20856
+0 @I500008@ INDI
+1 _UPD 15 SEP 2026 07:06:05 GMT -0500 
+1 NAME William /swale/
+2 GIVN William
+2 SURN swale
+1 SEX M
+1 BIRT
+2 DATE 17 MAY 1619
+2 PLAC Wescoe Hill, Harewood, Yorkshire, England
+1 DEAT Y
+2 DATE 1658
+2 PLAC Yorkshire, England
+1 CHR
+2 DATE 17 MAY 1619
+2 PLAC Harewood, Yorkshire, England, United Kingdom
+1 FAMS @F500005@
+1 FAMS @F500018@
+1 FAMC @F500001@
+1 SOUR @S500003@
+2 PAGE https://www.myheritage.fr/profile-OYYV7WHV4BR4ZZWASUW2HC2667SZEKI-11000315/william-swales
+2 QUAY 3
+2 DATA
+3 TEXT Personne ajoutée en confirmant un Smart Match
+2 EVEN Smart Matching
+3 ROLE 11000315
+1 SOUR @S500006@
+2 PAGE William SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 1510766
+1 SOUR @S500012@
+2 PAGE https://www.myheritage.fr/profile-OYYV7T7ZXR3R75YPR5WAQQRRSS7CJNY-5000722/william-swale
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 5000722
+1 SOUR @S500005@
+2 PAGE https://www.myheritage.fr/profile-OYYV6E4W6XLWVG546QTTEZ4VF2XDGIQ-4000441/william-swayles
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 4000441
+1 RIN MH:I500008
+1 _UID 6AA915DEBED19FDA67C60BADB8A7361D
+0 @I500009@ INDI
+1 _UPD 15 SEP 2026 07:11:37 GMT -0500 
+1 NAME Richardi Henricus /Swailes Swayles Swal/
+2 GIVN Richardi Henricus
+2 SURN Swailes Swayles Swal
+1 SEX M
+1 BIRT
+2 DATE ABT 1541
+2 PLAC York, Yorkshire, England
+1 EVEN
+2 TYPE MARR
+2 DATE 15 SEP 1560
+2 PLAC Saint Denis, York, York, England
+2 AGE About 18-19
+1 DEAT Y
+2 DATE 1616
+2 PLAC York, Yorkshire, England
+2 AGE About 74-75
+1 FAMS @F500004@
+1 SOUR @S500004@
+2 PAGE Richardi Richard Henricus Swailes Swayles Swal
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 SOUR @S500005@
+2 PAGE https://www.myheritage.fr/profile-OYYV6E4W6XLWVG546QTTEZ4VF2XDGIQ-4000476/richardi-richard-henricus-swailes-swayles-swal
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 4000476
+1 SOUR @S500007@
+2 PAGE https://www.myheritage.fr/profile-OYYV6KMVO3I5MZ4WSKS7V7FDV2XL2VY-1500604/richardi-henricus-swayle-swails-swale
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 1500604
+1 SOUR @S500008@
+2 PAGE https://www.myheritage.fr/profile-OYYV6LPF4SSS76JVR6BGAKGK4WO6INI-4000179/richardi-henricus-swayle-swails-swale
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 4000179
+1 RIN MH:I500009
+1 _UID 6AA9160F05360DC38FFEFCC5982F83C9
+0 @I500010@ INDI
+1 _UPD 15 SEP 2026 05:04:14 GMT -0500 
+1 NAME Margareta /Wilcocke/
+2 GIVN Margareta
+2 SURN Wilcocke
+1 SEX F
+1 BIRT
+2 DATE 1542
+2 PLAC York, Yorkshire West Riding, England
+1 EVEN
+2 TYPE MARR
+2 DATE 15 SEP 1560
+2 PLAC Yorkshire: Swillington - Parish Registers (Christenings, Marriages & Burials), 1540-1812
+2 AGE 17-18
+1 DEAT Y
+2 DATE 10 JUN 1612
+2 PLAC Rothwell - Holy Trinity, Yorkshire, England
+2 AGE 69-70
+1 BURI
+2 DATE 10 JUN 1612
+2 PLAC Rothwell, Holy Trinity, Yorkshire, England
+1 FAMS @F500004@
+1 SOUR @S500004@
+2 PAGE Margareta Wilcocke
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 SOUR @S500005@
+2 PAGE https://www.myheritage.fr/profile-OYYV6E4W6XLWVG546QTTEZ4VF2XDGIQ-4000477/margareta-wilcocke
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 4000477
+1 SOUR @S500007@
+2 PAGE https://www.myheritage.fr/profile-OYYV6KMVO3I5MZ4WSKS7V7FDV2XL2VY-1500605/margareta-swayle-swails-swale-born-wilcocke
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 1500605
+1 SOUR @S500007@
+2 PAGE https://www.myheritage.fr/profile-OYYV6KMVO3I5MZ4WSKS7V7FDV2XL2VY-1500603/margareta-swayle-swails-swale-born-wilcocke-swayles
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 1500603
+1 SOUR @S500008@
+2 PAGE https://www.myheritage.fr/profile-OYYV6LPF4SSS76JVR6BGAKGK4WO6INI-4000180/margareta-wilcocke
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 4000180
+1 SOUR @S500011@
+2 QUAY 4
+2 DATA
+3 TEXT Margareta Swailes (née Wilcocke)&amp;lt;br&amp;gt;Sexe : Femme&amp;lt;br&amp;gt;Naissance : 1542&amp;lt;br&amp;gt;Décès : 1612&amp;lt;br&amp;gt;Mari : Richardi Henricus Swailes&amp;lt;br&amp;gt;Fil
+4 CONC s : Richardi Henricus Swayle
+2 EVEN Record
+3 ROLE 40001:2532090493:
+1 SOUR @S500032@
+2 PAGE https://www.myheritage.fr/profile-OYYV6POD3LSGF5525PWDP54EKIDLBZY-2001105/margareta-wilcocke-swayles
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 2001105
+1 RIN MH:I500010
+1 _UID 6AA9160F37057DCA8FFEFCC5982F83C9
+0 @I500011@ INDI
+1 _UPD 15 SEP 2026 05:01:12 GMT -0500 
+1 NAME Mary maria /Hainsworth/
+2 GIVN Mary maria
+2 SURN Hainsworth
+1 SEX F
+1 BIRT
+2 DATE 7 MAR 1618
+2 PLAC Yorkshire
+1 DEAT Y
+2 DATE 1680
+2 PLAC Harewood
+1 FAMS @F500005@
+1 SOUR @S500006@
+2 PAGE Mary maria SWALE (born Hainsworth)
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500011
+1 _UID 6AA91767EAB853714387EF8D1BF00D23
+0 @I500012@ INDI
+1 _UPD 15 SEP 2026 05:01:12 GMT -0500 
+1 NAME Percival /SWALE/
+2 GIVN Percival
+2 SURN SWALE
+1 SEX M
+1 BIRT
+2 DATE 14 JUL 1616
+2 PLAC Harewood Yorkshire
+1 DEAT Y
+2 DATE 1688
+2 PLAC Harewood Yorkshire
+1 CHR
+2 DATE 14 JUL 1616
+2 PLAC Harewood, Yorkshire, England
+1 FAMC @F500001@
+1 SOUR @S500006@
+2 PAGE Percival SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500012
+1 _UID 6AA917683D3653784387EF8D1BF00D23
+0 @I500013@ INDI
+1 _UPD 15 SEP 2026 05:01:12 GMT -0500 
+1 NAME John /SWALE/
+2 GIVN John
+2 SURN SWALE
+1 SEX M
+1 BIRT
+2 DATE 13 OCT 1639
+2 PLAC Harewood, Yorkshire, England
+1 DEAT Y
+2 PLAC Harewood, Yorkshire, England
+1 CHR
+2 DATE 13 OCT 1639
+2 PLAC Harewood, Yorkshire, England, United Kingdom
+1 RESI
+2 ADDR
+3 ADR2 Harewood
+1 FAMS @F500016@
+1 FAMS @F500017@
+1 FAMC @F500005@
+1 SOUR @S500006@
+2 PAGE John SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500013
+1 _UID 6AA9176867C9A37C4387EF8D1BF00D23
+0 @I500015@ INDI
+1 _UPD 15 SEP 2026 05:11:56 GMT -0500 
+1 NAME Margarett /Corner/
+2 GIVN Margarett
+2 SURN Corner
+2 _MARNM Swales
+1 SEX F
+1 DEAT Y
+2 DATE ABT 1727
+1 FAMS @F500007@
+1 SOUR @S500010@
+2 PAGE Margarett Corner
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500015
+1 _UID 6AA9197A1D388680A8FA4D04000B5854
+0 @I500016@ INDI
+1 _UPD 15 SEP 2026 05:11:56 GMT -0500 
+1 NAME John /Swailes (Swales)/
+2 GIVN John
+2 SURN Swailes (Swales)
+1 SEX M
+1 BIRT
+2 DATE 24 FEB 1658
+2 PLAC Sproxton, Yorkshire, England
+1 DEAT Y
+2 DATE APR 1720
+2 PLAC Sproxton, Yorkshire, England
+2 AGE 62
+1 FAMS @F500008@
+1 FAMS @F500009@
+1 FAMC @F500007@
+1 SOUR @S500010@
+2 PAGE John Swailes (Swales)
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500016
+1 _UID 6AA9197A3B561684A8FA4D04000B5854
+0 @I500017@ INDI
+1 _UPD 15 SEP 2026 05:11:56 GMT -0500 
+1 NAME Barbara /Raper Swales/
+2 GIVN Barbara
+2 SURN Raper Swales
+2 _MARNM Swailes (Swales)
+1 SEX F
+1 BIRT
+2 DATE ABT 1670
+2 PLAC Kilburn, Yorkshire, England
+1 DEAT Y
+2 DATE 1705
+2 PLAC Crayke, Yorkshire, England
+2 AGE About 34-35
+1 FAMS @F500008@
+1 SOUR @S500010@
+2 PAGE Barbara Raper Swales
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500017
+1 _UID 6AA9197A4F1C8686A8FA4D04000B5854
+0 @I500018@ INDI
+1 _UPD 15 SEP 2026 05:10:02 GMT -0500 
+1 NAME  /Raper/
+2 SURN Raper
+2 _MARNM Swailes (Swales)
+1 SEX F
+1 FAMS @F500009@
+1 SOUR @S500010@
+2 PAGE Inconnu Raper
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500018
+1 _UID 6AA9197A692D868AA8FA4D04000B5854
+0 @I500019@ INDI
+1 _UPD 15 SEP 2026 05:11:57 GMT -0500 
+1 NAME Christopher /Swales/
+2 GIVN Christopher
+2 SURN Swales
+2 NSFX F
+1 SEX M
+1 BIRT
+2 DATE 26 APR 1698
+2 PLAC Sproxton, Yorkshire, England
+1 DEAT Y
+2 DATE JAN 1767
+2 PLAC Helmsley, Yorkshire, England
+2 AGE 68
+1 FAMS @F500010@
+1 FAMC @F500008@
+1 SOUR @S500010@
+2 PAGE Christopher Swales, F
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500019
+1 _UID 6AA9197A7FB3068EA8FA4D04000B5854
+0 @I500020@ INDI
+1 _UPD 15 SEP 2026 05:11:57 GMT -0500 
+1 NAME Elizabeth /Sadler/
+2 GIVN Elizabeth
+2 SURN Sadler
+2 NSFX 8xGGM
+2 _MARNM Swales
+1 SEX F
+1 BIRT
+2 DATE ABT 1700
+2 PLAC Hemsley, Yorkshire, England
+1 DEAT Y
+2 DATE NOV 1784
+2 PLAC Whitby, North Yorks.
+2 AGE About 83-84
+1 FAMS @F500010@
+1 FAMC @F500011@
+1 SOUR @S500010@
+2 PAGE Elizabeth Sadler, 8xGGM
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500020
+1 _UID 6AA9197A933CE690A8FA4D04000B5854
+0 @I500021@ INDI
+1 _UPD 15 SEP 2026 05:11:57 GMT -0500 
+1 NAME Richard /Swales/
+2 GIVN Richard
+2 SURN Swales
+1 SEX M
+1 BIRT
+2 DATE 1730
+2 PLAC Yorkshire
+1 DEAT Y
+2 DATE 1813
+2 PLAC Helmsley, Yorkshire, England
+2 AGE 82-83
+1 FAMS @F500012@
+1 FAMC @F500010@
+1 SOUR @S500010@
+2 PAGE Richard Swales
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500021
+1 _UID 6AA9197AB19E1694A8FA4D04000B5854
+0 @I500022@ INDI
+1 _UPD 15 SEP 2026 05:11:57 GMT -0500 
+1 NAME Edward /Sadler/
+2 GIVN Edward
+2 SURN Sadler
+1 SEX M
+1 DEAT Y
+2 DATE 1727
+2 PLAC Helmsley Yorkshire
+1 FAMS @F500011@
+1 SOUR @S500010@
+2 PAGE Edward Sadler
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500022
+1 _UID 6AA9197AC43F3696A8FA4D04000B5854
+0 @I500023@ INDI
+1 _UPD 15 SEP 2026 05:11:57 GMT -0500 
+1 NAME Anna /Wilson/
+2 GIVN Anna
+2 SURN Wilson
+2 _MARNM Sadler
+1 SEX F
+1 BIRT
+2 DATE 1675
+2 PLAC Helmsley, Yorkshire, England
+1 DEAT Y
+2 DATE SEP 1731
+2 PLAC Helmsley, Yorkshire, England, United Kingdom
+2 AGE 55-56
+1 FAMS @F500011@
+1 SOUR @S500010@
+2 PAGE Anna Wilson
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500023
+1 _UID 6AA9197AD6739699A8FA4D04000B5854
+0 @I500024@ INDI
+1 _UPD 15 SEP 2026 05:11:57 GMT -0500 
+1 NAME Elizabeth /Bowes/
+2 GIVN Elizabeth
+2 SURN Bowes
+2 _MARNM Swales
+1 SEX F
+1 BIRT
+2 DATE 1725
+2 PLAC Helmsley area, Yorkshire
+1 DEAT Y
+2 DATE ABT 1792
+2 PLAC Leeds, Yorkshire, England
+2 AGE About 66-67
+1 FAMS @F500012@
+1 SOUR @S500010@
+2 PAGE Elizabeth Bowes
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500024
+1 _UID 6AA9197AEACED69BA8FA4D04000B5854
+0 @I500025@ INDI
+1 _UPD 15 SEP 2026 05:11:57 GMT -0500 
+1 NAME Susannah /Swales/
+2 GIVN Susannah
+2 SURN Swales
+2 _MARNM Wilson
+1 SEX F
+1 BIRT
+2 DATE 1790
+2 PLAC Yorkshire, England
+1 DEAT Y
+2 PLAC Helmsley, North Yorkshire, England
+1 FAMS @F500013@
+1 FAMC @F500012@
+1 SOUR @S500010@
+2 PAGE Susannah Swales
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500025
+1 _UID 6AA9197B0DA2969FA8FA4D04000B5854
+0 @I500026@ INDI
+1 _UPD 15 SEP 2026 05:11:57 GMT -0500 
+1 NAME Robert /Wilson/
+2 GIVN Robert
+2 SURN Wilson
+1 SEX M
+1 BIRT
+2 DATE 1780
+2 PLAC Yorkshire, England
+1 DEAT Y
+2 DATE ABT 1865
+2 PLAC Helmsley, Yorkshire, England
+2 AGE About 84-85
+1 FAMS @F500013@
+1 FAMC @F500014@
+1 SOUR @S500010@
+2 PAGE Robert Wilson
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500026
+1 _UID 6AA9197B219006A1A8FA4D04000B5854
+0 @I500027@ INDI
+1 _UPD 15 SEP 2026 05:11:57 GMT -0500 
+1 NAME Susannah /Wilson/
+2 GIVN Susannah
+2 SURN Wilson
+2 _MARNM Mortimer
+1 SEX F
+1 BIRT
+2 DATE 1820
+2 PLAC Helmsley, Yorkshire, England
+1 EVEN
+2 TYPE MARR
+2 DATE JUL 1837
+2 PLAC Helmsley, Yorkshire North Riding
+2 AGE 16-17
+1 EVEN 20 - Wife
+2 TYPE 1841 Census
+2 DATE 6 JUN 1841
+2 PLAC Flatts Cottage, Wombleton, NRY
+2 AGE 20-21
+1 EVEN 30 - Wife
+2 TYPE 1851 Census
+2 DATE 30 MAR 1851
+2 PLAC Wombleton, NRY, ENG
+2 AGE 30-31
+1 EVEN 41 - Wife - Shoe Makers Wife
+2 TYPE 1861 Census
+2 DATE 7 APR 1861
+2 PLAC Wombleton, NRY, ENG
+2 AGE 40-41
+1 RESI
+2 DATE 1871
+2 AGE 50-51
+2 ADDR
+3 ADR1 Relationship: Wife, Wombleton, Yorkshire, England
+1 EVEN 52 - Wife
+2 TYPE 1871 Census
+2 DATE 2 APR 1871
+2 PLAC Wombleton, NRY, ENG
+2 AGE 50-51
+1 EVEN 59 - Wife
+2 TYPE 1881 Census
+2 DATE 3 APR 1881
+2 PLAC Wombleton, NRY, ENG
+2 AGE 60-61
+1 RESI
+2 DATE 1891
+2 AGE 70-71
+2 ADDR
+3 ADR1 Relation to Head of House: Head, Wombleton, Yorkshire, England
+1 EVEN 71 - Head - Widow
+2 TYPE 1891 Census
+2 DATE 5 APR 1891
+2 PLAC Wombleton, NRY, ENG
+2 AGE 70-71
+1 DEAT Y
+2 DATE ABT 1895
+2 PLAC Wombleton Yorkshire
+2 AGE About 74-75
+1 FAMS @F500015@
+1 FAMC @F500013@
+1 SOUR @S500010@
+2 PAGE Susannah Wilson
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500027
+1 _UID 6AA9197B491F26A6A8FA4D04000B5854
+0 @I500028@ INDI
+1 _UPD 15 SEP 2026 05:11:57 GMT -0500 
+1 NAME Robert /Wilson/
+2 GIVN Robert
+2 SURN Wilson
+1 SEX M
+1 BIRT
+2 DATE ABT 1742
+2 PLAC Sproxton, Yorkshire, England
+1 DEAT Y
+2 DATE 1804
+2 PLAC Sproxton, Yorkshire, England
+2 AGE About 61-62
+1 FAMS @F500014@
+1 SOUR @S500010@
+2 PAGE Robert Wilson
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500028
+1 _UID 6AA9197B5C5CA6A8A8FA4D04000B5854
+0 @I500029@ INDI
+1 _UPD 15 SEP 2026 05:11:57 GMT -0500 
+1 NAME Mary /Sampal/
+2 GIVN Mary
+2 SURN Sampal
+2 _MARNM Wilson
+1 SEX F
+1 BIRT
+2 DATE 5 MAR 1747
+2 PLAC Kirby Moorside, Yorkshire, England
+1 FAMS @F500014@
+1 SOUR @S500010@
+2 PAGE Mary Sampal
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500029
+1 _UID 6AA9197B702496ABA8FA4D04000B5854
+0 @I500030@ INDI
+1 _UPD 15 SEP 2026 05:11:58 GMT -0500 
+1 NAME John /Mortimer/
+2 GIVN John
+2 SURN Mortimer
+1 SEX M
+1 BIRT
+2 DATE 1814
+2 PLAC Wombleton, NRY, ENG
+1 BAPM
+2 DATE 27 APR 1814
+2 PLAC Kirkdale, York, England
+2 AGE 0
+1 CHR
+2 DATE 27 APR 1814
+2 PLAC Wombleton, NRY, ENG
+2 AGE 0
+1 EVEN 25 - Head - Shoe Maker
+2 TYPE 1841 Census
+2 DATE 6 JUN 1841
+2 PLAC Flatts Cottage, Wombleton, NRY
+2 AGE 26-27
+1 EVEN 35 - Head - Shoe Maker
+2 TYPE 1851 Census
+2 DATE 30 MAR 1851
+2 PLAC Wombleton, NRY, ENG
+2 AGE 36-37
+1 EVEN 46 - Head - Master Shoe Maker
+2 TYPE 1861 Census
+2 DATE 7 APR 1861
+2 PLAC Wombleton, NRY, ENG
+2 AGE 46-47
+1 RESI
+2 DATE 1871
+2 AGE 56-57
+2 ADDR
+3 ADR1 Relationship: Head, Wombleton, Yorkshire, England
+1 EVEN 57 - Head - Labourer
+2 TYPE 1871 Census
+2 DATE 2 APR 1871
+2 PLAC Wombleton, NRY, ENG
+2 AGE 56-57
+1 EVEN 63 - Head - Ag Lab
+2 TYPE 1881 Census
+2 DATE 3 APR 1881
+2 PLAC Wombleton, NRY, ENG
+2 AGE 66-67
+1 DEAT Y
+2 DATE ABT 1889
+2 PLAC Wombleton Kirkdale, Yorkshire, England
+2 AGE About 74-75
+1 FAMS @F500015@
+1 SOUR @S500010@
+2 PAGE John Mortimer
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500030
+1 _UID 6AA9197B835046ADA8FA4D04000B5854
+0 @I500031@ INDI
+1 _UPD 15 SEP 2026 05:11:58 GMT -0500 
+1 NAME William /Mortimer/
+2 GIVN William
+2 SURN Mortimer
+1 SEX M
+1 BIRT
+2 DATE 1866
+2 PLAC Wombleton, NRY, ENG
+1 CHR
+2 DATE 11 AUG 1867
+2 PLAC Kirby Misperton, NRY, ENG
+2 AGE 0-1
+1 RESI
+2 DATE 1871
+2 AGE 4-5
+2 ADDR
+3 ADR1 Relationship: Son, Wombleton, Yorkshire, England
+1 EVEN 6 - Son
+2 TYPE 1871 Census
+2 DATE 2 APR 1871
+2 PLAC Wombleton, NRY, ENG
+2 AGE 4-5
+1 EVEN Servant
+2 TYPE Servant
+2 DATE 1881
+2 PLAC South Ings Farm, NRY
+2 AGE 14-15
+1 RESI
+2 DATE 1891
+2 AGE 24-25
+2 ADDR
+3 ADR1 Relation to Head of House: Son, Wombleton, Yorkshire, England
+1 EVEN 27 - Son  - Married - Ag Lab on Mother's Farm
+2 TYPE 1891 Census
+2 DATE 5 APR 1891
+2 PLAC Wombleton, NRY, ENG
+2 AGE 24-25
+1 RESI
+2 DATE 1901
+2 AGE 34-35
+2 ADDR
+3 ADR1 Relation to Head of House: Head, York, Yorkshire, England
+1 EVEN 36
+2 TYPE 1901 Census
+2 DATE 31 MAR 1901
+2 PLAC 27 Harrison St, Walmgate, York, NRY, ENG
+2 AGE 34-35
+1 RESI
+2 DATE 2 APR 1911
+2 AGE 44-45
+2 ADDR
+3 ADR1 Marital Status: MarriedRelation to Head of House: Head, York, Yorkshire-East Riding, England
+1 OCCU Road Labourer/Farm Labourer
+1 DEAT Y
+2 DATE 23 DEC 1949
+2 PLAC 8 Whitby Ave, York, NRY, ENG
+2 AGE 82-83
+1 BURI
+2 DATE DEC 1949
+2 PLAC Fulford, York, NRY
+1 FAMC @F500015@
+1 SOUR @S500010@
+2 PAGE William Mortimer
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500031
+1 _UID 6AA9197BA43556B2A8FA4D04000B5854
+0 @I500032@ INDI
+1 _UPD 15 SEP 2026 05:11:58 GMT -0500 
+1 NAME Annie /Mortimer/
+2 GIVN Annie
+2 SURN Mortimer
+1 SEX F
+1 BIRT
+2 DATE ABT 1868
+2 PLAC York, Yorkshire, England
+1 RESI
+2 DATE 1871
+2 AGE About 2-3
+2 ADDR
+3 ADR1 Relationship: Daughter, Wombleton, Yorkshire, England
+1 DEAT Y
+2 DATE JUL 1938
+2 PLAC North Bierley, Yorkshire West Riding, England
+2 AGE About 69-70
+1 FAMC @F500015@
+1 SOUR @S500010@
+2 PAGE Annie Mortimer
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500032
+1 _UID 6AA9197BB69156B4A8FA4D04000B5854
+0 @I500033@ INDI
+1 _UPD 15 SEP 2026 05:11:58 GMT -0500 
+1 NAME Agnes /MORTIMER/
+2 GIVN Agnes
+2 SURN MORTIMER
+1 SEX F
+1 BIRT
+2 DATE 1865
+2 PLAC Wombleton, NRY, ENG
+1 CHR
+2 DATE 20 DEC 1865
+2 PLAC Wombleton, NRY, ENG
+2 AGE 0
+1 RESI
+2 DATE 1871
+2 AGE 5-6
+2 ADDR
+3 ADR1 Relationship: Daughter, Wombleton, Yorkshire, England
+1 EVEN 5 - Daughter
+2 TYPE 1871 Census
+2 DATE 2 APR 1871
+2 PLAC Wombleton, NRY, ENG
+2 AGE 5-6
+1 DEAT Y
+2 DATE SEP 1938
+2 PLAC Leeds North, Yorkshire West Riding, England
+2 AGE 72-73
+1 FAMC @F500015@
+1 SOUR @S500010@
+2 PAGE Agnes MORTIMER
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500033
+1 _UID 6AA9197BC99366B6A8FA4D04000B5854
+0 @I500034@ INDI
+1 _UPD 15 SEP 2026 05:11:58 GMT -0500 
+1 NAME Emma /MORTIMER/
+2 GIVN Emma
+2 SURN MORTIMER
+1 SEX F
+1 BIRT
+2 DATE 1859
+2 PLAC Wombleton, NRY, ENG
+1 CHR
+2 DATE 16 JUN 1859
+2 PLAC Wombleton, NRY, ENG
+2 AGE 0
+1 EVEN 2 - Daughter
+2 TYPE 1861 Census
+2 DATE 7 APR 1861
+2 PLAC Wombleton, NRY, ENG
+2 AGE 1-2
+1 RESI
+2 DATE 1871
+2 AGE 11-12
+2 ADDR
+3 ADR1 Relationship: Daughter, Wombleton, Yorkshire, England
+1 EVEN 10 - Daughter - Scholar
+2 TYPE 1871 Census
+2 DATE 2 APR 1871
+2 PLAC Wombleton, NRY, ENG
+2 AGE 11-12
+1 DEAT Y
+2 DATE 18 MAR 1950
+2 PLAC Ashby de la Zouch, Leicestershire
+1 FAMC @F500015@
+1 SOUR @S500010@
+2 PAGE Emma MORTIMER
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500034
+1 _UID 6AA9197BDE8D66B8A8FA4D04000B5854
+0 @I500035@ INDI
+1 _UPD 15 SEP 2026 05:11:59 GMT -0500 
+1 NAME John /MORTIMER/
+2 GIVN John
+2 SURN MORTIMER
+1 SEX M
+1 BIRT
+2 DATE 1854
+2 PLAC Wombleton, NRY, ENG
+1 CHR
+2 DATE 16 OCT 1854
+2 PLAC Wombleton, NRY, ENG
+2 AGE 0
+1 EVEN 6 - Son - Scholar
+2 TYPE 1861 Census
+2 DATE 7 APR 1861
+2 PLAC Wombleton, NRY, ENG
+2 AGE 6-7
+1 RESI
+2 DATE 1871
+2 AGE 16-17
+2 ADDR
+3 ADR1 Relationship: Son, Wombleton, Yorkshire, England
+1 EVEN 16 - Son - Ag Lab
+2 TYPE 1871 Census
+2 DATE 2 APR 1871
+2 PLAC Wombleton, NRY, ENG
+2 AGE 16-17
+1 DEAT Y
+2 DATE MAR 1917
+2 PLAC Huddersfield, Yorkshire West Riding, England
+2 AGE 62-63
+1 FAMC @F500015@
+1 SOUR @S500010@
+2 PAGE John MORTIMER
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500035
+1 _UID 6AA9197BF2EC16BAA8FA4D04000B5854
+0 @I500036@ INDI
+1 _UPD 15 SEP 2026 05:11:59 GMT -0500 
+1 NAME Sarah Ann /MORTIMER/
+2 GIVN Sarah Ann
+2 SURN MORTIMER
+1 SEX F
+1 BIRT
+2 DATE 1850
+2 PLAC Wombleton, NRY, ENG
+1 CHR
+2 DATE 2 DEC 1850
+2 PLAC Wombleton, NRY, ENG
+2 AGE 0
+1 EVEN 6M
+2 TYPE 1851 Census
+2 DATE 30 MAR 1851
+2 PLAC Wombleton, NRY, ENG
+2 AGE 0-1
+1 EVEN 10 - Daughter - Scholar
+2 TYPE 1861 Census
+2 DATE 7 APR 1861
+2 PLAC Wombleton, NRY, ENG
+2 AGE 10-11
+1 RESI
+2 DATE 1871
+2 AGE 20-21
+2 ADDR
+3 ADR1 Relationship: Daughter, Wombleton, Yorkshire, England
+1 EVEN 20 - Daughter - Servant
+2 TYPE 1871 Census
+2 DATE 2 APR 1871
+2 PLAC Wombleton, NRY, ENG
+2 AGE 20-21
+1 DEAT Y
+2 DATE DEC 1918
+2 PLAC Hull, Yorkshire East Riding, England
+2 AGE 67-68
+1 FAMC @F500015@
+1 SOUR @S500010@
+2 PAGE Sarah Ann MORTIMER
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500036
+1 _UID 6AA9197C127446BCA8FA4D04000B5854
+0 @I500037@ INDI
+1 _UPD 15 SEP 2026 05:11:59 GMT -0500 
+1 NAME Hannah /MORTIMER/
+2 GIVN Hannah
+2 SURN MORTIMER
+1 SEX F
+1 BIRT
+2 DATE 1844
+2 PLAC Wombleton, NRY, ENG
+1 CHR
+2 DATE 19 SEP 1844
+2 PLAC Wombleton, NRY, ENG
+2 AGE 0
+1 DEAT Y
+2 DATE DEC 1918
+2 PLAC Hull, Yorkshire East Riding, England
+2 AGE 73-74
+1 FAMC @F500015@
+1 SOUR @S500010@
+2 PAGE Hannah MORTIMER
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500037
+1 _UID 6AA9197C27D7B6BEA8FA4D04000B5854
+0 @I500038@ INDI
+1 _UPD 15 SEP 2026 05:11:59 GMT -0500 
+1 NAME Sarah Ann /Mortimer/
+2 GIVN Sarah Ann
+2 SURN Mortimer
+1 SEX F
+1 BIRT
+2 DATE ABT 1845
+2 PLAC Wombleton, Yorkshire, England
+1 DEAT Y
+1 FAMC @F500015@
+1 SOUR @S500010@
+2 PAGE Sarah Ann Mortimer
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500038
+1 _UID 6AA9197C39DE76C0A8FA4D04000B5854
+0 @I500039@ INDI
+1 _UPD 15 SEP 2026 05:11:59 GMT -0500 
+1 NAME Arthur /Mortimer/
+2 GIVN Arthur
+2 SURN Mortimer
+1 SEX M
+1 BIRT
+2 DATE 1863
+2 PLAC Wombleton, Yorkshire, England
+1 DEAT Y
+2 DATE JUN 1926
+2 PLAC Tadcaster, Yorkshire West Riding, England
+2 AGE 62-63
+1 FAMC @F500015@
+1 SOUR @S500010@
+2 PAGE Arthur Mortimer
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500039
+1 _UID 6AA9197C4B9606C2A8FA4D04000B5854
+0 @I500040@ INDI
+1 _UPD 15 SEP 2026 05:11:59 GMT -0500 
+1 NAME Susannah /MORTIMER/
+2 GIVN Susannah
+2 SURN MORTIMER
+1 SEX F
+1 BIRT
+2 DATE 1844
+2 PLAC Wombleton, NRY, ENG
+1 BIRT
+2 DATE 1844
+2 PLAC Helmsley, NRY, ENG
+1 EVEN 7 - Daughter
+2 TYPE 1851 Census
+2 DATE 30 MAR 1851
+2 PLAC Wombleton, NRY, ENG
+2 AGE 6-7
+1 EVEN 16 - Daughter
+2 TYPE 1861 Census
+2 DATE 7 APR 1861
+2 PLAC Wombleton, NRY, ENG
+2 AGE 16-17
+1 DEAT Y
+2 DATE MAR 1924
+2 PLAC Great Ouseburn, Yorkshire West Riding, England
+2 AGE 79-80
+1 FAMC @F500015@
+1 SOUR @S500010@
+2 PAGE Susannah MORTIMER
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 NOTE Could be Hannah
+1 RIN MH:I500040
+1 _UID 6AA9197C5D3A46C4A8FA4D04000B5854
+0 @I500041@ INDI
+1 _UPD 15 SEP 2026 05:11:59 GMT -0500 
+1 NAME Frances /MORTIMER/
+2 GIVN Frances
+2 SURN MORTIMER
+1 SEX F
+1 BIRT
+2 DATE 14 MAY 1852
+2 PLAC Wombleton, NRY, ENG
+1 CHR
+2 DATE 31 MAY 1852
+2 PLAC Wombleton, NRY, ENG
+2 AGE 0
+1 EVEN 8 - Son - Scholar
+2 TYPE 1861 Census
+2 DATE 7 APR 1861
+2 PLAC Wombleton, NRY, ENG
+2 AGE 8
+1 DEAT Y
+2 DATE Jul-Aug-Sep 1917
+1 FAMC @F500015@
+1 SOUR @S500010@
+2 PAGE Frances MORTIMER
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500041
+1 _UID 6AA9197C73B166C7A8FA4D04000B5854
+0 @I500042@ INDI
+1 _UPD 15 SEP 2026 05:12:00 GMT -0500 
+1 NAME Wilson /MORTIMER/
+2 GIVN Wilson
+2 SURN MORTIMER
+1 SEX M
+1 BIRT
+2 DATE 1838
+2 PLAC Wombleton, NRY, ENG
+1 CHR
+2 DATE 13 OCT 1838
+2 PLAC Wombleton, NRY, ENG
+2 AGE 0
+1 EVEN 2 - Son
+2 TYPE 1841 Census
+2 DATE 6 JUN 1841
+2 PLAC Flatts Cottage, Wombleton, NRY
+2 AGE 2-3
+1 EVEN 12 - Son - Scholar
+2 TYPE 1851 Census
+2 DATE 30 MAR 1851
+2 PLAC Wombleton, NRY, ENG
+2 AGE 12-13
+1 EVEN Stated as being born in Sproxton, NRY
+2 TYPE 1851 Census
+2 DATE 30 MAR 1851
+2 PLAC Wombleton, NRY, ENG
+2 AGE 12-13
+1 EVEN 22 - Ag Lab
+2 TYPE 1861 Census
+2 DATE 7 APR 1861
+2 PLAC Wombleton, NRY, ENG
+2 AGE 22-23
+1 EVEN 31 - Head - Station Master
+2 TYPE 1871 Census
+2 DATE 2 APR 1871
+2 PLAC Stutton Cum Hazelwood, NRY
+2 AGE 32-33
+1 EVEN 42 - Head - Station Master Railway
+2 TYPE 1881 Census
+2 DATE 3 APR 1881
+2 PLAC Stutton Cum Hazelwood, NRY
+2 AGE 42-43
+1 DEAT Y
+2 DATE JUN 1912
+2 PLAC Riding, Northumberland, England
+2 AGE 73-74
+1 FAMC @F500015@
+1 SOUR @S500010@
+2 PAGE Wilson MORTIMER
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500042
+1 _UID 6AA9197C872556C9A8FA4D04000B5854
+0 @I500043@ INDI
+1 _UPD 15 SEP 2026 05:12:00 GMT -0500 
+1 NAME Robert /MORTIMER/
+2 GIVN Robert
+2 SURN MORTIMER
+1 SEX M
+1 BIRT
+2 DATE 1846
+2 PLAC Wombleton, NRY, ENG
+1 CHR
+2 DATE 7 MAY 1846
+2 PLAC Wombleton, NRY, ENG
+2 AGE 0
+1 EVEN 5 - Son
+2 TYPE 1851 Census
+2 DATE 30 MAR 1851
+2 PLAC Wombleton, NRY, ENG
+2 AGE 4-5
+1 DEAT Y
+2 DATE OCT 1887
+2 PLAC Wetherby, Yorkshire West Riding
+2 AGE 40-41
+1 FAMC @F500015@
+1 SOUR @S500010@
+2 PAGE Robert MORTIMER
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500043
+1 _UID 6AA9197C98ACC6CBA8FA4D04000B5854
+0 @I500044@ INDI
+1 _UPD 15 SEP 2026 05:12:00 GMT -0500 
+1 NAME Mary Jane /MORTIMER/
+2 GIVN Mary Jane
+2 SURN MORTIMER
+1 SEX F
+1 BIRT
+2 DATE 1840
+2 PLAC Wombleton, NRY, ENG
+1 CHR
+2 DATE 25 AUG 1840
+2 PLAC Wombleton, NRY, ENG
+2 AGE 0
+1 EVEN 10M - Daughter
+2 TYPE 1841 Census
+2 DATE 6 JUN 1841
+2 PLAC Flatts Cottage, Wombleton, NRY
+2 AGE 0-1
+1 EVEN 12 - Daughter
+2 TYPE 1851 Census
+2 DATE 30 MAR 1851
+2 PLAC Wombleton, NRY, ENG
+2 AGE 10-11
+1 DEAT Y
+2 DATE APR 1899
+2 PLAC Yorkshire West Riding, United Kingdom
+2 AGE 58-59
+1 FAMC @F500015@
+1 SOUR @S500010@
+2 PAGE Mary Jane MORTIMER
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500044
+1 _UID 6AA9197CAC2126CDA8FA4D04000B5854
+0 @I500045@ INDI
+1 _UPD 15 SEP 2026 05:12:00 GMT -0500 
+1 NAME Margaret /MORTIMER/
+2 GIVN Margaret
+2 SURN MORTIMER
+1 SEX F
+1 BIRT
+2 DATE 1857
+2 PLAC Wombleton, NRY, ENG
+1 CHR
+2 DATE 25 MAY 1857
+2 PLAC Wombleton, NRY, ENG
+2 AGE 0
+1 EVEN 4 - Daughter
+2 TYPE 1861 Census
+2 DATE 7 APR 1861
+2 PLAC Wombleton, NRY, ENG
+2 AGE 3-4
+1 DEAT Y
+2 DATE APR 1940
+2 PLAC Wharfedale, Yorkshire West Riding
+2 AGE 82-83
+1 FAMC @F500015@
+1 SOUR @S500010@
+2 PAGE Margaret MORTIMER
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500045
+1 _UID 6AA9197CC27386CFA8FA4D04000B5854
+0 @I500046@ INDI
+1 _UPD 15 SEP 2026 05:12:00 GMT -0500 
+1 NAME Elizabeth /MORTIMER/
+2 GIVN Elizabeth
+2 SURN MORTIMER
+1 SEX F
+1 BIRT
+2 DATE 1848
+2 PLAC Wombleton, NRY, ENG
+1 CHR
+2 DATE 4 JAN 1848
+2 PLAC Wombleton, NRY, ENG
+2 AGE 0
+1 EVEN 3 - Daughter
+2 TYPE 1851 Census
+2 DATE 30 MAR 1851
+2 PLAC Wombleton, NRY, ENG
+2 AGE 2-3
+1 EVEN 13 - Daughter - Scholar
+2 TYPE 1861 Census
+2 DATE 7 APR 1861
+2 PLAC Wombleton, NRY, ENG
+2 AGE 12-13
+1 DEAT Y
+2 DATE 3 MAR 1929
+2 PLAC Wetherby, Yorkshire, England
+2 AGE 80-81
+1 FAMC @F500015@
+1 SOUR @S500010@
+2 PAGE Elizabeth MORTIMER
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500046
+1 _UID 6AA9197CD9C216D1A8FA4D04000B5854
+0 @I500047@ INDI
+1 _UPD 15 SEP 2026 05:12:00 GMT -0500 
+1 NAME Sarah Jane /Mortimer    Grandaughter/
+2 GIVN Sarah Jane
+2 SURN Mortimer    Grandaughter
+1 SEX F
+1 BIRT
+2 DATE ABT 1847
+2 PLAC Helmsley, Yorkshire North Riding
+1 DEAT Y
+2 DATE 3 MAY 1871
+2 PLAC Yorkshire, England
+2 AGE About 23-24
+1 FAMC @F500015@
+1 SOUR @S500010@
+2 PAGE Sarah Jane Mortimer    Grandaughter
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500047
+1 _UID 6AA9197CEEB416D3A8FA4D04000B5854
+0 @I500054@ INDI
+1 _UPD 15 SEP 2026 05:17:50 GMT -0500 
+1 NAME Sarah /Crowder/
+2 GIVN Sarah
+2 SURN Crowder
+1 SEX F
+1 BIRT
+2 DATE 1652
+2 PLAC Harewood, Yorkshire, England
+1 DEAT Y
+1 FAMS @F500016@
+1 SOUR @S500007@
+2 PAGE Sarah Swale (born Crowder)
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500054
+1 _UID 6AA91B4E8170A7116D83D9AB48888F23
+0 @I500055@ INDI
+1 _UPD 15 SEP 2026 05:17:50 GMT -0500 
+1 NAME Isabel /Longbottom/
+2 GIVN Isabel
+2 SURN Longbottom
+1 SEX F
+1 DEAT Y
+1 BIRT
+2 DATE 4 SEP 1642
+2 PLAC Eldwick, York, England
+1 FAMS @F500017@
+1 SOUR @S500007@
+2 PAGE Isabel Swale (born Longbottom)
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500055
+1 _UID 6AA91B4EAFC277176D83D9AB48888F23
+0 @I500057@ INDI
+1 _UPD 15 SEP 2026 05:17:51 GMT -0500 
+1 NAME William /Swale/
+2 GIVN William
+2 SURN Swale
+1 SEX M
+1 BIRT
+2 DATE 1677
+2 PLAC Harewood, Yorkshire, England
+1 DEAT Y
+1 CHR
+2 DATE 3 FEB 1678
+2 PLAC Harewood, York, England
+1 FAMS @F500020@
+1 FAMC @F500016@
+1 SOUR @S500007@
+2 PAGE William Swale
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 SOUR @S500016@
+2 QUAY 4
+2 DATA
+3 TEXT William Swale&amp;lt;br&amp;gt;Sexe : Homme&amp;lt;br&amp;gt;Baptême : 3 févr 1678 - Harewood, York, England&amp;lt;br&amp;gt;Père : John Swale&amp;lt;br&amp;gt;Indexing Project (Batch) Nombre : P0
+4 CONC 0746-1&amp;lt;br&amp;gt;Origine du système : England-ODM&amp;lt;br&amp;gt;Numéro de film : 0844555 IT 5
+2 EVEN Record
+3 ROLE 30042:31182743-:
+1 RIN MH:I500057
+1 _UID 6AA91B4F0A6847216D83D9AB48888F23
+0 @I500058@ INDI
+1 _UPD 15 SEP 2026 05:17:51 GMT -0500 
+1 NAME John /SWALE/
+2 GIVN John
+2 SURN SWALE
+1 SEX M
+1 BIRT
+2 DATE 1674
+2 PLAC Harewood, Yorkshire, England
+1 DEAT Y
+1 FAMS @F500019@
+1 FAMC @F500016@
+1 SOUR @S500007@
+2 PAGE John SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500058
+1 _UID 6AA91B4F32D657256D83D9AB48888F23
+0 @I500059@ INDI
+1 _UPD 15 SEP 2026 05:25:19 GMT -0500 
+1 NAME Jane /Pickard/
+2 GIVN Jane
+2 SURN Pickard
+1 SEX F
+1 BIRT
+2 DATE 1667
+2 PLAC Harewood, Yorkshire, England, United Kingdom
+1 CHR
+2 DATE 10 FEB 1667
+2 PLAC Harewood, Yorkshire, England, United Kingdom
+1 EVEN
+2 TYPE MARR
+2 DATE 12 APR 1692
+2 PLAC Harewood, Yorkshire, England, United Kingdom
+1 FAMS @F500019@
+1 SOUR @S500011@
+2 PAGE https://www.myheritage.fr/research/collection-40001/familysearch-family-tree?itemId=1926267776&action=showRecord&perm_id=T_sbe6ak4c6da4j648_9v46gkak6e668a4c&nd=1
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Record Match
+2 EVEN Discovery
+3 ROLE 40001:1926267776:
+1 RIN MH:I500059
+1 _UID 6AA91D0F1C2900B4DF15E1CA8C5388EE
+0 @I500060@ INDI
+1 _UPD 15 SEP 2026 05:25:19 GMT -0500 
+1 NAME Rosamond /Swale/
+2 GIVN Rosamond
+2 SURN Swale
+1 SEX F
+1 CHR
+2 DATE 13 APR 1693
+2 PLAC of Harewood, Yorks., Eng.
+1 FAMC @F500019@
+1 SOUR @S500011@
+2 PAGE https://www.myheritage.fr/research/collection-40001/familysearch-family-tree?itemId=425783238&action=showRecord&perm_id=T_sbe6ak4c6da4j648_9v46gkak6e668a4c&nd=1
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Record Match
+2 EVEN Discovery
+3 ROLE 40001:425783238:
+1 RIN MH:I500060
+1 _UID 6AA91D0F62F0A0BCDF15E1CA8C5388EE
+0 @I500061@ INDI
+1 _UPD 15 SEP 2026 05:25:19 GMT -0500 
+1 NAME Jane /Swale/
+2 GIVN Jane
+2 SURN Swale
+1 SEX F
+1 BIRT
+2 DATE 14 JUN 1695
+2 PLAC Harewood, Yorks, Eng.
+1 CHR
+2 DATE 14 JUN 1695
+2 PLAC of Harewood, Yorks., Eng.
+1 BAPM
+2 DATE 14 JUN 1695
+2 PLAC Harewood, Yorkshire, England, United Kingdom
+1 FAMC @F500019@
+1 SOUR @S500011@
+2 PAGE https://www.myheritage.fr/research/collection-40001/familysearch-family-tree?itemId=128049057&action=showRecord&perm_id=T_sbe6ak4c6da4j648_9v46gkak6e668a4c&nd=1
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Record Match
+2 EVEN Discovery
+3 ROLE 40001:128049057:
+1 RIN MH:I500061
+1 _UID 6AA91D0F8480E0BFDF15E1CA8C5388EE
+0 @I500062@ INDI
+1 _UPD 15 SEP 2026 05:25:19 GMT -0500 
+1 NAME Anne /Swale/
+2 GIVN Anne
+2 SURN Swale
+1 SEX F
+1 CHR
+2 DATE 15 OCT 1698
+2 PLAC Harewood, Yorks, Eng.
+1 BAPM
+2 DATE 15 OCT 1698
+2 PLAC Harewood, Yorkshire, England, United Kingdom
+1 FAMC @F500019@
+1 SOUR @S500011@
+2 PAGE https://www.myheritage.fr/research/collection-40001/familysearch-family-tree?itemId=500943810&action=showRecord&perm_id=T_sbe6ak4c6da4j648_9v46gkak6e668a4c&nd=1
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Record Match
+2 EVEN Discovery
+3 ROLE 40001:500943810:
+1 RIN MH:I500062
+1 _UID 6AA91D0FAC36D0C4DF15E1CA8C5388EE
+0 @I500063@ INDI
+1 _UPD 15 SEP 2026 05:25:19 GMT -0500 
+1 NAME Grace /Swale/
+2 GIVN Grace
+2 SURN Swale
+1 SEX F
+1 CHR
+2 DATE 3 APR 1701
+2 PLAC Harewood, Yorkshire, England, United Kingdom
+1 BAPM
+2 DATE 3 APR 1701
+2 PLAC Harewood, Yorkshire, England, United Kingdom
+1 FAMC @F500019@
+1 SOUR @S500011@
+2 PAGE https://www.myheritage.fr/research/collection-40001/familysearch-family-tree?itemId=442266773&action=showRecord&perm_id=T_sbe6ak4c6da4j648_9v46gkak6e668a4c&nd=1
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Record Match
+2 EVEN Discovery
+3 ROLE 40001:442266773:
+1 RIN MH:I500063
+1 _UID 6AA91D0FCD5800C8DF15E1CA8C5388EE
+0 @I500064@ INDI
+1 _UPD 15 SEP 2026 05:36:04 GMT -0500 
+1 NAME William /Swales/
+2 GIVN William
+2 SURN Swales
+1 SEX M
+1 BIRT
+2 DATE 17 MAY 1619
+2 PLAC Harewood, Yorkshire, England
+1 FAMC @F500001@
+1 SOUR @S500011@
+2 PAGE https://www.myheritage.fr/research/collection-40001/familysearch-family-tree?itemId=702614021&action=showRecord&perm_id=T_sbe6ak4c6da4j648_9v46gkak6e668a4c&nd=1
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Record Match
+2 EVEN Discovery
+3 ROLE 40001:702614021:
+1 SOUR @S500011@
+2 QUAY 4
+2 DATA
+3 TEXT William Swales&amp;lt;br&amp;gt;Sexe : Homme&amp;lt;br&amp;gt;Naissance : 17 mai 1619 - Harewood, Yorkshire, England&amp;lt;br&amp;gt;Parents : Percival Swales, Isabel Swales (née Renton)&amp;lt;br&a
+4 CONC mp;gt;Frères et sœurs : William Swayle, Percival Swayle, Thomas Swale, Issabell Swayle&amp;lt;br&amp;gt;Cette personne semble avoir des parents en double. Voir sur FamilySearch pour voir les informa
+4 CONC tions complètes.
+2 EVEN Record
+3 ROLE 40001:702614021:
+1 RIN MH:I500064
+1 _UID 6AA91F94C80A5989797079C49BDAE5BC
+0 @I500065@ INDI
+1 _UPD 15 SEP 2026 05:36:05 GMT -0500 
+1 NAME Issabell /Swayle/
+2 GIVN Issabell
+2 SURN Swayle
+1 SEX F
+1 BIRT
+2 DATE 1627
+2 PLAC Harewood, Yorkshire, England
+1 CHR
+2 DATE 2 SEP 1627
+2 PLAC Harewood, Yorkshire, England
+1 FAMC @F500001@
+1 SOUR @S500011@
+2 PAGE https://www.myheritage.fr/research/collection-40001/familysearch-family-tree?itemId=1828045704&action=showRecord&perm_id=T_sbe6ak4c6da4j648_9v46gkak6e668a4c&nd=1
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Record Match
+2 EVEN Discovery
+3 ROLE 40001:1828045704:
+1 RIN MH:I500065
+1 _UID 6AA91F94EA68B98C797079C49BDAE5BC
+0 @I500066@ INDI
+1 _UPD 15 SEP 2026 05:37:47 GMT -0500 
+1 NAME Elizabeth /Parker/
+2 GIVN Elizabeth
+2 SURN Parker
+2 _MARNM Swale
+1 SEX F
+1 BIRT
+2 DATE 1678
+1 FAMS @F500020@
+1 SOUR @S500013@
+2 PAGE https://www.myheritage.fr/research/collection-40000/geni-world-family-tree?itemId=292776707&action=showRecord&perm_id=T_sbe6ak4c6da4j648_9v46gkak6e668a4c&nd=1
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Record Match
+2 EVEN Discovery
+3 ROLE 40000:292776707:
+1 RIN MH:I500066
+1 _UID 6AA91FFB90B37D5E0491418DD3B45237
+0 @I500067@ INDI
+1 _UPD 15 SEP 2026 05:37:47 GMT -0500 
+1 NAME Ann /Swaile/
+2 GIVN Ann
+2 SURN Swaile
+1 SEX F
+1 BIRT
+2 DATE 1704
+1 FAMC @F500020@
+1 SOUR @S500013@
+2 PAGE https://www.myheritage.fr/research/collection-40000/geni-world-family-tree?itemId=292775304&action=showRecord&perm_id=T_sbe6ak4c6da4j648_9v46gkak6e668a4c&nd=1
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Record Match
+2 EVEN Discovery
+3 ROLE 40000:292775304:
+1 RIN MH:I500067
+1 _UID 6AA91FFBD2D8ED640491418DD3B45237
+0 @I500068@ INDI
+1 _UPD 15 SEP 2026 05:37:48 GMT -0500 
+1 NAME William /Swaile/
+2 GIVN William
+2 SURN Swaile
+1 SEX M
+1 BIRT
+2 DATE 1707
+1 DEAT Y
+2 DATE 1707
+1 FAMC @F500020@
+1 SOUR @S500013@
+2 PAGE https://www.myheritage.fr/research/collection-40000/geni-world-family-tree?itemId=292775306&action=showRecord&perm_id=T_sbe6ak4c6da4j648_9v46gkak6e668a4c&nd=1
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Record Match
+2 EVEN Discovery
+3 ROLE 40000:292775306:
+1 RIN MH:I500068
+1 _UID 6AA91FFBF0BB1D670491418DD3B45237
+0 @I500069@ INDI
+1 _UPD 15 SEP 2026 05:44:06 GMT -0500 
+1 NAME William /Swaile/
+2 GIVN William
+2 SURN Swaile
+1 SEX M
+1 BIRT
+2 DATE 18 FEB 1709
+2 PLAC Harewood, Yorkshire, England
+1 DEAT Y
+2 DATE 11 AUG 1784
+2 PLAC Marton Cum Grafton, Yorkshire, England
+1 BURI
+2 PLAC Marton Cum Grafton, Yorkshire, England
+1 FAMS @F500021@
+1 FAMC @F500020@
+1 SOUR @S500013@
+2 PAGE https://www.myheritage.fr/research/collection-40000/geni-world-family-tree?itemId=292775302&action=showRecord&perm_id=T_sbe6ak4c6da4j648_9v46gkak6e668a4c&nd=1
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Record Match
+2 EVEN Discovery
+3 ROLE 40000:292775302:
+1 SOUR @S500013@
+2 QUAY 4
+2 DATA
+3 TEXT William Swaile&amp;lt;br&amp;gt;Sexe : Homme&amp;lt;br&amp;gt;Naissance : 1709&amp;lt;br&amp;gt;Décès : 1784&amp;lt;br&amp;gt;Père : William Swale&amp;lt;br&amp;gt;Mère : Elizabeth Swale (née Par
+4 CONC ker)&amp;lt;br&amp;gt;Frères et sœurs : Ann Swaile, William Swaile, Sarah Swale, Ann Swale, John Swale, Margrit Swale, deborah Swale, Thomas Swails
+2 EVEN Record
+3 ROLE 40000:292775302:
+1 SOUR @S500012@
+2 PAGE William SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 5000693
+1 RIN MH:I500069
+1 _UID 6AA91FFC23090D6B0491418DD3B45237
+0 @I500070@ INDI
+1 _UPD 15 SEP 2026 07:13:38 GMT -0500 
+1 NAME Sarah /Swale/
+2 GIVN Sarah
+2 SURN Swale
+1 SEX F
+1 BIRT
+2 DATE 1715
+2 PLAC Wescoe Lane End, Weeton, Dunkeswick, Harewood
+1 FAMS @F500034@
+1 FAMC @F500020@
+1 SOUR @S500013@
+2 PAGE https://www.myheritage.fr/research/collection-40000/geni-world-family-tree?itemId=292775301&action=showRecord&perm_id=T_sbe6ak4c6da4j648_9v46gkak6e668a4c&nd=1
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Record Match
+2 EVEN Discovery
+3 ROLE 40000:292775301:
+1 SOUR @S500033@
+2 PAGE Sarah Swale
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 1013898
+1 RIN MH:I500070
+1 _UID 6AA91FFC4A06CD6F0491418DD3B45237
+0 @I500071@ INDI
+1 _UPD 15 SEP 2026 05:37:48 GMT -0500 
+1 NAME Ann /Swale/
+2 GIVN Ann
+2 SURN Swale
+1 SEX F
+1 BIRT
+2 DATE 1717
+1 FAMC @F500020@
+1 SOUR @S500013@
+2 PAGE https://www.myheritage.fr/research/collection-40000/geni-world-family-tree?itemId=292775307&action=showRecord&perm_id=T_sbe6ak4c6da4j648_9v46gkak6e668a4c&nd=1
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Record Match
+2 EVEN Discovery
+3 ROLE 40000:292775307:
+1 RIN MH:I500071
+1 _UID 6AA91FFC68214D720491418DD3B45237
+0 @I500072@ INDI
+1 _UPD 15 SEP 2026 05:37:48 GMT -0500 
+1 NAME John /Swale/
+2 GIVN John
+2 SURN Swale
+1 SEX M
+1 BIRT
+2 DATE 1720
+1 FAMC @F500020@
+1 SOUR @S500013@
+2 PAGE https://www.myheritage.fr/research/collection-40000/geni-world-family-tree?itemId=292775308&action=showRecord&perm_id=T_sbe6ak4c6da4j648_9v46gkak6e668a4c&nd=1
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Record Match
+2 EVEN Discovery
+3 ROLE 40000:292775308:
+1 RIN MH:I500072
+1 _UID 6AA91FFC85D17D750491418DD3B45237
+0 @I500073@ INDI
+1 _UPD 15 SEP 2026 05:37:48 GMT -0500 
+1 NAME Margrit /Swale/
+2 GIVN Margrit
+2 SURN Swale
+1 SEX F
+1 BIRT
+2 DATE 1724
+1 FAMC @F500020@
+1 SOUR @S500013@
+2 PAGE https://www.myheritage.fr/research/collection-40000/geni-world-family-tree?itemId=292775305&action=showRecord&perm_id=T_sbe6ak4c6da4j648_9v46gkak6e668a4c&nd=1
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Record Match
+2 EVEN Discovery
+3 ROLE 40000:292775305:
+1 RIN MH:I500073
+1 _UID 6AA91FFCA694BD780491418DD3B45237
+0 @I500074@ INDI
+1 _UPD 15 SEP 2026 05:37:48 GMT -0500 
+1 NAME deborah /Swale/
+2 GIVN deborah
+2 SURN Swale
+1 SEX F
+1 BIRT
+2 DATE 1727
+1 FAMC @F500020@
+1 SOUR @S500013@
+2 PAGE https://www.myheritage.fr/research/collection-40000/geni-world-family-tree?itemId=292775303&action=showRecord&perm_id=T_sbe6ak4c6da4j648_9v46gkak6e668a4c&nd=1
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Record Match
+2 EVEN Discovery
+3 ROLE 40000:292775303:
+1 RIN MH:I500074
+1 _UID 6AA91FFCC77F0D7B0491418DD3B45237
+0 @I500075@ INDI
+1 _UPD 15 SEP 2026 05:37:49 GMT -0500 
+1 NAME Thomas /Swails/
+2 GIVN Thomas
+2 SURN Swails
+1 SEX M
+1 BIRT
+2 DATE 1712
+1 FAMC @F500020@
+1 SOUR @S500013@
+2 PAGE https://www.myheritage.fr/research/collection-40000/geni-world-family-tree?itemId=292776278&action=showRecord&perm_id=T_sbe6ak4c6da4j648_9v46gkak6e668a4c&nd=1
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Record Match
+2 EVEN Discovery
+3 ROLE 40000:292776278:
+1 RIN MH:I500075
+1 _UID 6AA91FFCE5DE0D7E0491418DD3B45237
+0 @I500076@ INDI
+1 _UPD 15 SEP 2026 05:44:06 GMT -0500 
+1 NAME Sarah /WILSON/
+2 GIVN Sarah
+2 SURN WILSON
+1 SEX F
+1 BIRT
+2 DATE 23 SEP 1706
+2 PLAC Hunsingore, Wetherby, Yorkshire, England
+1 DEAT Y
+2 DATE 6 MAY 1775
+2 PLAC Marton Cum Grafton, Yorkshire, England
+2 AGE 68
+1 BIRT
+2 DATE 1706
+2 PLAC Hunsingore, Wetherby, Yorkshire, England
+1 DEAT Y
+2 DATE 1775
+2 PLAC Yorkshire, England
+2 AGE 68-69
+1 BIRT
+2 DATE 23 SEP 1706
+2 PLAC Hunsingore, Wetherby, Yorkshire, England
+1 DEAT Y
+2 DATE 6 MAY 1775
+2 PLAC Marton Cum Grafton, Yorkshire, England
+2 AGE 68
+1 BIRT
+2 DATE 23 SEP 1706
+2 PLAC Hunsingore, Wetherby, Yorkshire, England
+1 DEAT Y
+2 DATE 6 MAY 1775
+2 PLAC Marton Cum Grafton, Yorkshire, England
+2 AGE 68
+1 FAMS @F500021@
+1 SOUR @S500012@
+2 PAGE Sarah SWALE (born WILSON)
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500076
+1 _UID 6AA92176285D5B0743453796C3B8F1FC
+0 @I500077@ INDI
+1 _UPD 15 SEP 2026 05:44:07 GMT -0500 
+1 NAME Abraham /SWALE/
+2 GIVN Abraham
+2 SURN SWALE
+1 SEX M
+1 BIRT
+2 DATE 25 MAY 1735
+2 PLAC Farnham, Yorkshire, England
+1 BAPM
+2 DATE 25 MAY 1735
+2 AGE 0
+1 CHR
+2 DATE 26 MAY 1735
+2 PLAC Marton Cum Grafton, Yorkshire, England
+2 AGE 0
+1 EVEN
+2 TYPE Marriage
+2 DATE 13 NOV 1760
+2 PLAC Farnham, Yorkshire, England
+2 AGE 25
+1 EVEN
+2 TYPE Marriage
+2 DATE 13 NOV 1760
+2 PLAC Farnham, Yorkshire, England
+2 AGE 25
+1 DEAT Y
+2 DATE 4 MAR 1820
+2 PLAC Harswell, Market Weighton, Yorkshire, England
+2 AGE 84
+1 BIRT
+2 DATE 05 1735
+2 PLAC Farnham, Yorkshire, England
+1 BIRT
+2 DATE 25 MAY 1735
+2 PLAC Knaresborough, Yorkshire, England
+1 DEAT Y
+2 DATE 3 APR 1820
+2 PLAC Harswell, Market Weighton, Yorkshire, England
+2 AGE 84
+1 DEAT Y
+2 DATE 3 APR 1820
+2 PLAC Harswell, Market Weighton, Yorkshire, England
+2 AGE 84
+1 FAMC @F500021@
+1 SOUR @S500012@
+2 PAGE Abraham SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500077
+1 _UID 6AA92176A36BBB1343453796C3B8F1FC
+0 @I500078@ INDI
+1 _UPD 15 SEP 2026 05:44:07 GMT -0500 
+1 NAME Benjamin /SWALE/
+2 GIVN Benjamin
+2 SURN SWALE
+1 SEX M
+1 BIRT
+2 DATE 9 AUG 1747
+2 PLAC Marton Cum Grafton, Yorkshire, England
+1 DEAT Y
+2 DATE 4 APR 1748
+2 PLAC West Riding, Yorkshire, England
+2 AGE 0
+1 BIRT
+2 DATE 1747
+2 PLAC Marton Cum Grafton, Yorkshire, England
+1 DEAT Y
+2 DATE 1748
+2 AGE 0-1
+1 BIRT
+2 DATE 9 AUG 1747
+2 PLAC Marton Cum Grafton, Yorkshire, England
+1 DEAT Y
+2 DATE 4 APR 1748
+2 PLAC West Riding, Yorkshire, England
+2 AGE 0
+1 FAMC @F500021@
+1 SOUR @S500012@
+2 PAGE Benjamin SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500078
+1 _UID 6AA921771AD56B1F43453796C3B8F1FC
+0 @I500079@ INDI
+1 _UPD 15 SEP 2026 05:44:07 GMT -0500 
+1 NAME Thomas /SWALE/
+2 GIVN Thomas
+2 SURN SWALE
+1 SEX M
+1 BIRT
+2 DATE 13 OCT 1745
+2 PLAC Marton Cum Grafton, Yorkshire, England
+1 DEAT Y
+2 DATE 20 MAR 1747
+2 PLAC Marton Cum Grafton, Yorkshire, England
+2 AGE 1
+1 BIRT
+2 DATE 1745
+2 PLAC Marton Cum Grafton, Yorkshire, England
+1 DEAT Y
+2 DATE 1748
+2 AGE 2-3
+1 FAMC @F500021@
+1 SOUR @S500012@
+2 PAGE Thomas SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500079
+1 _UID 6AA9217775E4EB2743453796C3B8F1FC
+0 @I500080@ INDI
+1 _UPD 15 SEP 2026 05:44:07 GMT -0500 
+1 NAME John /SWALE/
+2 GIVN John
+2 SURN SWALE
+1 SEX M
+1 BIRT
+2 DATE 26 JUL 1741
+2 PLAC Marton Cum Grafton, Yorkshire, England
+1 DEAT Y
+2 DATE 7 NOV 1824
+2 PLAC Marton Cum Grafton, Yorkshire, England
+2 AGE 83
+1 DEAT Y
+2 DATE 1824
+2 AGE 82-83
+1 BIRT
+2 DATE 1741
+2 PLAC Marton Cum Grafton, Yorkshire, England
+1 FAMC @F500021@
+1 SOUR @S500012@
+2 PAGE John SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500080
+1 _UID 6AA92177B1A02B2D43453796C3B8F1FC
+0 @I500081@ INDI
+1 _UPD 15 SEP 2026 05:44:08 GMT -0500 
+1 NAME William /SWALE/
+2 GIVN William
+2 SURN SWALE
+1 SEX M
+1 BIRT
+2 DATE 10 MAY 1737
+2 PLAC Marton Cum Grafton, Yorkshire, England
+1 DEAT Y
+2 DATE 3 JUN 1794
+2 PLAC West Riding, Yorkshire, England
+2 AGE 57
+1 DEAT Y
+2 DATE 1794
+2 PLAC Yorkshire, England
+2 AGE 56-57
+1 BIRT
+2 DATE 1737
+2 PLAC Marton Cum Grafton, Yorkshire, England
+1 CHR
+2 DATE 6 OCT 1737
+2 PLAC Marton With Grafton, York, England
+1 FAMS @F500022@
+1 FAMC @F500021@
+1 SOUR @S500012@
+2 PAGE William SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 SOUR @S500015@
+2 QUAY 4
+2 DATA
+3 TEXT Grace Middleton & Wm. Swale&amp;lt;br&amp;gt;Mariage : 22 mar 1764 - Marton With Grafton, York, England&amp;lt;br&amp;gt;Femme : Grace Middleton&amp;lt;br&amp;gt;Mari : Wm. Swale&amp;lt;br&amp;gt;Inde
+4 CONC xing Project (Batch) Nombre : M05918-1&amp;lt;br&amp;gt;Origine du système : England-ODM&amp;lt;br&amp;gt;Numéro de film : 207560
+2 EVEN Record
+3 ROLE 30043:1637004-S:
+1 SOUR @S500016@
+2 QUAY 4
+2 DATA
+3 TEXT William Swale&amp;lt;br&amp;gt;Sexe : Homme&amp;lt;br&amp;gt;Baptême : 6 oct 1737 - Marton With Grafton, York, England&amp;lt;br&amp;gt;Père : William Swale&amp;lt;br&amp;gt;Mère : Sarah&amp;lt;br&
+4 CONC amp;gt;Indexing Project (Batch) Nombre : C05918-2&amp;lt;br&amp;gt;Origine du système : England-ODM&amp;lt;br&amp;gt;Numéro de film : 207560
+2 EVEN Record
+3 ROLE 30042:40566712-:
+1 SOUR @S500017@
+2 PAGE William Swale
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 1000028
+1 RIN MH:I500081
+1 _UID 6AA92177F2850B3343453796C3B8F1FC
+0 @I500082@ INDI
+1 _UPD 15 SEP 2026 05:44:08 GMT -0500 
+1 NAME Benjamin /SWALE/
+2 GIVN Benjamin
+2 SURN SWALE
+1 SEX M
+1 BIRT
+2 DATE 1732
+2 PLAC Yorkshire, England
+1 DEAT Y
+2 DATE 1732
+2 AGE 0
+1 FAMC @F500021@
+1 SOUR @S500012@
+2 PAGE Benjamin SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500082
+1 _UID 6AA921783CBCEB3943453796C3B8F1FC
+0 @I500083@ INDI
+1 _UPD 15 SEP 2026 05:47:35 GMT -0500 
+1 NAME Grace /Middleton/
+2 GIVN Grace
+2 SURN Middleton
+1 SEX F
+1 BIRT
+2 DATE 1740
+1 DEAT Y
+1 FAMS @F500022@
+1 RIN MH:I500083
+1 _UID 6AA92247B6EF027C101E6A5DF57F39C5
+0 @I500084@ INDI
+1 _UPD 15 SEP 2026 06:03:56 GMT -0500 
+1 NAME Abraham /Swale/
+2 GIVN Abraham
+2 SURN Swale
+1 SEX M
+1 BIRT
+2 DATE 22 OCT 1783
+2 PLAC Yorkshire, England
+1 DEAT Y
+2 DATE 22 OCT 1851
+1 CENS
+2 DATE 1841
+2 PLAC Whixley, Whixley, Yorkshire, England
+1 FAMS @F500023@
+1 FAMC @F500022@
+1 SOUR @S500017@
+2 PAGE Abraham Swale
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500084
+1 _UID 6AA925A30B83676B23589510FD1EBDCA
+0 @I500085@ INDI
+1 _UPD 15 SEP 2026 06:02:47 GMT -0500 
+1 NAME Mary //
+2 GIVN Mary
+1 SEX F
+1 BIRT
+2 DATE 1785
+2 PLAC Stainley, (or Staveley), West Riding, Yorkshire, England
+1 DEAT Y
+2 DATE 6 NOV 1862
+2 PLAC Whixely, West Riding, Yorkshire, England (age 78)
+1 BURI
+2 PLAC Whixely burial
+1 RESI
+2 DATE 1851
+2 ADDR
+3 ADR1 Relation to Head of House: Wife, Whixley, Yorkshire, England
+1 RESI
+2 DATE 1861
+2 ADDR
+3 ADR1 Relation to Head of House: Mother-in-law, Whixley, Yorkshire, England
+1 CENS
+2 DATE 1841
+2 PLAC Whixley, Whixley, Yorkshire, England
+1 FAMS @F500023@
+1 SOUR @S500018@
+2 PAGE Mary Swale
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 1000114
+1 SOUR @S500019@
+2 QUAY 4
+2 DATA
+3 TEXT Mary Swale&amp;lt;br&amp;gt;Sexe : Femme&amp;lt;br&amp;gt;Naissance : Entre 1782 et 1786 - Yorkshire, England&amp;lt;br&amp;gt;Résidence : 1841 - Whixley, Whixley, Yorkshire, England&amp;lt;br&amp;gt
+4 CONC ;Âge : 55 - 59&amp;lt;br&amp;gt;Mari (implicite) : Abraham Swale&amp;lt;br&amp;gt;Enfant (implicite) : John Swale, Ann Swale&amp;lt;br&amp;gt;Recensement : 
+	Paroisse WhixleySéries HO107Page 138
+	Ca
+4 CONC nton WhixleyPièce 1289Famille 988
+	Comté YorkshireQuartier du registraire WhixleyLigne 22
+	Pays EnglandQuartier du super intendant registraire KnaresboroughImage 8
+	Date 1841Enum. District 1
+Voir le
+4 CONC s membres du ménage&amp;lt;br&amp;gt;&amp;lt;a id='household'&amp;gt;&amp;lt;/a&amp;gt;Ménage&amp;lt;br&amp;gt;Rapport avec le chef du foyer; Nom; Âge; Alternatives proposées&amp;lt;br&amp;gt;Têt
+4 CONC e (implicite); &amp;lt;a href="https://www.myheritage.fr/research/collection-10150/1841-england-wales-census?s=OYYV7AIOOMAWZGI5S7CHP4LZVPGZT7I&itemId=13918652-&groupId=4b9dd33fd41fa0fc4d24b2c853de885c
+4 CONC &action=showRecord&recordTitle=Abraham+Swale"&amp;gt;Abraham Swale&amp;lt;/a&amp;gt;; 55 - 59; &amp;lt;br&amp;gt;Femme (implicite); &amp;lt;a href="https://www.myheritage.fr/research/collection-10150/
+4 CONC 1841-england-wales-census?s=OYYV7AIOOMAWZGI5S7CHP4LZVPGZT7I&itemId=13918653-&groupId=4b9dd33fd41fa0fc4d24b2c853de885c&action=showRecord&recordTitle=Mary+Swale"&amp;gt;Mary Swale&amp;lt;/a&amp;gt;; 55 
+4 CONC - 59; &amp;lt;br&amp;gt;Fils (implicite); &amp;lt;a href="https://www.myheritage.fr/research/collection-10150/1841-england-wales-census?s=OYYV7AIOOMAWZGI5S7CHP4LZVPGZT7I&itemId=13918654-&groupId=4b9dd
+4 CONC 33fd41fa0fc4d24b2c853de885c&action=showRecord&recordTitle=John+Swale"&amp;gt;John Swale&amp;lt;/a&amp;gt;; 25 - 29; &amp;lt;br&amp;gt;Fille (implicite); &amp;lt;a href="https://www.myheritage.fr/resea
+4 CONC rch/collection-10150/1841-england-wales-census?s=OYYV7AIOOMAWZGI5S7CHP4LZVPGZT7I&itemId=13918655-&groupId=4b9dd33fd41fa0fc4d24b2c853de885c&action=showRecord&recordTitle=Ann+Swale"&amp;gt;Ann Swale&amp
+4 CONC ;lt;/a&amp;gt;; 14;
+2 EVEN Record
+3 ROLE 10150:13918653-:4b9dd33fd41fa0fc4d24b2c853de885c
+1 RIN MH:I500085
+1 _UID 6AA925C1EE2D016BDC28641E0DB58C71
+0 @I500086@ INDI
+1 _UPD 15 SEP 2026 06:02:48 GMT -0500 
+1 NAME Thomas /Swale/
+2 GIVN Thomas
+2 SURN Swale
+1 SEX M
+1 RESI
+2 DATE 1820
+2 AGE 0
+2 ADDR
+3 ADR1 Whixley, where he was born
+1 BIRT
+2 DATE 29 MAR 1820
+2 PLAC Whixley, Yorkshire, England
+1 BAPM
+2 DATE 17 APR 1822
+2 PLAC Whixley, Yorkshire, England
+2 AGE 2
+1 RESI
+2 DATE 1846
+2 AGE 25-26
+2 ADDR
+3 ADR1 Onodago County, NY
+1 IMMI
+2 DATE 7 MAR 1846
+2 PLAC from Whixley, Yorkshire, England; arrived New York harbor this date on ship 'Roscius'
+2 AGE 25
+1 RESI
+2 DATE ABT 1847
+2 AGE About 26-27
+2 ADDR
+3 ADR1 Eagle Twp, Waukesha County, WI
+1 RESI
+2 DATE 1847
+2 AGE 26-27
+2 ADDR
+3 ADR1 Waukesha County, WI
+1 NATU
+2 DATE 29 JUN 1847
+2 PLAC (Intention filed this date Milwaukee Co., Territory of Wis)--stating he was born in England on  or about 1823 & emigrated to the US, landing at the port of NY in March 1846) Final citizenship papers were not filed in Waukesha Co.--prob. in Fayette Co, IA
+2 AGE 27
+1 NATU
+2 DATE 29 JUN 1847
+2 PLAC (Intention filed this date Milwaukee Co., Territory of Wis)--stating he was born in England on  or about 1823 & emigrated to the US, landing at the port of NY in March 1846) Final citizenship papers w ere not filed in Waukesha Co.--prob. in Fayette Co, IA
+2 AGE 27
+1 EVEN #8707 Document issued for cash sale: #1-Aliquot Parts NESE; Base Line: 4th PM -1831 Minnesota
+2 TYPE WisconsinLandRecords
+2 DATE 1 SEP 1848
+2 PLAC Wisconsin; Twp 17N, Range 22E, Sec. 25 (40 acres) Green Bay Land Office. Stat Ref: 3Stat. 566
+2 AGE 28
+1 CENS
+2 DATE 29 AUG 1850
+2 PLAC Eagle (village), Waukesha Co., WI lists Thomas and Elizabeth (no ch.)
+2 AGE 30
+1 RESI
+2 DATE 1853
+2 AGE 32-33
+2 ADDR
+3 ADR1 Windsor Twp, Fayette Co, . IA
+1 CENS
+2 DATE 1856
+2 PLAC Windsor Twp, Fayette Co, . IA
+2 AGE 35-36
+1 CENS
+2 DATE 1860
+2 PLAC Windsor Twp, Fayette Co., IA reflects Thomas with a valuation of $100 in land and $600 in personal property
+2 AGE 39-40
+1 CENS
+2 DATE 1870
+2 PLAC Windsor Twp, Fay. Co, IA--lists ch: Geo, M.J., Hanse, Emeline, Frank, T.W., Herbert, Arthur and Cora
+2 AGE 49-50
+1 CENS
+2 DATE 1870
+2 PLAC Windsor Twp, Fayette Co., IA reflects Thomas with a valuation of $6, 240 in land and $2, 105  in personal property
+2 AGE 49-50
+1 CENS
+2 DATE 1880
+2 PLAC Windsor Twp, Fayette Co, IA -lists asa living with Thomas and Eliz., Emmeline (teacher); Frank F., William, Herbert and Clarence M.
+2 AGE 59-60
+1 DEAT Y
+2 DATE 7 MAR 1882
+2 PLAC Windsor  Twp, Fayette County, Iowa
+2 AGE 61
+1 RESI
+2 ADDR
+3 ADR1 Onandoga Co, NY
+1 BURI
+2 PLAC first at S.  Windsor Twp, cemetery--body moved to cemetery with continous care of grounds
+1 BURI
+2 PLAC final burial at the West Union  Cemetery, in  West Union, Iowa
+1 MEDI died on his farm, where he'd lived for 28 years.
+1 BURI
+2 PLAC final burial at the West Union  Cemetery, in  West Union, Iowa
+1 BURI
+2 PLAC first at S.  Windsor Twp, cemetery--body moved to cemtery with continous care of grounds
+1 BURI
+2 PLAC final burial at the West Union  Cemetery, in  West Union, Iowa
+1 RESI
+2 ADDR
+3 ADR1 Illinois, Indiana, Wisconsin, Iowa
+1 FAMC @F500023@
+1 SOUR @S500018@
+2 PAGE Thomas Swale
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 NOTE <p>Thomas was born just prior to the Industrial Revolution in Yorkshire, England.  His father was 38 when Tom was born and by the time Tom reached adulthood, the Industrial Revolution had phased out m
+2 CONC any jobs--the Industrial Revolution actually began in Yorkshire.  Abraham was a laborer from Whixley who may also have farmed, though there is no record showing any actual land rental or ownership.  I
+2 CONC n the early 1800's the nobility already owned most of the land in England.  Abraham was a poor man (the last census lists him as a 'pauper').  By 1840 when Tom reached his majority, his older brother,
+2 CONC  George, had already joined the British army (and served continuously in India).  Their oldest brother, William, appears to have gotten married and had at least one son.  William left Yorkshire and we
+2 CONC nt to America, perhaps around 1844.  He returned* and when he left Yorkshire again, bound for  America, his younger brother, Tom, was with him.  Found on the passenger ship list 'Roscius' coming into 
+2 CONC New York Harbor March 7, 1846 from England was:  Thomas Swale, 22, farmer, destination New York and William Swale, 36, destination New York.  The ship 'Roscius' left Liverpool, England; master was  A.
+2 CONC  Eldridge. McIntyre family were also passengers on this ship (see photocopy of passenger ship list).  Mary, Tom and William's sister, later came to America.  William and Thomas spent some time in Onan
+2 CONC daga Co, NY after their arrival, although no record can be found of them there; apparently they did not remain there long.  Tom went from NY to Waukesha Co, WI where one account says he was employed i
+2 CONC n ditching for awhile.  The 1859 Plat map of Eagle Twp, Waukesha Co., reflects Thomas and William 'Swail' both owning 800 acres of land.  Living next door to William was Jacob A. Cumming--as yet Jacob
+2 CONC 's line hasn't been linked to ours, though this compiler has many documents about this Jacob and his brother, who were from Vermont.</p><p><p>	At the time of Thomas' marriage to  Eliz. Cumming, Thomas
+2 CONC  lived  in Eagle Twp.  Their marriage can be found in Waukesha Co, WI docket Vol 1, pg 114;  theirs was a civil ceremony performed by John Wilson, J.P. of Mukwonago.  Their certificate was signed by J
+2 CONC ohn Wilson, and registered Feb 9, 1850. Gladys (Swale) Whitcher, Thomas' grandaughter, stated that the reason Tom left WI to settle in Fayette County, IA was "because the McIntire's came to Fayette Co
+2 CONC unty."</p><p><p>	Ten years after their arrival in the US, Thomas and William became naturalized, Oct 27, 1856 in Fayette Co, IA (D.C. Record No. A. pg 55)  Witness for both was Smith Van Buskirk.</p><
+2 CONC p><p>	This compiler found reference to William Swale's obtaining this land through a Mexican land warrant (the brothers arrived in the US at the onset of the Mexican War).  The only Mexican War soldie
+2 CONC r found for a William Swale, entered the war via Kentucky, and may be the same William.  It appears that  Thomas bought some of this land from William.  The land  in Windsor Twp,  Fayette Co, IA was a
+2 CONC  tract of raw land when he arrived; he cleared the land for a homestead.</p><p><p>	Fayette County History, Chapter XXXVII: "Though this (Windsor) township was not formally organized until 1854, entrie
+2 CONC s of land were made there about as early as in any of the northern townships.  .......the development of the western and southern portions was tardy, owing to the prevalence of wet land and distance t
+2 CONC o timber.  The territory was mostly rolling prairie land, with some level tracts of considerable extent, and many granite boulders of large dimensions.  Some of the early settlers lost their lives by 
+2 CONC being crushed in an effort to bury these obstructions below reach of the plow.......Much slougy land in this township (as in others) was subdued by the cultivation of flax, which for a number of years
+2 CONC  was employed for this purpose, the seed being marketable at good prices.  No effort was ever made, in this locality, to utilize the fiber, except as roofing for sheds, for which purpose it is said to
+2 CONC  have excelled prairie grass.....With but few exceptions, the first settlers in this township located in the northern part, being thus near the Auburn timber, and at the sme time on the most rolling l
+2 CONC and.  For the same reason the eastern part was the next choice, and the settlement of the southern and western sections was delayed until the last....Brinson W. Slocum laid out the 'town of Windsor' o
+2 CONC n section 9, and had the plat recorded in 1856, but the hopes of the founders were never realized....For a great many years after the settlement began, West Union and Auburn were the only trading poal
+2 CONC ces for a large area of the county, including....Windsor township.....A trip to the market town, to mill, or to the timber, meant for most of them a long and tedious day's work; and though the road wa
+2 CONC s a comparatively level one, it was fraught with dangers, both in summer and winter.  In the former, by reason of many impassable sloughs which were a menace to public travel, especially with loaded t
+2 CONC eams; and in winter, the land being largely unfenced, there was danger of being driven out of the course by blinding snow storms, since the gravel seldom flollowed any regular track...But these pionee
+2 CONC r hardships and dangers have been largely superseded by the better conditions which have been ushered in by the wheels of progress.....the formerly wet land has dried out under cultivation."  Two rail
+2 CONC roads were built, which cross each other half a mile south of the Windsor township line.  They contributed to the establishment of two trading places at a close proximity to township residents, one of
+2 CONC  which was Hawkeye and the other, Donnan, at the junction of the Davenport and St. Paul and the Decorah branch of the Chicago, Rock island, and pacific.</p><p><p>	It was to this raw and untamed countr
+2 CONC y that in about 1852 (per land record) Thomas Swale came with his family and with his father-in-law, Hance Cumming and Hance's family.  The Fayette County, Iowa 1879 atlas lists Thomas Swale as coming
+2 CONC  to Iowa from Winsonsin in 1854, listing him as a farmer in Windsor Twp.  The passenger ship list alluded to above, also shows the McIntyre family who also settled in Waukesha County, WI.  Gladys (Swa
+2 CONC le) Whitcher, granddaughter of Thomas, once remarked that the Swale's had come to Fayette County, WI with the McIntyre's, with whom they were apparently close friends, or perhaps  distant relatives.</
+2 CONC p><p><p>	One will wonder, 'why' did Thomas Swale and Hance Cumming leave Waukesha County, WI to settle in Windsor Twp, Fayette Co, Iowa?  Fayette County was less settled than Waukesha County, WI in 18
+2 CONC 52, however land prices may have been enticing in Fayette County, Iowa.  Perhaps Thomas' granddaughter, Gladys (Swale) Whitcher was correct that they came because of the McIntyres who also settled in 
+2 CONC Windsor County.  Thomas and Hance Cumming neighbored one another in Windsor Twp (see platt).  Hance built his stone house in 1861, as the 2nd story window cement 'casing' attests to this with such an 
+2 CONC inscription.  It appears that he also built, or helped to build the Tom Swale home a bit north and just west, on the hill (where Florian Franzen later lived).  It was said of Thomas Swale in History o
+2 CONC f Cerro Gordo County, Iowa, V. 2, 1910, "he took up a tract of raw land and cleared a homestead. He was thrifty and economical and at one time had title to 800 acres of land in Fayette Co.  He was an 
+2 CONC excellent worker, continuing active as a farmer til his death in 1884 at the age of 63.  He married Elizabeth Cummings who was born in Canada.  She died in 1909 at age 86, dying in Fayette County, Iow
+2 CONC a."</p><p><p>	Tom's farm in Windsor township was 'up on the hill."    A granddaughter stated that Tom and Elizabeth had "many babies" born there, many who died in infancy and were buried under the pin
+2 CONC e trees at their farm and aren't recorded in county birth records.</p><p><p>	On June 9, 1865,  Thomas bought the 'forty' NE quarter of the SE quarter, for $10 per acre, according to his son, George.  
+2 CONC When Tom and Elizabeth's children were grown, some of the children wanted land and paid Tom $25 an acre for some of his land, while those not wishing to farm in Windsor  Twp, opted to go to college in
+2 CONC stead, receiving their share in the form of tuition.  Those who went to Upper Iowa College walked back and forth to college in  Fayette, about15 miles from their home.  Sons Frank, Hance and Clarence 
+2 CONC didn't want to farm in Windsor Twp.  Some felt that  Art had thrown his education at Upper Iowa away, as he hadn't quite passed the bar when he opted to turn his back on a legal profession, to farm, s
+2 CONC tating that he couldn't stand being cooped up indoors as a lawyer.  When he bought the land, later  the Otto Schuchman farm and now the Clarence Schuchmann farm, of about 163 acres, he did some tradin
+2 CONC g of land with his sister, Emma Brockway at the corner so that Art could have that corner.  .</p><p><p>	Obituary of Thomas Swale states:</p></p><p><p>	Thomas Swale was born march 23, 1820 in Mixley,Yo
+2 CONC rkshire,  England (sic).  In 1844 he came to America, to Onondago County, N.Y.; in 1845 he came to Waukesha Co.,  Wisc., and in 1853 came to his present farm.  He was reared by pious christian parents
+2 CONC , and in early manhood became connected with the Methodist Church.  Later in his life he became a member of the U.B. church, with which he was connected at the time of his death. He was the youngest, 
+2 CONC but one, of eight children, of which five are living.  Deceased has a brother,  Wm. and a sister, Mary Carter, living in Fayette County.  A wife and nine children live to mourn his loss.  He was a kin
+2 CONC d and loving husband and father and taught by example as well as by precept, never parting from the path of duty.  (This is followed by a poem which, I believe, was written by his son, George.  This o
+2 CONC bituary contains at least one error, (i.e. this compiler found that this family was from  Whixley, not Mixley, Yorkshire.)</p><p><p>	Notice of Thomas Swale's death appeared in the March 10, 1882 and r
+2 CONC eads:  Thomas Swale dead.  At 9 o'clock Tuesday evening, Thos. Swale died at his home in Windsor township, of lung fever, after an illness of less than two weeks.  Mr. Swale fitly exemplified the poet
+2 CONC 's line "An honest man's the noblest work of God."  And we say this from an intimate acquantance, extending over a period of more than sixteen years, as well as from the testimony of his neighbors, wh
+2 CONC ose unianimous verdict is that he was one of the kindest and truest of men.  He was a public-spirited citizen, earnest and energetic in all matters pertaining to the general good, and his death is a l
+2 CONC oss not only to his own family and township, but to  Fayette county as well.  Mr.  Swale was born in England, March 23, 1823.  At the age of 21, he came to America, and settled on the farm where he di
+2 CONC ed, in 1854.</p><p><p>	Thomas died on the farm in Windsor Twp, where he'd lived for 28 years. Johnny Graham of West Union came into the possession of the diaries faithfully kept by James Graham, his g
+2 CONC randfather, and a contemporary and neighbor of Thomas Swale.  James' diary states that he was with Thomas Swale the night before  Thomas died, 'waiting up' with his old friend, and neighbor, as was th
+2 CONC e custom of the times. Thomas was first buried at the South Windsor Cemetery, along Highway 18, about 1 1/2 miles west and 1 mile north of Thomas' home.  Elizabeth later had his body moved, fearing th
+2 CONC e grave would not receive continous care in the old cemetery.  During the removal of his body, the burial party noticed red flannel shirt he'd been  buried in, which looked as new as the day Thomas ha
+2 CONC d been buried in it.</p><p><p>	Five of Thomas' children became teachers.</p></p><p><p></p></p><p><p>* William Swale's s probate in Fayette County, Iowa, lists Alfred Swale, a boy living in Yorkshire. 
+2 CONC  There is a death record in New York of a Swale woman who died about 1845.  This compiler believes William had married in England and had this son, that William may gave been taking his family to Amer
+2 CONC ica and got as far as New York, where his wife may have died.  This is conjecture, but it would explain why he'd have returned to England to leave the boy, who later lived with Abraham and Mary and is
+2 CONC  listed in the census as grandson.</p><p><p></p></p><p><p>	8-1-1987  Francis  Graham, of the Fayette County Genealogy Society, advised  that Thomas Swale was the trustee of the Auburn U. B. Church (in
+2 CONC corporated in 1877);  this church was moved from Eldora to Auburn.</p><p><p></p></p><p><p>	A John Swale, born in Yorkshire, England, settled  in Fayette County, Iowa on the land owned by Geo. Barker, 
+2 CONC being separated only by the county line between Chickasaw and Bremer County.  He died in Jan of 1890--nothing further is known of him or whether he was any relation to  Thomas Swale.</p><p><p></p></p>
+2 CONC <p><p>Thomas Swale's U.S. Naturalization Records Index (1791-1992)  in National Archives and Records Admin., state he had resided in IL, IND., WIS., and IA</p><p><p></p></p><p><p>I have a peronal note
+2 CONC  that says Thomas Swale came to Waukesha Co., WI in 1845, that Eliz. Cumming came to Waukesha county, WI, with her parents in 1847.  However, I believe Jane, Elizabeth's mother, died in Waukesha Col, 
+2 CONC WI in 1846.</p><p><p></p></p><p>James Graham wrote an entry in his diary in 1874, that he had helped Tom Swale with field work (thrashing).  James was was a neighbor and friend.
+1 RIN MH:I500086
+1 _UID 6AA925D801ED5B48BE7239F2C28F3941
+0 @I500087@ INDI
+1 _UPD 15 SEP 2026 06:02:48 GMT -0500 
+1 NAME Jane /Swale/
+2 GIVN Jane
+2 SURN Swale
+1 SEX F
+1 BIRT
+2 DATE 28 APR 1807
+2 PLAC Whixley, Yorkshire, England
+1 DEAT Y
+2 DATE AFT 1891
+2 PLAC Otley, Yorkshire, England (possibly)
+2 AGE About 83-84
+1 FAMC @F500023@
+1 SOUR @S500018@
+2 PAGE Jane Kettlewelle (born Swale)
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500087
+1 _UID 6AA925D8C6D84B66BE7239F2C28F3941
+0 @I500088@ INDI
+1 _UPD 15 SEP 2026 06:02:49 GMT -0500 
+1 NAME George /Swale/
+2 GIVN George
+2 SURN Swale
+1 SEX M
+1 BIRT
+2 DATE 4 NOV 1816
+2 PLAC (bap date) Whixley, Yorkshire, England
+1 CENS
+2 DATE 1881
+2 PLAC Piper Lane, Otley village, district of Otley, West Riding, Yorks.  Living in  household with Geo. & Sarah, Ellen Craven, age 60, b. Cowling Head, Yorsk and Eliz. Cowling, age 14, b. Pateley Bridge, Yorks
+2 AGE 64-65
+1 CENS
+2 DATE 1881
+2 PLAC Piper Lane, Otley village, district of Otley, West Riding, Yorks.  Living in  household with Geo. & Sarah, Ellen Craven, age 60, b. Cowling Head, Yorsk and Eliz. Cowling, age 14, b. Pateley Bridge, Yor ks
+2 AGE 64-65
+1 DEAT Y
+2 DATE AFT 1881
+2 PLAC Of Piper Lane, Otley, Yorkshire, England in 1881
+2 AGE About 64-65
+1 BURI
+2 PLAC (prob. Otley, Yorkshire, England)
+1 EVEN Chelsea Pensioner - served continuously in the army in India
+2 TYPE Military Service
+1 EVEN
+2 TYPE Military Service
+2 PLAC Chelsea Pensioner - served continuously in the army in India
+1 FAMC @F500023@
+1 SOUR @S500018@
+2 PAGE George Swale
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 NOTE <p>George served continuously in India with the British  Army for 20 years, then returned to England and was a  painter.  The 1881 census shows him living at Otley, Yorkshire and reflects that he was 
+2 CONC a  Chelsea Pensioner and grocer.  The same census lists Ellen Craven, age 60, 'visitor.'</p><p>	George was not found living at Oxley in the 1871 census of Britain.</p>
+1 RIN MH:I500088
+1 _UID 6AA925D900F14B6ABE7239F2C28F3941
+0 @I500089@ INDI
+1 _UPD 15 SEP 2026 06:02:49 GMT -0500 
+1 NAME William /Swale/
+2 GIVN William
+2 SURN Swale
+1 SEX M
+1 BIRT
+2 DATE 15 AUG 1809
+2 PLAC Whixley, North Yorkshire, England
+1 RESI
+2 DATE BET 1832 AND 1842
+2 ADDR
+3 ADR1 at Bradford, Yorkshire, England-this is unconfirmed but son, Alfred was born at Bradford, as were 2 other Swale children that age (Isabella and Joselph)
+1 EVEN
+2 TYPE AJosephSwale,born
+2 DATE ABT 1839
+2 PLAC In 1851 census of Great Ouseburn.  Joseph born at Bradford and living with Mary Swales, age 80 and born in Alne.
+2 AGE About 29-30
+1 EVEN
+2 TYPE Marriagefound
+2 DATE ABT 1840
+2 AGE About 30-31
+1 EVEN
+2 TYPE Bradford,WR,Yorks
+2 DATE ABT 1840
+2 PLAC Lists marrige of William Swales to Isabella Hayes; alt date 9-29-1832 at Knaresborough, WR for same.-(is this  William's 1st wife?)
+2 AGE About 30-31
+1 EVEN
+2 TYPE Passengershiplist
+2 DATE 7 MAR 1846
+2 PLAC Ship 'Roscius'  into NY harbor from Liverpool, England, William and Thomas Swale, listed as farmers, with a NY destination.  Also aboard Wm. McIntire, 25, and family of Mary, 23, Cath, 4, Michael 2 and John 1, all with NY destination
+2 AGE 36
+1 EVEN
+2 TYPE Passengershiplist
+2 DATE 7 MAR 1846
+2 PLAC Ship 'Roscius'  into NY harbor from Liverpool, England, William and Thomas Swale, listed as farmers, with a NY destination.  Also aboard Wm. McIntire, 25, and family of Mary, 23, Cath, 4, Michael 2 an d John 1, all with NY destination
+2 AGE 36
+1 EVEN Green Bay Land Office, Doc. 8707, 80 acres; Stat. Ref. 3Stat. 566, cash sale; #1; Aliqot Parts W1/2SW;4th PM-1831 Minnesota
+2 TYPE WisconsinLandRecords
+2 DATE 1 SEP 1848
+2 PLAC Wisconsin; Twp 17N; Range 22E, Sec. 25
+2 AGE 39
+1 RESI
+2 DATE 1850
+2 AGE 40-41
+2 ADDR
+3 ADR1 Eagle, Waukesha, Wisconsin, USA
+1 CENS
+2 DATE 29 AUG 1850
+2 PLAC William living in Eagle (village), Waukesha Co, WI; lists wife Rebecca, age 38 and daughter, Charlotte, age 2.
+2 AGE 41
+1 RESI
+2 DATE BET 1853 AND 1875
+2 ADDR
+3 ADR1 Auburn Twp, Fayette County, Iowa
+1 CENS
+2 DATE 1854
+2 PLAC Auburn Twp, Fayette Co., IA: 2M and 2F
+2 AGE 44-45
+1 EVEN
+2 TYPE Census(state)
+2 DATE 1854
+2 PLAC Shows William Swale living in Auburn Twp, Fayette County, Iowa:  2M and 2 F
+2 AGE 44-45
+1 EVEN Filed in  Milwauke Co, WI, stating he was b. England on
+2 TYPE Applicationofcitizenshi
+2 DATE 24 OCT 1868
+2 PLAC about 11825 & emigrated to US, landing in port of NY in April 1852 (obviously errors in the application)
+2 AGE 59
+1 EVEN Filed in  Milwauke Co, WI, stating he was b. England on
+2 TYPE Applicationofcitizenshi
+2 DATE 24 OCT 1868
+2 PLAC about 11825 & emigrated to US, landing in port of NY in April 1852 (obviously errors in the aplication)
+2 AGE 59
+1 EVEN
+2 TYPE Move
+2 DATE 1875
+2 PLAC Waucoma, Eden Twp, Fayette County, Iowa & lived there til he died
+2 AGE 65-66
+1 DEAT Y
+2 DATE 10 OCT 1895
+2 PLAC d Aug. 29, 1889
+2 AGE 86
+1 EVEN
+2 TYPE FinalNaturalization
+2 PLAC Papers state he was about 46 YOA & came to port of NY in April of 1852 & had lived in US past 5 yrs ( in Wisconsin for past year.  Attested to by Wm. H. Ellsworth & Wm Smith, who'd kn. Wm on 6-20-1871.
+1 EVEN
+2 TYPE FinalNaturalization
+2 PLAC Papers filed in MIlwaukee Co, WI
+1 BURI
+2 PLAC Eden Cemetery, outside of the old town of Eden, IA
+1 EVEN
+2 TYPE FinalNaturalization
+2 PLAC Papers filed in MIlwaukee Co, WI
+1 EVEN
+2 TYPE FinalNaturalization
+2 PLAC Papers state he was about 46 YOA & came to port of NY in April of 1852 & had lived in US past 5 yrs ( in Wisconsin for past year.  Attested to by Wm. H. Ellsworth & Wm Smith, who'd kn. Wm on 6-20-1871 .
+1 FAMC @F500023@
+1 SOUR @S500018@
+2 PAGE William Swale
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 NOTE <p>William left England in 1842 and went to the US; he returned and went again to the US abt 1844 with Thomas.  I believe that Wm was married twice, first in England.  I believe he had one or two sons
+2 CONC .  I found the death of an Eleanor Swale in NY in 1844 which may have been his wife.  I believe he returned to England with his children and left him/them in England (Alfred lived at  Bradford when Wm
+2 CONC  died in 1895).   Family lore tells that he and Thomas stopped at Onondaga Co, NY, before going to  WI.  Wm went to Dane/Columbia counties, WI, then to Auburn Twp,  Fayette Co, IA.</p><p><p>	I found e
+2 CONC vidence that William had a land warrant in Fayette County from Mexican War service.  The only record found in the Mexican War National Archives (Index filml #223,771) was for a William A. Swailes of C
+2 CONC o, E, 4th Kentucky Infantry (Cop'l) - #1,205,355.  I don't think this is the same individual.</p><p><p>	William farmed in Section 9, Eden Twp, Fayette County, Iowa, witha Waucoma P.O.   the Hisstory o
+2 CONC f  Fayette County, IA, of 1878, mentions that in 1868, William  Swale served as a Petit Juror.</p><p><p>	Wm's will was probated Nov. 2, 1895.  His will leaves a bequest to Alfred, in Bradford, Yorks, 
+2 CONC England. Alfred apparently lived with his grandparents, Abraham and Mary as he is listed on a census as 'grandson.'  Wm and his American son, Willliam Abram (this son died at age 19) are buried at the
+2 CONC  Eden cemetery, Fayette County, IA.</p><p><p>	There was a Swale family living in Bradford, Yorkshire, England.  Family group sheet found in the Archive Record post binders at the FHL in Salt Lake City
+2 CONC , and submitted by Mary Ann Tidswell of 963 Thornton Rd, Fairweather Green, Bradford, Yorks, Eng, lists a Wm Swales born Aug 11, 1831 at Bradford, son of John and Ann (Whitely) Swales.  This Wm md Oct
+2 CONC  26, 1852 Rebecca Silson, dau/Thomas and Martha (nee Wright or Hudson) Silson.  Children of Wm and Rebecca all born at Bradford from 1857 to 1874.  I don't know if this Wm is related to our Abraham li
+2 CONC ne.</p><p><p>	Thumbnail biography of Wiliam from the Fayette County history of 1878, pg 633, states:</p><p><p>"Wiliam Swale, farmer,,  Sec. 9, P.O.Waucoma; born in Yorkshire,  Eng, Aug. 15, 1809; came
+2 CONC  to this country in 1842, and lived in Onondaga Co, NY, until 1846, when he again crossed the sea and returned the same year, residing in Waukesha, Dane and Coumbia Cos., WI til 1852, when he came to 
+2 CONC this county and purchased from the Government an estate near West Union, and settled with his family in 1853, and was one of the early pioneers of this town and county; settled on his present estate i
+2 CONC n 1875; has a residence and three lots, and thiry acres adjoining.  Was School Director in Auburn Twp, and is known throughout the county.</p><p><p></p></p><p><p>	The 1841 census of Bradford,Yorks Co,
+2 CONC  England lists Swales at George St, Vicar Lane, Bridge St, Cross St., Broadstones, Well St., Market St, Charlest St., Hallings.</p><p><p>	In his will, dated Aug. 29,  witnessed by Margaret and Simeon 
+2 CONC Gifford, William Swale lists as heirs: Rebecca Swale, Mary R. Thompson and Alfred Swale in Oldham, England.  Referring to Alfred, he states, "...to my son, Alfred Swale, now residing at 1 & 3 Manchest
+2 CONC er St., Oldham, England....."</p><p><p>	The probate of William's widow, Rebecca (Gifford) was dated May 3, 1902 and pertained to lots 7, 8, and 9 in Block 2, Waucoma, Iowa.  Probate reads partially ".
+2 CONC ...upon the order of Charles Thompason and Flora (Thompson) Belisle, legatees wtih exemption of $100 bequethed to I. W. Swale and $50 to Alfred Swale, living in England..."    No location is given for
+2 CONC  I. W. Swale.    There was some difficulty in  locating Alfred Swale in England, according to notes in the probate docket, however, when it was finally completed a note indicated that the money had be
+2 CONC en delivered to Alfred.  There should be some administrative papers in the actual probate box which reflect this and possibly give an English address.</p><p><p></p></p><p><p>  	New York passenger ship
+2 CONC  list 1820-1846 - microfilm #261, roll 93:</p></p><p><p>1.	William Swails-from Gr. Britain to U.S. arrived April 6,  1846 (or 1842, hard to read last numeral), on ship 'Sylvanus Jenkins'.    Age 37, a
+2 CONC ge looks like 35, but the '3' hard to read and may be another number</p><p><p>2.	William Swailes, age 60, with family consisting of Elizabeth, Elizabeth and Mary Ann, arrived in NY July 1, 1842 on the
+2 CONC  ship 'Carroll of Carrollton'</p><p><p>3.	William Swail, age 34, farmer, arrived April 14, 1843 (last numeral '3' hard to read and may be a '5') on ship 'South America'</p><p><p></p></p><p><p>1851 cen
+2 CONC sus of Yorkshire shows 12-yr old Joseph Swales, living with Mary Swales, age 80  at Great Ouseburn.  This Joseph was born about 1839 at Bradford; this Mary born at Alne.  Could this be another son of 
+2 CONC William?  Also curious, Anne Watson reports that her ancestor, Bella Swale married into Foster family and living close to Whixley is 12-year old Isabella Foster living with 64-yr. old Richard Foster--
+2 CONC this Isabella was also born in Bradford.  The IGI  lists  a marriage of Willliam Swales to Isabella Hayes on Sep 29, 1832 at Knaresborough;  IGI also lists this marriage at Bradford.  All may be coinc
+2 CONC idence, or perhaps William did marry Isabella Hayes, have children Joseph, Isabella and Alfred, all of whom lived with various grandparents when William went to the US (I am assuming his wife died and
+2 CONC  that this is why he returned to the US after he'd gone over, to bring his child(ren) back to relatives).  If William's mother, Mary, was also a Swale, the above Mary might be from a Swale/Foster fami
+2 CONC ly, which would explain why the elderly Mary Swale might have a grandson (or gr. grandson) living with her.  I once thought  William's 1st wife might be an 'Eleanor' as I'd found a death of an Eleanor
+2 CONC  Swale in NY about the time William went there.  The IGI reflects a John Swale who md Ann Whiteley May 30, 1830 at Bradford, Yorkshire, England.</p><p><p></p></p><p>	A land record found for a William 
+2 CONC  Swale  at Ashland Land Office, Doc. #13813, 80 acres, issued Sep. 1, 1852, cash sale, Stat Ref: 3 Stat. 566; #1 Aliquot Parts W1/NE; 4th PM-1831 Minnesota/Wisconsin; Twp 11N; Range 8E, Sec. 8 --I ten
+2 CONC d to feel this is another William Swale.  Our William moved from Waukesha Co., WI to Fayette Co., IA in this year.  However, it may be the same man.
+1 RIN MH:I500089
+1 _UID 6AA925D94B98CB74BE7239F2C28F3941
+0 @I500090@ INDI
+1 _UPD 15 SEP 2026 06:02:50 GMT -0500 
+1 NAME Hannah /Swale/
+2 GIVN Hannah
+2 SURN Swale
+1 SEX F
+1 BIRT
+2 DATE 12 DEC 1811
+2 PLAC Whixley, Yorkshire, England
+1 DEAT Y
+2 DATE AFT 1861
+2 PLAC Otley, Yorkshire, England (possibly-res)
+2 AGE About 49-50
+1 EVEN
+2 TYPE Hannahwasilliterate
+2 DATE 4 NOV 1862
+2 PLAC when she signed as witness to her mother's death at Whixley
+2 AGE 50
+1 DEAT Y
+2 DATE AFT 4 NOV 1862
+2 PLAC Prob. Yorkshire, England
+2 AGE About 50
+1 EVEN
+2 TYPE Invalid
+2 PLAC With reheumatism for 12--was helpless
+1 FAMC @F500023@
+1 SOUR @S500018@
+2 PAGE Hannah Grayson (born Swale)
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 NOTE Hannah was a helpless invalid  from  rheumatismno marriage found for her.
+1 RIN MH:I500090
+1 _UID 6AA925D9E40B3B8DBE7239F2C28F3941
+0 @I500091@ INDI
+1 _UPD 15 SEP 2026 06:02:50 GMT -0500 
+1 NAME John /Swale/
+2 GIVN John
+2 SURN Swale
+1 SEX M
+1 BIRT
+2 DATE 6 JUN 1814
+2 PLAC (bap. date) Whixley, West Riding, Yorkshire, England
+1 RESI
+2 DATE 1841
+2 AGE 26-27
+2 ADDR
+3 ADR1 Whixley, living with parents, Abraham and Mary and sister, Ann--John's age given here as 25 in census
+1 CENS
+2 DATE 1851
+2 PLAC Little Ouseburn, lists John, 36 and Jane, 30
+2 AGE 36-37
+1 DEAT Y
+2 DATE 16 FEB 1880
+2 AGE About 36-37
+1 DEAT Y
+2 DATE 16 FEB 1880
+2 PLAC (res at Little Ouseburn in  1851)
+2 AGE 65
+1 BURI
+2 PLAC Little Ouseburn, West Riding, Yorkshire, England
+1 BURI
+2 PLAC (res Little Ouseburn in 1851)
+1 CENS
+2 DATE 1841
+2 PLAC Whixley, Whixley, Yorkshire, England
+1 FAMS @F500024@
+1 FAMC @F500023@
+1 SOUR @S500018@
+2 PAGE John Swale
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 SOUR @S500020@
+2 PAGE John SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 1500002
+1 NOTE The 1851 census shows John living at Little Ouseburn, Yorkshire (states that he was born at Whixley).
+1 RIN MH:I500091
+1 _UID 6AA925DA33E0BB95BE7239F2C28F3941
+0 @I500092@ INDI
+1 _UPD 15 SEP 2026 06:02:50 GMT -0500 
+1 NAME Mary /Swale/
+2 GIVN Mary
+2 SURN Swale
+1 SEX F
+1 BIRT
+2 DATE 5 JUN 1819
+2 PLAC Yorkshire, England
+1 DEAT Y
+2 DATE 12 JUL 1885
+2 PLAC Prob. Fayette County, IA
+2 AGE 66
+1 BURI
+2 PLAC Mount Cavalary, Catholic cemetery, on Hwy 56, 3 mi. east of West Union, Fayette Co., IA in Union  twp.
+1 EVEN
+2 TYPE Hadbeenaninvalid
+2 PLAC For some years, at time of her death
+1 RELI To Catholicism--buried in Catholic Cemetery SE of West Union, Iowa
+1 BURI
+2 PLAC Mount Cavalary, Catholic cemetery, on Hwy 56, 3 mi. easat of West Union, Fayette Co., IA in Union  twp.
+1 RELI 2 PLAC To Catholicism--buried in Catholic Cemetery SE of West Union, Iowa
+1 FAMC @F500023@
+1 SOUR @S500018@
+2 PAGE Mary Carter (born Swale)
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 NOTE Mary apparently became a Catholic.  she's buried at the Catholic cemetery locaated 3 mles west of West Union, on Hwy 56.  Her burial stone gives her maiden name as 'Swail.'  Her tombstone also gives h
+2 CONC er birth year as 1818, though her baptism records in Yorkshire date the baptism as Juen 5, 1819.
+1 RIN MH:I500092
+1 _UID 6AA925DA88A3EB9FBE7239F2C28F3941
+0 @I500093@ INDI
+1 _UPD 15 SEP 2026 06:02:51 GMT -0500 
+1 NAME Ann /Swale/
+2 GIVN Ann
+2 SURN Swale
+1 SEX F
+1 BIRT
+2 DATE 24 SEP 1826
+2 PLAC Knaresborough, Yorkshire, England
+1 RESI
+2 DATE 1851
+2 AGE 24-25
+2 ADDR
+3 ADR1 Relation to Head of House: Daughter, Whixley, Yorkshire, England
+1 CENS
+2 DATE 1861
+2 PLAC Whixley, West Riding, Yorkshire, England--listed with husband Lawrence Kettlewelle and mother, Mary Swale
+2 AGE 34-35
+1 RESI
+2 DATE 1861
+2 AGE 34-35
+2 ADDR
+3 ADR1 Relation to Head of House: Wife, Whixley, Yorkshire, England
+1 DEAT Y
+2 DATE AFT 1871
+2 AGE About 44-45
+1 CENS
+2 DATE 1841
+2 PLAC Whixley, Whixley, Yorkshire, England
+1 FAMC @F500023@
+1 SOUR @S500018@
+2 PAGE Ann Kettlewelle (born Swale)
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 NOTE Ann was christined in the Wesleyan Methodist church
+1 RIN MH:I500093
+1 _UID 6AA925DADB60EBA9BE7239F2C28F3941
+0 @I500094@ INDI
+1 _UPD 15 SEP 2026 06:03:21 GMT -0500 
+1 NAME Esther /Carter/
+2 GIVN Esther
+2 SURN Carter
+1 SEX F
+1 BIRT
+2 DATE 1821
+1 DEAT Y
+1 FAMS @F500024@
+1 RIN MH:I500094
+1 _UID 6AA925F90311ED045D92293B8DAFC8B9
+0 @I500095@ INDI
+1 _UPD 15 SEP 2026 06:56:09 GMT -0500 
+1 NAME John /SWALE/
+2 GIVN John
+2 SURN SWALE
+1 SEX M
+1 BIRT
+2 DATE 1841
+2 PLAC Yorkshire
+1 DEAT Y
+2 DATE SEP 1886
+2 PLAC Chester Le Street, Durham, England
+1 OCCU Menuisier
+1 RESI
+2 ADDR
+3 ADR2 High End Of Brompton Or Main Street
+1 RESI
+2 DATE 1841
+2 ADDR
+3 ADR2 Northallerton, North Yorkshire, England, United Kingdom
+1 FAMS @F500025@
+1 FAMC @F500024@
+1 SOUR @S500020@
+2 PAGE John SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 SOUR @S500021@
+2 PAGE Monsieur John Swales
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 6005015
+1 SOUR @S500031@
+2 PAGE https://www.myheritage.fr/research/collection-10444/england-wales-death-index-1837-2005?itemId=10642780-&action=showRecord&perm_id=T_sbe6ak4c6da4j648_9v46gkak6e668a4c&nd=1
+2 QUAY 4
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT John Swale
+4 CONC Date du décès : juillet-août-sept 1886
+4 CONC Lieu du décès : Chester Le Street, Durham, England
+4 CONC Date de naissance : Environ 1841
+4 CONC Âge : 45
+4 CONC Volume : 10a
+4 CONC Page : 254
+2 EVEN Record
+3 ROLE 10444:10642780-:
+1 NOTE Résidance : Yorkshire, Lancashire, Cheshire, Cumberland (1880-1946)
+1 RIN MH:I500095
+1 _UID 6AA9264B7E0289343DF9CC3B8DBEA364
+0 @I500096@ INDI
+1 _UPD 15 SEP 2026 06:04:43 GMT -0500 
+1 NAME Ann /Carter SWALE/
+2 GIVN Ann
+2 SURN Carter SWALE
+1 SEX F
+1 DEAT Y
+1 FAMC @F500024@
+1 SOUR @S500020@
+2 PAGE Ann Carter SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500096
+1 _UID 6AA9264BD2C0093A3DF9CC3B8DBEA364
+0 @I500097@ INDI
+1 _UPD 15 SEP 2026 06:05:28 GMT -0500 
+1 NAME Elisabeth /CUNNINGHAM/
+2 GIVN Elisabeth
+2 SURN CUNNINGHAM
+1 SEX F
+1 FAMS @F500025@
+1 RIN MH:I500097
+1 _UID 6AA92677CCB1B7702EFDA6FCB968B870
+0 @I500098@ INDI
+1 _UPD 15 SEP 2026 06:07:55 GMT -0500 
+1 NAME James Carter /SWALE/
+2 GIVN James Carter
+2 SURN SWALE
+1 SEX M
+1 BIRT
+2 DATE 8 MAR 1884
+2 PLAC Birtley, County Durham, England, United Kingdom
+1 NATU
+2 DATE 16 NOV 1939
+2 PLAC Paris, 75056, Paris, Île-de-France, FRANCE
+2 NOTE numero 43243X38 <p>Misnistre de la justice - Albert LEBRUN</p>
+2 AGE 55
+1 DEAT Y
+2 DATE 11 JUN 1957
+2 PLAC Asnières-Sur-Oise, Val-D'oise, Île-De-France, France
+2 NOTE A son domicile
+2 AGE 73
+1 OCCU Jockey / Entraineur
+2 PLAC Lamorlay / Chantilly
+1 BURI Apres office religieu ( protestant ) a son domicileJames etait anglican, le cure n’a pas voulu son passage a m’eglise
+2 DATE 1957
+2 PLAC Asnieres sur Oise
+2 NOTE Ceremonie religieuse par un pasteur ( le curé n'ayant pas voulu faire une messe mon ngrand pare etant anglicant )
+1 RESI
+2 ADDR
+3 ADR1 Asnières-sur-Oise, Val-d'Oise, Île-de-France, FRANCE
+1 EVEN Reference : 13407-39
+2 TYPE Naturalisation
+2 DATE 16 NOV 1939
+1 RESI
+2 DATE 1911
+2 ADDR
+3 ADR1 Lamorlaye, Oise, Hauts-de-France, France
+1 EVEN JOCKEY
+2 TYPE Custom event
+1 FAMS @F500026@
+1 FAMS @F500039@
+1 FAMC @F500025@
+1 SOUR @S500021@
+2 PAGE Monsieur James Carter SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 SOUR @S500025@
+2 QUAY 4
+2 DATA
+3 TEXT James SWALE&amp;lt;br&amp;gt;Sexe : Homme&amp;lt;br&amp;gt;Naissance : 1884&amp;lt;br&amp;gt;Résidence : 1911 - Lamorlaye, Oise, Hauts-de-France, France&amp;lt;br&amp;gt;Femme : Marthe SHEPHERD&amp;l
+4 CONC t;br&amp;gt;Enfant : James SWALE, Elisabeth SWALE, Henri SWALE&amp;lt;br&amp;gt;Recensement : 
+	Ville Lamorlaye
+	Service Oise
+	Région Hauts-de-France
+	Pays France
+	Date 1911
+	Source Archives départe
+4 CONC mentales de l&#039;Oise
+&amp;lt;br&amp;gt;Household&amp;lt;br&amp;gt;Relation; Nom; Naissance&amp;lt;br&amp;gt;Head; &amp;lt;a href="https://www.myheritage.fr/research/collection-20330/1911-france-cen
+4 CONC sus?s=OYYV7AIOOMAWZGI5S7CHP4LZVPGZT7I&itemId=25175126-&groupId=3b594f31beaf9a585a64b3b68d413e04&action=showRecord&recordTitle=James+SWALE"&amp;gt;James SWALE&amp;lt;/a&amp;gt;; 1884&amp;lt;br&amp;gt;W
+4 CONC ife; &amp;lt;a href="https://www.myheritage.fr/research/collection-20330/1911-france-census?s=OYYV7AIOOMAWZGI5S7CHP4LZVPGZT7I&itemId=22960458-&groupId=3b594f31beaf9a585a64b3b68d413e04&action=showRecor
+4 CONC d&recordTitle=Marthe+SHEPHERD"&amp;gt;Marthe SHEPHERD&amp;lt;/a&amp;gt;; 1889&amp;lt;br&amp;gt;Son; &amp;lt;a href="https://www.myheritage.fr/research/collection-20330/1911-france-census?s=OYYV7AIOOMA
+4 CONC WZGI5S7CHP4LZVPGZT7I&itemId=25175253-&groupId=3b594f31beaf9a585a64b3b68d413e04&action=showRecord&recordTitle=James+SWALE"&amp;gt;James SWALE&amp;lt;/a&amp;gt;; 1907&amp;lt;br&amp;gt;Daughter; &amp;lt;
+4 CONC a href="https://www.myheritage.fr/research/collection-20330/1911-france-census?s=OYYV7AIOOMAWZGI5S7CHP4LZVPGZT7I&itemId=26422960-&groupId=3b594f31beaf9a585a64b3b68d413e04&action=showRecord&recordTitle
+4 CONC =Elisabeth+SWALE"&amp;gt;Elisabeth SWALE&amp;lt;/a&amp;gt;; 1909&amp;lt;br&amp;gt;Son; &amp;lt;a href="https://www.myheritage.fr/research/collection-20330/1911-france-census?s=OYYV7AIOOMAWZGI5S7CHP4LZ
+4 CONC VPGZT7I&itemId=27987545-&groupId=3b594f31beaf9a585a64b3b68d413e04&action=showRecord&recordTitle=Henri+SWALE"&amp;gt;Henri SWALE&amp;lt;/a&amp;gt;; 1910
+2 EVEN Record
+3 ROLE 20330:25175126-:3b594f31beaf9a585a64b3b68d413e04
+1 RIN MH:I500098
+1 _UID 6AA926B90214479202723EA6E4AF61AC
+0 @I500099@ INDI
+1 _UPD 15 SEP 2026 16:17:55 GMT -0500 
+1 NAME Marthe Camille Andrée /SHEPHERD/
+2 GIVN Marthe Camille Andrée
+2 SURN SHEPHERD
+2 _MARNM SWALE
+1 SEX F
+1 BIRT
+2 DATE 1 APR 1889
+2 PLAC Chantilly, Oise, Hauts-de-France, France
+1 DEAT Y
+2 DATE 19 APR 1984
+2 PLAC Asnières-Sur-Oise, Val D'oise, Île-De-France, France
+1 RESI
+2 DATE 1911
+2 ADDR
+3 ADR1 Lamorlaye, Oise, Hauts-de-France, France
+1 RESI
+2 ADDR
+3 ADR1 Asnières-sur-Oise, Val-d'Oise, Île-de-France, FRANCE
+1 OCCU blanchisseuse
+1 BURI
+2 DATE 1984
+2 PLAC Asnières sur Oise (France)
+1 FAMS @F500026@
+1 FAMC @F500048@
+1 SOUR @S500022@
+2 PAGE Marthe SWALE (née SHEPHERD)
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500099
+1 _UID 6AA9273064BE966F3F2A1FA723BD822D
+0 @I500102@ INDI
+1 _UPD 15 SEP 2026 06:50:33 GMT -0500 
+1 NAME Elisabeth, Marthe /SWALE/
+2 GIVN Elisabeth, Marthe
+2 SURN SWALE
+2 _MARNM LIGER
+1 SEX F
+1 BIRT
+2 DATE 1 MAY 1909
+2 PLAC Lamorlaye, Oise, Hauts-de-France, France
+1 OCCU Voir notes
+1 OCCU Voir notes
+1 DEAT Y
+2 DATE 30 SEP 1980
+2 PLAC Montpellier, Hérault, Occitanie, France
+2 AGE 71
+1 BURI
+2 PLAC Montpellier
+1 RESI
+2 DATE 1911
+2 ADDR
+3 ADR1 Lamorlaye, Oise, Hauts-de-France, France
+1 FAMS @F500049@
+1 FAMC @F500026@
+1 SOUR @S500023@
+2 PAGE Madame Elisabeth, Marthe SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500102
+1 _UID 6AA92750CA7021FB0CC14E06BC1E8EB2
+0 @I500103@ INDI
+1 _UPD 15 SEP 2026 09:23:09 GMT -0500 
+1 NAME Henry, Charles /SWALE/
+2 GIVN Henry, Charles
+2 SURN SWALE
+1 SEX M
+1 BIRT
+2 DATE 18 AUG 1910
+2 PLAC Lamorlaye, Oise, Hauts-de-France, France
+1 DEAT Y
+2 DATE 1 APR 1972
+2 PLAC Nancy, Meurthe-Et-Moselle, Grand Est, France
+2 NOTE Présent à l'enterrement <p>Ceremonie religieuse Eglise viarmes</p> <p>Enterrement cimetiere de Viarmes</p>
+2 AGE 61
+1 OCCU Caoutchoutier ( Usine Delacoste )
+2 PLAC Usine Delacoste - Asnieres sur oise
+1 BURI
+2 DATE 1972
+2 PLAC Viarmes
+1 RESI
+2 DATE 1911
+2 ADDR
+3 ADR1 Lamorlaye, Oise, Hauts-de-France, France
+1 EVEN Fils
+2 TYPE Custom event
+2 DATE 1931
+2 PLAC Asnières-Sur-Oise, Val D'oise, Île-De-France, France
+1 FAMS @F500038@
+1 FAMC @F500026@
+1 SOUR @S500023@
+2 PAGE Monsieur Henry, Charles SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 SOUR @S500034@
+2 PAGE https://www.myheritage.fr/profile-OYYV7C4IEZPHU42SWSJTKAHA5D2REBY-2000033/henri-charles-swale
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 2000033
+1 RIN MH:I500103
+1 _UID 6AA92751257C62020CC14E06BC1E8EB2
+0 @I500104@ INDI
+1 _UPD 15 SEP 2026 09:18:14 GMT -0500 
+1 NAME Nelly /SWALE/
+2 GIVN Nelly
+2 SURN SWALE
+2 _MARNM Herman
+1 SEX F
+1 BIRT
+2 DATE 18 MAR 1914
+2 PLAC Lamorlaye, Oise, Hauts-De-France, France
+1 DEAT Y
+2 DATE 31 JUL 1984
+2 PLAC Gouvieux, Oise, Hauts-De-France, France
+2 AGE 70
+1 BURI
+2 DATE 1984
+2 PLAC Asnières-sur-Oise - Val-d'Oise - Île-de-France
+1 FAMC @F500026@
+1 SOUR @S500023@
+2 PAGE Madame Nelly SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500104
+1 _UID 6AA927515B2D42090CC14E06BC1E8EB2
+0 @I500105@ INDI
+1 _UPD 15 SEP 2026 06:10:02 GMT -0500 
+1 NAME Georges, William /SWALE/
+2 GIVN Georges, William
+2 SURN SWALE
+1 SEX M
+1 BIRT
+2 DATE 26 APR 1915
+2 PLAC Lamorlaye, Oise, Hauts-De-France, France
+1 DEAT Y
+2 DATE 16 OCT 1993
+2 PLAC Gouvieux, Oise, Hauts-De-France, France
+2 AGE 78
+1 OCCU Contrmaitre ( Usine Delacoste )
+1 FAMS @F500041@
+1 FAMC @F500026@
+1 SOUR @S500023@
+2 PAGE Monsieur Georges, William SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500105
+1 _UID 6AA927518AAAA20E0CC14E06BC1E8EB2
+0 @I500106@ INDI
+1 _UPD 15 SEP 2026 06:09:47 GMT -0500 
+1 NAME Lilianne, Alice /SWALE/
+2 GIVN Lilianne, Alice
+2 SURN SWALE
+2 _MARNM LETELLIER
+1 SEX F
+1 BIRT
+2 DATE 25 NOV 1911
+2 PLAC Lamorlaye, Oise, Hauts-De-France, France
+1 DEAT Y
+2 DATE 10 JUN 2002
+2 PLAC Beaumont-Sur-Oise, Val-d'Oise, Île-De-France, France
+2 NOTE Présent à l'enterrement <p>Ceremonie religieuse Eglise Asnieres sur Oise</p> <p>Enterrement cimetiere d'Asnieres sur Oise</p>
+2 AGE 90
+1 OCCU Voir notes
+1 FAMC @F500026@
+1 SOUR @S500023@
+2 PAGE Madame Lilianne, Alice SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500106
+1 _UID 6AA92751B98D32130CC14E06BC1E8EB2
+0 @I500107@ INDI
+1 _UPD 15 SEP 2026 09:18:15 GMT -0500 
+1 NAME Andréa, Jeanne /SWALE/
+2 GIVN Andréa, Jeanne
+2 SURN SWALE
+2 _MARNM Gentil
+1 SEX F
+1 BIRT
+2 DATE 11 JUL 1925
+2 PLAC Lamorlaye, Oise, Hauts-De-France, France
+1 DEAT Y
+2 DATE 17 JUL 2002
+2 PLAC Montpellier, Hérault, Occitanie, France
+2 NOTE GF - Présent à l'enterrement
+2 AGE 77
+1 BURI
+2 DATE 2002
+2 PLAC Montpellier, 34172, Hérault, Languedoc-Roussillon, FRANCE
+1 FAMC @F500026@
+1 SOUR @S500023@
+2 PAGE Madame Andréa, Jeanne SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500107
+1 _UID 6AA92751E8A462190CC14E06BC1E8EB2
+0 @I500108@ INDI
+1 _UPD 15 SEP 2026 09:18:15 GMT -0500 
+1 NAME André /SWALE/
+2 GIVN André
+2 SURN SWALE
+1 SEX M
+1 BIRT
+2 DATE 25 AUG 1916
+2 PLAC Lamorlaye, Oise, Hauts-De-France, France
+2 NOTE Jumeau
+1 DEAT Y
+2 DATE 11 APR 2012
+2 PLAC Castelnau-Le-Lez, Hérault, Occitanie, France
+2 AGE 95
+1 OCCU Voir notes
+1 CREM
+2 DATE 2012
+2 PLAC Montpellier
+2 AGE 95-96
+1 EVEN Jumeau avec Raymond
+2 TYPE Twin
+2 DATE 1916
+2 AGE 0
+1 EVEN Servant artillerie
+2 TYPE Military Enlistment
+2 DATE 1940
+2 AGE 23-24
+1 EVEN Rencontre Maria
+2 TYPE Anecdote
+2 PLAC Camp de prisonnier de guerre
+1 BURI
+2 PLAC Asnières sur Oise (France)
+1 FAMS @F500043@
+1 FAMS @F500044@
+1 FAMC @F500026@
+1 SOUR @S500023@
+2 PAGE Monsieur André SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 SOUR @S500026@
+2 QUAY 4
+2 DATA
+3 TEXT Andre SWALE&amp;lt;br&amp;gt;Sexe : Homme&amp;lt;br&amp;gt;Naissance : 25 août 1916 - Lamorlaye, Oise, Hauts-De-France, France&amp;lt;br&amp;gt;Décès : 11 avr 2012 - Castelnau-Le-Lez, Hérault, Occ
+4 CONC itanie, France&amp;lt;br&amp;gt;Certificat # : 181
+2 EVEN Record
+3 ROLE 10823:20289094-:
+1 SOUR @S500027@
+2 QUAY 4
+2 DATA
+3 TEXT André SWALE&amp;lt;br&amp;gt;Naissance : 25 août 1916
+	
+	 Lamorlaye, Oise, Hauts-De-France, France
+
+
+
+
+
+	
+	
+	
+		
+	
+
+
+&amp;lt;br&amp;gt;Mariage : Mariage avec: Maria FILENKO6 oct 1945
+	
+	 
+4 CONC Asnières-Sur-Oise, Val D'oise, Île-De-France, France
+
+&amp;lt;br&amp;gt;Mariage : Mariage avec: Suzanne Gisèle LEFORT24 janv 1980
+	
+	 Montpellier, Hérault, Occitanie, France
+
+&amp;lt;br&amp
+4 CONC ;gt;Décès : 11 avr 2012
+	
+	 Castelnau-Le-Lez, Hérault, Occitanie, France
+
+&amp;lt;br&amp;gt;Père : James Carter SWALE&amp;lt;br&amp;gt;Mère : Marthe Camille Andrée SHEPERD&amp;lt;br&amp;gt;
+4 CONC Conjoints : Suzanne Gisèle LEFORT, Maria FILENKO&amp;lt;br&amp;gt;Frères et sœurs : Henri Charles SWALE, Andréa Jeanne SWALE, James Charles SWALE, Arthur Walter SWALE, Georges William SWALE, Lilia
+4 CONC ne Alice SWALE, Nellie SWALE, Raymond SWALE, Marcelle Emilie SWALE, Elisabeth Marthe SWALE, Rosie Marthe SWALE
+2 EVEN Record
+3 ROLE 14100:2332088936:
+1 SOUR @S500030@
+2 PAGE https://www.myheritage.fr/profile-OYYV6I3XZ3TQAR4KCP47MKLDTM4D44I-1000067/andre-swale
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 1000067
+1 RIN MH:I500108
+1 _UID 6AA927522666121F0CC14E06BC1E8EB2
+0 @I500109@ INDI
+1 _UPD 15 SEP 2026 06:10:19 GMT -0500 
+1 NAME Rosie, Marthe /SWALE/
+2 GIVN Rosie, Marthe
+2 SURN SWALE
+2 _MARNM Fischer
+1 SEX F
+1 BIRT
+2 DATE 18 JUL 1921
+2 PLAC Lamorlaye, Oise, Hauts-De-France, France
+1 DEAT Y
+2 DATE 14 OCT 2015
+2 PLAC Quincy-Sous-Sénart, Essonne, Île-De-France, France
+2 AGE 94-95
+1 NATI Française
+2 DATE AFT JUL 1924
+2 AGE About 2-3
+1 OCCU employee de banque
+2 DATE AFT 1943
+2 AGE About 21-22
+1 EVEN Caoutchoutiere
+2 TYPE Employer
+2 DATE 1940
+2 PLAC Delacoste - Asnieres sur oise
+2 AGE 18-19
+1 OCCU Employee de banque au titres
+2 DATE 1944
+2 PLAC Cic Paris
+2 AGE 22-23
+1 PROB
+2 DATE 2005
+2 PLAC TGI Melun
+2 AGE 83-84
+1 BURI
+2 DATE 2016
+2 PLAC Ozoir la Ferriere
+1 FAMC @F500026@
+1 SOUR @S500023@
+2 PAGE Madame Rosie, Marthe SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 SOUR @S500027@
+2 QUAY 4
+2 DATA
+3 TEXT Rosie Marthe SWALE&amp;lt;br&amp;gt;Naissance : 18 juillet 1924
+	
+	 Lamorlaye, Oise, Hauts-De-France, France
+
+
+
+
+
+	
+	
+	
+		
+	
+
+
+&amp;lt;br&amp;gt;Mariage : 2 janv 1943
+	
+	 Asnières-Sur-Oise
+4 CONC , Val D'oise, Île-De-France, France
+
+&amp;lt;br&amp;gt;Décès : 14 oct 2015
+	
+	 Quincy-Sous-Sénart, Essonne, Île-De-France, France
+
+&amp;lt;br&amp;gt;Père : James Carter SWALE&amp;lt;br&am
+4 CONC p;gt;Mère : Marthe Camille Andrée SHEPERD&amp;lt;br&amp;gt;Frères et sœurs : Arthur Walter SWALE, Elisabeth Marthe SWALE, Liliane Alice SWALE, Georges William SWALE, James Charles SWALE, Marcelle 
+4 CONC Emilie SWALE, Andréa Jeanne SWALE, André SWALE, Henri Charles SWALE, Nellie SWALE, Raymond SWALE
+2 EVEN Record
+3 ROLE 14100:2332100403:
+1 RIN MH:I500109
+1 _UID 6AA92752733412290CC14E06BC1E8EB2
+0 @I500110@ INDI
+1 _UPD 15 SEP 2026 06:10:14 GMT -0500 
+1 NAME Raymond, Louis /SWALE/
+2 GIVN Raymond, Louis
+2 SURN SWALE
+1 SEX M
+1 BIRT
+2 DATE 25 AUG 1916
+2 PLAC Lamorlaye, Oise, Hauts-De-France, France
+2 NOTE Jumeau
+2 NOTE jumeau avec André
+1 DEAT Y
+2 DATE 27 MAR 1993
+2 PLAC Gouvieux, Oise, Hauts-De-France, France
+2 NOTE Céremonie eglise de Gouvieux <p>Present à l'enterrement</p> <p>---</p> <p>Y</p> <p>---</p> <p>Y</p>
+2 AGE 76
+2 CAUS Y
+1 OCCU Joallier
+1 EVEN Jumeau avec Andre
+2 TYPE Twin
+2 DATE 1916
+2 AGE 0
+1 BURI
+2 DATE 1993
+2 PLAC Gouvieux, France
+1 FAMS @F500042@
+1 FAMC @F500026@
+1 SOUR @S500023@
+2 PAGE Monsieur Raymond, Louis SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500110
+1 _UID 6AA92752B885E2330CC14E06BC1E8EB2
+0 @I500111@ INDI
+1 _UPD 15 SEP 2026 06:10:25 GMT -0500 
+1 NAME Marcelle, Emilie /SWALE/
+2 GIVN Marcelle, Emilie
+2 SURN SWALE
+2 _MARNM THOMAS
+1 SEX F
+1 BIRT
+2 DATE 27 MAY 1922
+2 PLAC Lamorlaye, 60260, Oise, Picardie, France
+1 OCCU Voir notes - secretaire
+1 DEAT Y
+2 DATE 28 MAY 2008
+2 PLAC Fontenay-Lès-Briis, Essonne, Île-De-France, France
+2 NOTE GF - Présent à l'enterrement <p>---</p> <p>Y</p>
+2 AGE 86
+2 CAUS Y
+1 BURI
+2 DATE 2009
+2 PLAC Pontcarre
+2 NOTE G Fischer présent à l.inhimation
+1 RESI
+2 ADDR
+3 ADR1 Montreuil, 93048, Seine-Saint-Denis, Île-de-France, FRANCE
+1 RESI
+2 NOTE Propriétaire appartement
+2 ADDR
+3 ADR1 Pontcarré, Seine-et-Marne, Île-de-France, FRANCE
+1 RESI
+2 NOTE Maison de retraite
+2 ADDR
+3 ADR1 Ozoir-la-Ferrière, 77350, Seine-et-Marne, Île-de-France, FRANCE
+1 FAMC @F500026@
+1 SOUR @S500023@
+2 PAGE Madame Marcelle, Emilie SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500111
+1 _UID 6AA92752F20BF23C0CC14E06BC1E8EB2
+0 @I500112@ INDI
+1 _UPD 15 SEP 2026 09:19:45 GMT -0500 
+1 NAME Arthur, William /SWALE/
+2 GIVN Arthur, William
+2 SURN SWALE
+1 SEX M
+1 BIRT
+2 DATE 1913
+2 PLAC Lamorlaye, Oise, Hauts-De-France, France
+1 DEAT Y
+2 DATE 1913
+2 PLAC Gouvieux, Oise, Hauts-De-France, France
+2 AGE 0
+1 FAMS @F500040@
+1 FAMC @F500026@
+1 SOUR @S500023@
+2 PAGE Arthur, William SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 SOUR @S500021@
+2 PAGE Arthur William Swale
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 6508071
+1 RIN MH:I500112
+1 _UID 6AA92753460D72490CC14E06BC1E8EB2
+0 @I500113@ INDI
+1 _UPD 15 SEP 2026 06:53:58 GMT -0500 
+1 NAME JAMES CHARLES /Swale/
+2 GIVN JAMES CHARLES
+2 SURN Swale
+1 SEX M
+1 BIRT
+2 DATE 3 SEP 1907
+2 PLAC Lamorlaye, Oise, Hauts-De-France, France
+1 DEAT Y
+2 DATE 28 JAN 1998
+2 PLAC Aubervilliers, 93001, Seine-Saint-Denis, Île-de-France, FRANCE
+1 EVEN EMPLOYE RATP
+2 TYPE Custom event
+1 BURI
+2 PLAC Cimetiere parisien Pantin
+1 OCCU Conduceur bus - Controleur - ( RATP )
+2 PLAC Paris
+1 RESI
+2 ADDR
+3 ADR1 Pantin, 93055, Seine-Saint-Denis, Île-de-France, FRANCE
+1 RESI
+2 DATE 1911
+2 ADDR
+3 ADR1 Lamorlaye, Oise, Hauts-de-France, France
+1 NATI Française
+1 FAMS @F500030@
+1 FAMS @F500031@
+1 FAMC @F500026@
+1 SOUR @S500023@
+2 PAGE Swale JAMES CHARLES
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 SOUR @S500024@
+2 PAGE Monsieur James, Charles SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 1500041
+1 SOUR @S500025@
+2 QUAY 4
+2 DATA
+3 TEXT James SWALE&amp;lt;br&amp;gt;Sexe : Homme&amp;lt;br&amp;gt;Naissance : 1907 - Lamorlaye, Oise, Hauts-de-France, France&amp;lt;br&amp;gt;Résidence : 1911 - Lamorlaye, Oise, Hauts-de-France, France&amp
+4 CONC ;lt;br&amp;gt;Père : James SWALE&amp;lt;br&amp;gt;Mère : Marthe SHEPHERD&amp;lt;br&amp;gt;Frères et sœurs : Elisabeth SWALE, Henri SWALE&amp;lt;br&amp;gt;Recensement : 
+	Ville Lamorlaye
+	Service O
+4 CONC ise
+	Région Hauts-de-France
+	Pays France
+	Date 1911
+	Source Archives départementales de l'Oise
+&amp;lt;br&amp;gt;Household&amp;lt;br&amp;gt;Relation; Nom; Naissance&amp;lt;br&amp;gt;Head; &amp;lt;a 
+4 CONC href="https://www.myheritage.fr/research/collection-20330/1911-france-census?s=OYYV7AIOOMAWZGI5S7CHP4LZVPGZT7I&itemId=25175126-&groupId=3b594f31beaf9a585a64b3b68d413e04&action=showRecord&recordTitle=J
+4 CONC ames+SWALE"&amp;gt;James SWALE&amp;lt;/a&amp;gt;; 1884&amp;lt;br&amp;gt;Wife; &amp;lt;a href="https://www.myheritage.fr/research/collection-20330/1911-france-census?s=OYYV7AIOOMAWZGI5S7CHP4LZVPGZT7I&i
+4 CONC temId=22960458-&groupId=3b594f31beaf9a585a64b3b68d413e04&action=showRecord&recordTitle=Marthe+SHEPHERD"&amp;gt;Marthe SHEPHERD&amp;lt;/a&amp;gt;; 1889&amp;lt;br&amp;gt;Son; &amp;lt;a href="https://www
+4 CONC .myheritage.fr/research/collection-20330/1911-france-census?s=OYYV7AIOOMAWZGI5S7CHP4LZVPGZT7I&itemId=25175253-&groupId=3b594f31beaf9a585a64b3b68d413e04&action=showRecord&recordTitle=James+SWALE"&amp;g
+4 CONC t;James SWALE&amp;lt;/a&amp;gt;; 1907&amp;lt;br&amp;gt;Daughter; &amp;lt;a href="https://www.myheritage.fr/research/collection-20330/1911-france-census?s=OYYV7AIOOMAWZGI5S7CHP4LZVPGZT7I&itemId=2642296
+4 CONC 0-&groupId=3b594f31beaf9a585a64b3b68d413e04&action=showRecord&recordTitle=Elisabeth+SWALE"&amp;gt;Elisabeth SWALE&amp;lt;/a&amp;gt;; 1909&amp;lt;br&amp;gt;Son; &amp;lt;a href="https://www.myheritage.f
+4 CONC r/research/collection-20330/1911-france-census?s=OYYV7AIOOMAWZGI5S7CHP4LZVPGZT7I&itemId=27987545-&groupId=3b594f31beaf9a585a64b3b68d413e04&action=showRecord&recordTitle=Henri+SWALE"&amp;gt;Henri SWALE
+4 CONC &amp;lt;/a&amp;gt;; 1910
+2 EVEN Record
+3 ROLE 20330:25175253-:3b594f31beaf9a585a64b3b68d413e04
+1 SOUR @S500026@
+2 QUAY 4
+2 DATA
+3 TEXT James Charles SWALE&amp;lt;br&amp;gt;Sexe : Homme&amp;lt;br&amp;gt;Naissance : 3 sept 1907 - Lamorlaye, Oise, Hauts-De-France, France&amp;lt;br&amp;gt;Décès : 28 janv 1998 - Aubervilliers, Seine-Sai
+4 CONC nt-Denis, Île-De-France, France&amp;lt;br&amp;gt;Certificat # : 00081
+2 EVEN Record
+3 ROLE 10823:12373581-:
+1 SOUR @S500027@
+2 QUAY 4
+2 DATA
+3 TEXT Swale JAMES CHARLES&amp;lt;br&amp;gt;Naissance : 3 sept 1907
+	
+	 Lamorlaye, Oise, Hauts-De-France, France
+
+
+
+
+
+	
+	
+	
+		
+	
+
+
+&amp;lt;br&amp;gt;Mariage : Mariage avec: Germaine BOURDOISEAU5 fév
+4 CONC r 1949
+	
+	 Le Pré-Saint-Gervais, Seine-Saint-Denis, Île-De-France, France
+
+&amp;lt;br&amp;gt;Profession : EMPLOYE RATP&amp;lt;br&amp;gt;Décès : 28 janv 1998
+	
+	 Pantin, Taunggyi District, 
+4 CONC État De Shan, Birmanie
+
+&amp;lt;br&amp;gt;Père : James Carter SWALE&amp;lt;br&amp;gt;Mère : Shepherd MARTHE&amp;lt;br&amp;gt;Femme : Germaine BOURDOISEAU&amp;lt;br&amp;gt;Frères et sœurs : Elis
+4 CONC abeth SWALE, Georges SWALE, Henry SWALE, Liliane SWALE, Arthur SWALE, Marcelle SWALE, Raymond SWALE, Rosie SWALE, Andre SWALE
+2 EVEN Record
+3 ROLE 14100:115745293:
+1 RIN MH:I500113
+1 _UID 6AA92753682A724D0CC14E06BC1E8EB2
+0 @I500115@ INDI
+1 _UPD 15 SEP 2026 06:46:56 GMT -0500 
+1 NAME Marthe, Camille, Andrée /SHEPHERD/
+2 NPFX Madame
+2 GIVN Marthe, Camille, Andrée
+2 SURN SHEPHERD
+2 _MARNM SWALE
+1 SEX F
+1 NCHI 12
+1 NMR 1
+1 BIRT
+2 DATE 1 APR 1889
+2 PLAC Chantilly, Oise, Hauts-De-France, France
+1 DEAT Y
+2 DATE 19 APR 1984
+2 PLAC Asnières-sur-Oise - Val-d'Oise - Île-de-France
+2 NOTE Decés declaré en Mairie par Gérard Fischer
+2 AGE 95
+1 NATI Naturalisée Française par filiation
+1 OCCU blanchisseuse
+1 RESI
+2 NOTE 28 Grande Rue
+2 ADDR
+3 ADR1 Asnières-sur-Oise, Val-d'Oise, Île-de-France, FRANCE
+1 BURI
+2 DATE 1984
+2 PLAC Asnières sur Oise (France)
+1 SOUR @S500024@
+2 PAGE Madame Marthe, Camille, Andrée SHEPHERD
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500115
+1 _UID 6AA9303046AC3FAF70DDD0DE1AE82AC3
+0 @I500116@ INDI
+1 _UPD 15 SEP 2026 16:17:55 GMT -0500 
+1 NAME Raymonde Blanche /MERGEY/
+2 GIVN Raymonde Blanche
+2 SURN MERGEY
+2 _MARNM SWALE
+1 SEX F
+1 BIRT
+2 DATE 8 DEC 1908
+2 PLAC Paris 11 Popincourt, Paris, Île-De-France, France
+1 DEAT Y
+2 DATE 2 JUN 1993
+2 PLAC Chailly-En-Brie, Seine-Et-Marne, Île-De-France, France
+2 AGE 100
+1 FAMS @F500030@
+1 FAMC @F500046@
+1 SOUR @S500024@
+2 PAGE Madame Raymonde MERGEY
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 NOTE ind00177
+1 RIN MH:I500116
+1 _UID 6AA93030A4A70FBD70DDD0DE1AE82AC3
+0 @I500117@ INDI
+1 _UPD 15 SEP 2026 09:08:18 GMT -0500 
+1 NAME Germaine , Clémentine /BOURDOISEAU/
+2 GIVN Germaine , Clémentine
+2 SURN BOURDOISEAU
+2 _MARNM SWALE
+1 SEX F
+1 BIRT
+2 DATE 17 DEC 1920
+2 PLAC Paris, Île-De-France, France
+1 RESI
+2 ADDR
+3 ADR1 Pantin, 93055, Seine-Saint-Denis, Île-de-France, FRANCE
+1 DEAT Y
+2 DATE 17 JUN 2002
+2 PLAC Villeherviers, Loir-Et-Cher, Centre-Val De Loire, France
+1 FAMS @F500031@
+1 SOUR @S500024@
+2 PAGE Madame Germaine, Clémentine BOURDOISEAU
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500117
+1 _UID 6AA93030E8032FC570DDD0DE1AE82AC3
+0 @I500118@ INDI
+1 _UPD 15 SEP 2026 06:51:25 GMT -0500 
+1 NAME Robert Arthur /SWALE/
+2 GIVN Robert Arthur
+2 SURN SWALE
+1 SEX M
+1 BIRT
+2 DATE 5 JUN 1932
+2 PLAC Asnières-Sur-Oise, Val-d'Oise, Île-De-France, France
+1 DEAT Y
+2 DATE 23 JAN 2005
+2 PLAC Libourne, Gironde, Nouvelle-Aquitaine, France
+2 NOTE Y
+2 AGE 72
+2 CAUS Y
+1 FAMS @F500032@
+1 FAMC @F500030@
+1 SOUR @S500024@
+2 PAGE Monsieur Robert Arthur SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 SOUR @S500026@
+2 QUAY 4
+2 DATA
+3 TEXT Robert Arthur SWALE&amp;lt;br&amp;gt;Sexe : Homme&amp;lt;br&amp;gt;Naissance : 5 juin 1932 - Asnières-Sur-Oise, Val-d'Oise, Île-De-France, France&amp;lt;br&amp;gt;Décès : 23 janv 2005 - Libourne, 
+4 CONC Gironde, Nouvelle-Aquitaine, France&amp;lt;br&amp;gt;Certificat # : 000000085
+2 EVEN Record
+3 ROLE 10823:16317118-:
+1 SOUR @S500027@
+2 QUAY 4
+2 DATA
+3 TEXT Robert Arthur SWALE&amp;lt;br&amp;gt;Naissance : 5 juin 1932
+	
+	 Asnières-Sur-Oise, Val D'oise, Île-De-France, France
+
+
+
+
+
+	
+	
+	
+		
+	
+
+
+&amp;lt;br&amp;gt;Décès : 23 janv 2005
+	
+	 Libour
+4 CONC ne, Gironde, Nouvelle-Aquitaine, France
+
+&amp;lt;br&amp;gt;Père : James Charles SWALE&amp;lt;br&amp;gt;Mère : Raymonde Blanche MERGEY&amp;lt;br&amp;gt;Frères et sœurs : Ginette Marthe SWALE, Jac
+4 CONC ques Leon SWALE
+2 EVEN Record
+3 ROLE 14100:2332207222:
+1 SOUR @S500028@
+2 PAGE https://www.myheritage.fr/profile-OYYV7ET6HFRN7O4OHWYWPP3XXJLPXTQ-1500042/monsieur-robert-arthur-swale
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 1500042
+1 SOUR @S500029@
+2 PAGE https://www.myheritage.fr/profile-OYYV7P7QB7WRWMCW3WQGZVIBFXCN7GI-1000006/robert-swale
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 1000006
+1 SOUR @S500030@
+2 PAGE https://www.myheritage.fr/profile-OYYV6I3XZ3TQAR4KCP47MKLDTM4D44I-1000006/robert-arthur-swale
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 1000006
+1 RIN MH:I500118
+1 _UID 6AA930312F682FCC70DDD0DE1AE82AC3
+0 @I500119@ INDI
+1 _UPD 15 SEP 2026 06:52:43 GMT -0500 
+1 NAME Ginette Marthe /SWALE/
+2 GIVN Ginette Marthe
+2 SURN SWALE
+2 _MARNM FAILLY
+1 SEX F
+1 BIRT
+2 DATE 13 JAN 1934
+2 PLAC Asnières-Sur-Oise, Val-d'Oise, Île-De-France, France
+1 DEAT Y
+2 DATE 1 MAY 2009
+2 PLAC Saint-Aubin-Lès-Elbeuf, Seine-Maritime, Normandy, France
+2 AGE 75
+1 FAMS @F500047@
+1 FAMC @F500030@
+1 SOUR @S500024@
+2 PAGE Madame Ginette Marthe SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500119
+1 _UID 6AA930315F066FD170DDD0DE1AE82AC3
+0 @I500120@ INDI
+1 _UPD 15 SEP 2026 06:52:43 GMT -0500 
+1 NAME Jacques Leon /SWALE/
+2 GIVN Jacques Leon
+2 SURN SWALE
+1 SEX M
+1 BIRT
+2 DATE 24 JAN 1936
+2 PLAC Pantin, Seine-Saint-Denis, Île-De-France, France
+1 DEAT Y
+2 DATE 17 MAR 2020
+2 PLAC Bobigny, Seine-Saint-Denis, Île-De-France, France
+2 NOTE Coronavirus
+2 AGE 84
+1 EVEN Ministere des finance
+2 TYPE Employer
+1 FAMS @F500035@
+1 FAMC @F500030@
+1 SOUR @S500024@
+2 PAGE Monsieur Jacques SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 SOUR @S500026@
+2 QUAY 4
+2 DATA
+3 TEXT Jacques Leon SWALE&amp;lt;br&amp;gt;Sexe : Homme&amp;lt;br&amp;gt;Naissance : 24 janv 1936 - Pantin&amp;lt;br&amp;gt;Décès : 17 mar 2020 - Bobigny, Seine-Saint-Denis, Île-De-France, France&amp;lt;b
+4 CONC r&amp;gt;Certificat # : 212
+2 EVEN Record
+3 ROLE 10823:25424500-:
+1 SOUR @S500030@
+2 PAGE https://www.myheritage.fr/profile-OYYV6I3XZ3TQAR4KCP47MKLDTM4D44I-1000085/jacques-swale
+2 QUAY 3
+2 DATA
+3 TEXT Ajouté en confirmant une Smart Match
+2 EVEN Smart Matching
+3 ROLE 1000085
+1 RIN MH:I500120
+1 _UID 6AA930318FFADFD570DDD0DE1AE82AC3
+1 OBJE
+2 FORM jpg
+2 FILE https://sites-cf.mhcache.com/e/1/az1zaXRlc192MSZzPWNkNjc3ODBiNjZkZWEzNzM2MTBlM2QzZDkwZGIwMGMyYmI5YTIyOTA2NTAzMmE5OWQ0MmQ4NGUwNDYwYTg2MjkmZT0xNzkwODM4MDAw/175/703/6420/500003_899474m926k03q9a39tyau_A.jpg
+2 _FILESIZE 20120
+2 _PRIM Y
+2 _CUTOUT Y
+2 _PARENTRIN MH:P500001
+2 _PERSONALPHOTO Y
+2 _PHOTO_RIN MH:P500003
+1 OBJE
+2 FORM jpg
+2 FILE https://sites-cf.mhcache.com/e/1/az1zaXRlc192MSZzPWJjZTk0MzZlODI0MmIzNzc0YTFiZDQyNDIwZmE3MzM5MzM5NTQ0YjJjYzk2NTdmZGI4YmRiYThiMTZmNTEyNDQmZT0xNzkwODM4MDAw/175/703/6420/500001_8147332f30a692999vs53a_A.jpg
+2 _FILESIZE 20121
+2 TITL 1585564786.408152+7045180780765492784
+2 _PRIM_CUTOUT Y
+2 _PARENTPHOTO Y
+2 _PHOTO_RIN MH:P500001
+0 @I500121@ INDI
+1 _UPD 15 SEP 2026 16:17:55 GMT -0500 
+1 NAME Josiane /GAUDRON/
+2 NPFX Madame
+2 GIVN Josiane
+2 SURN GAUDRON
+2 _MARNM Swale
+1 SEX F
+1 BIRT
+2 DATE 23 FEB 1933
+2 PLAC Paris 10e Arrondissement, Paris, Île-De-France, France
+1 DEAT Y
+2 DATE 18 APR 2014
+2 PLAC Champs-Sur-Marne, Seine-Et-Marne, Île-De-France, France
+2 AGE 81
+1 FAMS @F500032@
+1 FAMC @F500045@
+1 SOUR @S500021@
+2 PAGE Madame Josiane Swale (née GAUDRON)
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 SOUR @S500026@
+2 QUAY 4
+2 DATA
+3 TEXT Josiane GAUDRON&amp;lt;br&amp;gt;Sexe : Femme&amp;lt;br&amp;gt;Naissance : 23 févr 1933 - Paris 10e Arrondissement, Paris, Île-De-France, France&amp;lt;br&amp;gt;Décès : 18 avr 2014 - Champs-Sur-M
+4 CONC arne, Seine-Et-Marne, Île-De-France, France&amp;lt;br&amp;gt;Certificat # : 34
+2 EVEN Record
+3 ROLE 10823:21509842-:
+1 RIN MH:I500121
+1 _UID 6AA931A0BBCF098099CCA4BEF8051C96
+0 @I500122@ INDI
+1 _UPD 15 SEP 2026 06:56:47 GMT -0500 
+1 NAME Francoise Genevieve /SWALE/
+2 GIVN Francoise Genevieve
+2 SURN SWALE
+1 SEX F
+1 BIRT
+2 DATE 8 MAR 1953
+2 PLAC Hotêl Dieu, Paris 4e, FRANCE
+1 DEAT Y
+2 DATE 13 MAY 2016
+2 PLAC Montpon-Ménestérol, Dordogne, Nouvelle-Aquitaine, France
+1 FAMC @F500032@
+1 SOUR @S500021@
+2 PAGE Madame Francoise Genevieve SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 SOUR @S500026@
+2 QUAY 4
+2 DATA
+3 TEXT Francoise Genevieve SWALE&amp;lt;br&amp;gt;Sexe : Femme&amp;lt;br&amp;gt;Naissance : 8 mar 1953 - Paris 4e Arrondissement, Paris, Île-De-France, France&amp;lt;br&amp;gt;Décès : 13 mai 2016 - Montpo
+4 CONC n-Ménestérol, Dordogne, Nouvelle-Aquitaine, France&amp;lt;br&amp;gt;Certificat # : 45
+2 EVEN Record
+3 ROLE 10823:22675718-:
+1 RIN MH:I500122
+1 _UID 6AA931A0F10E698699CCA4BEF8051C96
+0 @I500123@ INDI
+1 _UPD 15 SEP 2026 06:55:27 GMT -0500 
+1 NAME Patrick /SWALE/
+2 GIVN Patrick
+2 SURN SWALE
+1 SEX M
+1 BIRT
+2 DATE 31 DEC 1956
+1 FAMS @F500033@
+1 FAMC @F500032@
+1 RIN MH:I500123
+1 _UID 6AA9321BF01EE83D02E849D25DE9C539
+0 @I500124@ INDI
+1 _UPD 15 SEP 2026 06:57:53 GMT -0500 
+1 NAME Jonathan /SWALE/
+2 GIVN Jonathan
+2 SURN SWALE
+1 SEX M
+1 BIRT
+2 DATE 8 DEC 1981
+1 RESI
+2 EMAIL miltown.games@@gmail.com
+1 FAMC @F500033@
+1 RIN MH:I500124
+1 _UID 6AA932C1B7AD3CAC8CE8E3FFA65B88E0
+0 @I500125@ INDI
+1 _UPD 15 SEP 2026 07:03:52 GMT -0500 
+1 NAME Josette /Lechevalier/
+2 GIVN Josette
+2 SURN Lechevalier
+1 SEX F
+1 BIRT
+2 DATE 12 APR 1959
+1 FAMS @F500033@
+1 RIN MH:I500125
+1 _UID 6AA932C1C12CACAD8CE8E3FFA65B88E0
+0 @I500126@ INDI
+1 _UPD 15 SEP 2026 07:13:38 GMT -0500 
+1 NAME Henry /Dickinson/
+2 GIVN Henry
+2 SURN Dickinson
+1 SEX M
+1 BIRT
+2 DATE 1721
+2 PLAC Arthington, Adel
+1 DEAT Y
+2 DATE JAN 1802
+2 PLAC Arthington, Adel
+2 AGE 80-81
+1 FAMS @F500034@
+1 SOUR @S500033@
+2 PAGE Henry Dickinson
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500126
+1 _UID 6AA936720FA827829B7C7D9E94CFE0EE
+0 @I500127@ INDI
+1 _UPD 15 SEP 2026 07:13:38 GMT -0500 
+1 NAME George /Dickinson/
+2 GIVN George
+2 SURN Dickinson
+1 SEX M
+1 BIRT
+2 DATE 1746
+2 PLAC Arthington, Adel
+1 FAMC @F500034@
+1 SOUR @S500033@
+2 PAGE George Dickinson
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500127
+1 _UID 6AA936724C9D07899B7C7D9E94CFE0EE
+0 @I500128@ INDI
+1 _UPD 15 SEP 2026 09:09:17 GMT -0500 
+1 NAME Jeanine /JOLY/
+2 GIVN Jeanine
+2 SURN JOLY
+2 _MARNM Swale
+1 SEX F
+1 BIRT
+2 DATE 31 AUG 1934
+2 PLAC Le Pré-Saint-Gervais, Seine-Saint-Denis, Île-De-France, France
+1 DEAT Y
+2 DATE 20 OCT 1994
+2 PLAC Paris 20e Arrondissement, Paris, Île-De-France, France
+2 AGE 60
+1 FAMS @F500035@
+1 SOUR @S500021@
+2 PAGE Jeanine Swale (née JOLY)
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500128
+1 _UID 6AA9518D47F6D9A57B1567B23C2CFEA4
+0 @I500134@ INDI
+1 _UPD 15 SEP 2026 09:18:13 GMT -0500 
+1 NAME Berthe, Léontine, Marie /MAUVILLY/
+2 GIVN Berthe, Léontine, Marie
+2 SURN MAUVILLY
+2 _MARNM SWALE
+1 SEX F
+1 BIRT
+2 DATE 3 NOV 1917
+2 PLAC Nancray, Doubs, Bourgogne-Franche-Comté, France
+1 DEAT Y
+2 DATE 28 NOV 1991
+2 PLAC Beaumont-Sur-Oise, Val-d'Oise, Île-De-France, France
+1 BURI
+2 DATE 1991
+2 PLAC Viarmes
+1 FAMS @F500038@
+1 SOUR @S500027@
+2 PAGE https://www.myheritage.fr/research/collection-14100/filae-family-trees?itemId=216938725&action=showRecord&perm_id=T_sbe6ak4c6da4j648_9v46gkak6e668a4c&nd=1
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Record Match
+2 EVEN Discovery
+3 ROLE 14100:216938725:
+1 RIN MH:I500134
+1 _UID 6AA9530EB22BDB3C60571302DB3E0342
+0 @I500135@ INDI
+1 _UPD 15 SEP 2026 09:16:09 GMT -0500 
+1 NAME Swale /JAMES CHARLES/
+2 GIVN Swale
+2 SURN JAMES CHARLES
+1 SEX M
+1 BIRT
+2 DATE 3 SEP 1907
+2 PLAC Lamorlaye, Oise, Hauts-De-France, France
+1 DEAT Y
+2 DATE 28 JAN 1998
+2 PLAC Pantin, Taunggyi District, État De Shan, Birmanie
+1 EVEN EMPLOYE RATP
+2 TYPE Custom event
+1 FAMC @F500039@
+1 SOUR @S500021@
+2 PAGE Swale JAMES CHARLES
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500135
+1 _UID 6AA9532958AFC537FAE71F1649FE3BDD
+0 @I500136@ INDI
+1 _UPD 15 SEP 2026 09:19:46 GMT -0500 
+1 NAME Félicie /BOUTEILLIER/
+2 GIVN Félicie
+2 SURN BOUTEILLIER
+1 SEX F
+1 BIRT
+2 DATE 4 MAR 1915
+2 PLAC Asniere Sur Oise
+1 DEAT Y
+2 DATE 23 NOV 2003
+2 PLAC Senlis, Pas-De-Calais, Hauts-De-France, France
+1 FAMS @F500040@
+1 SOUR @S500021@
+2 PAGE Félicie Swale (née BOUTEILLIER)
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500136
+1 _UID 6AA95401BFA1EBF721F3F6FCF421ACFB
+0 @I500137@ INDI
+1 _UPD 15 SEP 2026 09:19:46 GMT -0500 
+1 NAME Andrée Helene /SWALE/
+2 GIVN Andrée Helene
+2 SURN SWALE
+1 SEX F
+1 BIRT
+2 DATE 21 MAR 1938
+2 PLAC Chantilly, Manchester, Jamaïque
+1 DEAT Y
+2 DATE 29 MAR 2001
+2 PLAC Creil, Oise, Hauts-De-France, France
+1 FAMC @F500040@
+1 SOUR @S500021@
+2 PAGE Andrée Helene SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500137
+1 _UID 6AA954021BCB0BFD21F3F6FCF421ACFB
+0 @I500138@ INDI
+1 _UPD 15 SEP 2026 09:20:09 GMT -0500 
+1 NAME Félicie /Bouteiller/
+2 GIVN Félicie
+2 SURN Bouteiller
+2 _MARNM Swale
+1 SEX F
+1 BIRT
+2 DATE 4 APR 1915
+1 DEAT Y
+2 DATE 2003
+2 PLAC Senlis, Oise, Picardie, France
+2 AGE 87-88
+1 FAMS @F500041@
+1 SOUR @S500035@
+2 PAGE Félicie Bouteiller
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500138
+1 _UID 6AA9541954A0BED95D7D44A01BF0E1DA
+0 @I500139@ INDI
+1 _UPD 15 SEP 2026 09:20:09 GMT -0500 
+1 NAME Andrée /Swale/
+2 GIVN Andrée
+2 SURN Swale
+2 _MARNM Vadeble
+1 SEX F
+1 BIRT
+2 DATE 21 MAR 1938
+2 PLAC Chantilly, Oise, Picardie, France
+1 DEAT Y
+2 DATE 29 MAR 2001
+2 PLAC Creil, Oise, Picardie, France
+2 AGE 63
+1 FAMC @F500041@
+1 SOUR @S500035@
+2 PAGE Andrée Swale
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500139
+1 _UID 6AA9541997508EE05D7D44A01BF0E1DA
+0 @I500140@ INDI
+1 _UPD 15 SEP 2026 09:21:00 GMT -0500 
+1 NAME Georgette Valentine /CAQUET/
+2 GIVN Georgette Valentine
+2 SURN CAQUET
+1 SEX F
+1 BIRT
+2 DATE 8 MAR 1917
+2 PLAC Gouvieux, Oise, Hauts-De-France, France
+1 EVEN Mariage avec: Raymond SWALE
+2 TYPE MARR
+2 DATE 24 AUG 1937
+2 PLAC Gouvieux, Oise, Hauts-De-France, France
+1 DEAT Y
+2 DATE 24 MAR 2000
+2 PLAC Creil, Oise, Hauts-De-France, France
+1 FAMS @F500042@
+1 SOUR @S500027@
+2 PAGE https://www.myheritage.fr/research/collection-14100/filae-family-trees?itemId=2694635348&action=showRecord&perm_id=T_sbe6ak4c6da4j648_9v46gkak6e668a4c&nd=1
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Record Match
+2 EVEN Discovery
+3 ROLE 14100:2694635348:
+1 RIN MH:I500140
+1 _UID 6AA9544C33C8BE7AE2B1C33F2B6ECD35
+0 @I500141@ INDI
+1 _UPD 15 SEP 2026 09:26:57 GMT -0500 
+1 NAME Claude /SWALE/
+2 GIVN Claude
+2 SURN SWALE
+1 SEX M
+1 BIRT
+2 DATE 9 OCT 1939
+1 DEAT Y
+2 DATE 27 MAY 1951
+2 PLAC Gouvieux, Oise, Hauts-de-France, France
+2 AGE 11
+2 CAUS trisomique
+1 FAMC @F500042@
+1 SOUR @S500023@
+2 PAGE Claude SWALE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 SOUR @S500037@
+2 PAGE https://www.myheritage.fr/research/collection-20869/france-tables-of-successions-absences-1890-1970?itemId=15612082-&action=showRecord&perm_id=T_sbe6ak4c6da4j648_9v46gkak6e668a4c&nd=1
+2 QUAY 4
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Claude Raymond Louis SWALE
+4 CONC Naissance : Environ 1940
+4 CONC Décès : 26 mai 1951 - Gouvieux, Oise, Hauts-de-France, France
+4 CONC Âge au décès : 11
+4 CONC Inscription : 1951
+	
+	 Creil
+2 EVEN Record
+3 ROLE 20869:15612082-:
+1 RIN MH:I500141
+1 _UID 6AA954686BCB0D408238B41D10C1A66E
+0 @I500142@ INDI
+1 _UPD 15 SEP 2026 09:23:10 GMT -0500 
+1 NAME Maria /FILENKO/
+2 GIVN Maria
+2 SURN FILENKO
+1 SEX F
+1 BIRT
+2 DATE 1924
+1 DEAT Y
+2 DATE 17 SEP 1952
+2 PLAC Beaumont-Sur-Oise, Val D'oise, Île-De-France, France
+1 FAMS @F500043@
+1 SOUR @S500027@
+2 QUAY 4
+2 DATA
+3 TEXT Maria FILENKO&amp;lt;br&amp;gt;Naissance : 1924&amp;lt;br&amp;gt;Mariage : Mariage avec: André SWALE6 oct 1945
+	
+	 Asnières-Sur-Oise, Val D'oise, Île-De-France, France
+
+
+
+
+
+	
+	
+	
+		
+	
+
+
+&am
+4 CONC p;lt;br&amp;gt;Décès : 17 sept 1952
+	
+	 Beaumont-Sur-Oise, Val D'oise, Île-De-France, France
+
+&amp;lt;br&amp;gt;Mari : André SWALE
+2 EVEN Record
+3 ROLE 14100:2332088982:
+1 RIN MH:I500142
+1 _UID 6AA954CC30063B2E5AF6B35E10791A7B
+0 @I500143@ INDI
+1 _UPD 15 SEP 2026 09:23:11 GMT -0500 
+1 NAME Suzanne Gisèle /LEFORT/
+2 GIVN Suzanne Gisèle
+2 SURN LEFORT
+1 SEX F
+1 BIRT
+2 DATE 11 SEP 1926
+2 PLAC Chantilly, Oise, Hauts-De-France, France
+1 DEAT Y
+2 DATE 19 NOV 2015
+2 PLAC Soubès, Hérault, Occitanie, France
+1 FAMS @F500044@
+1 SOUR @S500027@
+2 QUAY 4
+2 DATA
+3 TEXT Suzanne Gisèle LEFORT&amp;lt;br&amp;gt;Naissance : 11 sept 1926
+	
+	 Chantilly, Oise, Hauts-De-France, France
+
+
+
+
+
+	
+	
+	
+		
+	
+
+
+&amp;lt;br&amp;gt;Mariage : Mariage avec: André SWALE24 janv 19
+4 CONC 80
+	
+	 Montpellier, Hérault, Occitanie, France
+
+&amp;lt;br&amp;gt;Décès : 19 nov 2015
+	
+	 Soubès, Hérault, Occitanie, France
+
+&amp;lt;br&amp;gt;Mari : André SWALE
+2 EVEN Record
+3 ROLE 14100:2694635353:
+1 RIN MH:I500143
+1 _UID 6AA954CC8C8A9B315AF6B35E10791A7B
+0 @I500144@ INDI
+1 _UPD 15 SEP 2026 09:26:07 GMT -0500 
+1 NAME Danielle /SWALE/
+2 GIVN Danielle
+2 SURN SWALE
+2 _MARNM BOUCHARD
+1 SEX F
+1 BIRT
+2 DATE 19 APR 1938
+2 PLAC Gouvieux, 60270, Oise, Picardie, FRANCE
+1 RESI
+2 ADDR
+3 ADR1 Gouvieux, 60282, Oise, Picardie, FRANCE
+1 DEAT Y
+1 FAMC @F500042@
+1 SOUR @S500021@
+2 PAGE Madame Danielle BOUCHARD (née SWALE)
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Smart Match
+2 EVEN Discovery
+1 RIN MH:I500144
+1 _UID 6AA9552123EDC34B76A239EE22735545
+0 @I500146@ INDI
+1 _UPD 15 SEP 2026 16:18:22 GMT -0500 
+1 NAME Leopold /gaudron/
+2 GIVN Leopold
+2 SURN gaudron
+1 SEX M
+1 DEAT Y
+1 FAMS @F500045@
+1 SOUR @S500038@
+2 PAGE Leopold gaudron
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500146
+1 _UID 6AA9B6034EEE9C86D51C69503E751CD1
+0 @I500147@ INDI
+1 _UPD 15 SEP 2026 16:18:22 GMT -0500 
+1 NAME Jeanne /MONNIER/
+2 GIVN Jeanne
+2 SURN MONNIER
+2 _MARNM GAUDRON
+1 SEX F
+1 BIRT
+2 DATE 3 FEB 1896
+2 PLAC Méricout (62) - FRANCE
+1 DEAT Y
+2 DATE 6 AUG 1971
+2 PLAC Lagny (77) - PARIS
+1 FAMS @F500045@
+1 FAMC @F500050@
+1 SOUR @S500038@
+2 PAGE Jeanne MONNIER
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500147
+1 _UID 6AA9B60371112C8AD51C69503E751CD1
+0 @I500148@ INDI
+1 _UPD 15 SEP 2026 16:18:22 GMT -0500 
+1 NAME Léon /MERGEY/
+2 GIVN Léon
+2 SURN MERGEY
+1 SEX M
+1 BIRT
+2 DATE 15 APR 1880
+2 PLAC Binges
+1 DEAT Y
+2 DATE 8 JUN 1939
+2 PLAC Paris
+1 FAMS @F500046@
+1 SOUR @S500038@
+2 PAGE Léon MERGEY
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500148
+1 _UID 6AA9B603903A6C8DD51C69503E751CD1
+0 @I500149@ INDI
+1 _UPD 15 SEP 2026 16:18:23 GMT -0500 
+1 NAME Mathilde Marie /GILLOT/
+2 GIVN Mathilde Marie
+2 SURN GILLOT
+2 _MARNM MERGEY
+1 SEX F
+1 BIRT
+2 DATE 28 MAY 1882
+2 PLAC Paris
+1 DEAT Y
+2 DATE 29 MAY 1911
+2 PLAC Bréviandes, Aube, Grand Est, France
+1 FAMS @F500046@
+1 SOUR @S500038@
+2 PAGE Mathilde Marie GILLOT
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500149
+1 _UID 6AA9B603A4A58C90D51C69503E751CD1
+0 @I500150@ INDI
+1 _UPD 15 SEP 2026 16:18:23 GMT -0500 
+1 NAME René /FAILLY/
+2 GIVN René
+2 SURN FAILLY
+1 SEX M
+1 BIRT
+1 DEAT Y
+1 FAMS @F500047@
+1 SOUR @S500038@
+2 PAGE René FAILLY
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500150
+1 _UID 6AA9B603C6761C93D51C69503E751CD1
+0 @I500151@ INDI
+1 _UPD 15 SEP 2026 16:18:23 GMT -0500 
+1 NAME Charles /SHEPHERD/
+2 GIVN Charles
+2 SURN SHEPHERD
+1 SEX M
+1 BIRT
+2 DATE 18 MAY 1857
+2 PLAC district Kellering, Swan(n) Street, Northhampton
+1 DEAT Y
+2 DATE 6 JAN 1894
+2 PLAC Clermont
+2 AGE 36
+1 FAMS @F500048@
+1 FAMC @F500051@
+1 SOUR @S500038@
+2 PAGE Charles SHEPHERD
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500151
+1 _UID 6AA9B603E36ECC97D51C69503E751CD1
+0 @I500152@ INDI
+1 _UPD 15 SEP 2026 16:18:23 GMT -0500 
+1 NAME Clementine /CHAMPAGNE/
+2 GIVN Clementine
+2 SURN CHAMPAGNE
+2 _MARNM SHEPHERD
+1 SEX F
+1 BIRT
+2 DATE 28 APR 1862
+2 PLAC Lamorlaye
+1 DEAT Y
+2 DATE 1946
+2 PLAC Asnieres sur oise
+2 AGE 83-84
+1 FAMS @F500048@
+1 FAMC @F500052@
+1 SOUR @S500038@
+2 PAGE Clementine CHAMPAGNE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500152
+1 _UID 6AA9B60404900C9AD51C69503E751CD1
+0 @I500153@ INDI
+1 _UPD 15 SEP 2026 16:18:23 GMT -0500 
+1 NAME Gaston /Liger/
+2 GIVN Gaston
+2 SURN Liger
+1 SEX M
+1 DEAT Y
+1 FAMS @F500049@
+1 SOUR @S500038@
+2 PAGE Gaston Liger
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500153
+1 _UID 6AA9B604212A3C9DD51C69503E751CD1
+0 @I500154@ INDI
+1 _UPD 15 SEP 2026 16:17:56 GMT -0500 
+1 NAME  /Liger/
+2 SURN Liger
+1 SEX F
+1 FAMS @F500053@
+1 FAMC @F500049@
+1 SOUR @S500038@
+2 PAGE Inconnu Liger
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500154
+1 _UID 6AA9B6043E402CA1D51C69503E751CD1
+0 @I500155@ INDI
+1 _UPD 15 SEP 2026 16:18:23 GMT -0500 
+1 NAME Ferdinan /Monier/
+2 GIVN Ferdinan
+2 SURN Monier
+1 SEX M
+1 BIRT
+2 DATE 1863
+1 DEAT Y
+1 FAMS @F500050@
+1 SOUR @S500038@
+2 PAGE Ferdinan Monier
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500155
+1 _UID 6AA9B6045A25ECA3D51C69503E751CD1
+0 @I500156@ INDI
+1 _UPD 15 SEP 2026 16:18:23 GMT -0500 
+1 NAME Marie Anne Joseph /Delville/
+2 GIVN Marie Anne Joseph
+2 SURN Delville
+2 _MARNM Monier
+1 SEX F
+1 BIRT
+2 DATE 1863
+1 DEAT Y
+1 FAMS @F500050@
+1 SOUR @S500038@
+2 PAGE Marie Anne Joseph Delville
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500156
+1 _UID 6AA9B60470273CA6D51C69503E751CD1
+0 @I500157@ INDI
+1 _UPD 15 SEP 2026 16:18:23 GMT -0500 
+1 NAME John /SHEPHERD/
+2 GIVN John
+2 SURN SHEPHERD
+1 SEX M
+1 BIRT
+1 DEAT Y
+1 FAMS @F500051@
+1 SOUR @S500038@
+2 PAGE John SHEPHERD
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500157
+1 _UID 6AA9B6048D143CA9D51C69503E751CD1
+0 @I500158@ INDI
+1 _UPD 15 SEP 2026 16:18:23 GMT -0500 
+1 NAME Noel auguste /CHAMPAGNE/
+2 GIVN Noel auguste
+2 SURN CHAMPAGNE
+1 SEX M
+1 BIRT
+2 DATE 27 DEC 1828
+2 PLAC Lamorlaye
+1 DEAT Y
+2 DATE 1912
+2 PLAC Lamorlaye
+2 AGE 83-84
+1 FAMS @F500052@
+1 FAMC @F500054@
+1 SOUR @S500038@
+2 PAGE Noel auguste CHAMPAGNE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500158
+1 _UID 6AA9B604A295ACACD51C69503E751CD1
+0 @I500159@ INDI
+1 _UPD 15 SEP 2026 16:18:23 GMT -0500 
+1 NAME Marie eugenie Rose /MANSION/
+2 GIVN Marie eugenie Rose
+2 SURN MANSION
+2 _MARNM CHAMPAGNE
+1 SEX F
+1 BIRT
+2 DATE 2 APR 1833
+2 PLAC Lamorlaye
+1 DEAT Y
+2 DATE 1914
+2 PLAC Lamorlaye
+2 AGE 80-81
+1 FAMS @F500052@
+1 FAMC @F500055@
+1 SOUR @S500038@
+2 PAGE Marie eugenie Rose MANSION
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500159
+1 _UID 6AA9B604B7639CAFD51C69503E751CD1
+0 @I500160@ INDI
+1 _UPD 15 SEP 2026 16:18:23 GMT -0500 
+1 NAME Loui /Fournier/
+2 GIVN Loui
+2 SURN Fournier
+1 SEX M
+1 BIRT
+2 DATE 1931
+1 DEAT Y
+2 DATE 2009
+1 FAMS @F500053@
+1 FAMC @F500056@
+1 SOUR @S500038@
+2 PAGE Loui Fournier
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500160
+1 _UID 6AA9B604D486ACB2D51C69503E751CD1
+0 @I500161@ INDI
+1 _UPD 15 SEP 2026 16:18:23 GMT -0500 
+1 NAME Nicolas Magloir /CHAMPAGNE/
+2 GIVN Nicolas Magloir
+2 SURN CHAMPAGNE
+1 SEX M
+1 BIRT
+2 DATE 23 FEB 1799
+1 DEAT Y
+1 FAMS @F500054@
+1 SOUR @S500038@
+2 PAGE Nicolas Magloir CHAMPAGNE
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500161
+1 _UID 6AA9B60501537CB6D51C69503E751CD1
+0 @I500162@ INDI
+1 _UPD 15 SEP 2026 16:18:24 GMT -0500 
+1 NAME Rosalie Jeanne /LONGA/
+2 GIVN Rosalie Jeanne
+2 SURN LONGA
+2 _MARNM CHAMPAGNE
+1 SEX F
+1 BIRT
+2 DATE 12 OCT 1798
+2 PLAC Coye la foret
+1 DEAT Y
+1 FAMS @F500054@
+1 SOUR @S500038@
+2 PAGE Rosalie Jeanne LONGA
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500162
+1 _UID 6AA9B6052AD49CB9D51C69503E751CD1
+0 @I500163@ INDI
+1 _UPD 15 SEP 2026 16:18:24 GMT -0500 
+1 NAME Alexandre Pierre /MANSION/
+2 GIVN Alexandre Pierre
+2 SURN MANSION
+1 SEX M
+1 BIRT
+2 DATE 13 DEC 1799
+2 PLAC Lamorlaye
+1 DEAT Y
+1 FAMS @F500055@
+1 SOUR @S500038@
+2 PAGE Alexandre Pierre MANSION
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500163
+1 _UID 6AA9B6054759DCBCD51C69503E751CD1
+0 @I500164@ INDI
+1 _UPD 15 SEP 2026 16:18:24 GMT -0500 
+1 NAME Louise Marguerite suzanne /RIMBERT/
+2 GIVN Louise Marguerite suzanne
+2 SURN RIMBERT
+2 _MARNM MANSION
+1 SEX F
+1 BIRT
+2 DATE 8 JUL 1798
+2 PLAC Lamorlaye
+1 DEAT Y
+1 FAMS @F500055@
+1 SOUR @S500038@
+2 PAGE Louise Marguerite suzanne RIMBERT
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500164
+1 _UID 6AA9B6055C39CCBFD51C69503E751CD1
+0 @I500165@ INDI
+1 _UPD 15 SEP 2026 16:18:24 GMT -0500 
+1 NAME Henriette //
+2 GIVN Henriette
+1 SEX F
+1 DEAT Y
+1 FAMS @F500056@
+1 SOUR @S500038@
+2 PAGE Henriette
+2 QUAY 3
+2 DATA
+3 DATE 15 SEP 2026
+3 TEXT Ajouté via une Person Discovery
+2 EVEN Discovery
+1 RIN MH:I500165
+1 _UID 6AA9B60577863CC2D51C69503E751CD1
+0 @F500001@ FAM
+1 _UPD 15 SEP 2026 04:45:52 GMT -0500
+1 HUSB @I500001@
+1 WIFE @I500002@
+1 CHIL @I500012@
+1 CHIL @I500008@
+1 CHIL @I500064@
+1 CHIL @I500005@
+1 CHIL @I500065@
+1 RIN MH:F500001
+1 _UID 6AA913D0C58E2A36E130B047D985EB63
+1 MARR
+0 @F500002@ FAM
+1 _UPD 15 SEP 2026 04:47:13 GMT -0500
+1 HUSB @I500003@
+1 WIFE @I500004@
+1 CHIL @I500001@
+1 RIN MH:F500002
+1 _UID 6AA91420A81EA7EEE91905C6BCC64A1A
+0 @F500003@ FAM
+1 _UPD 15 SEP 2026 04:49:32 GMT -0500
+1 HUSB @I500006@
+1 WIFE @I500007@
+1 CHIL @I500002@
+1 RIN MH:F500003
+1 _UID 6AA914AC618A15041A1B22BAD4E20856
+0 @F500004@ FAM
+1 _UPD 15 SEP 2026 04:55:27 GMT -0500
+1 HUSB @I500009@
+1 WIFE @I500010@
+1 CHIL @I500003@
+1 RIN MH:F500004
+1 _UID 6AA9160F06251DC48FFEFCC5982F83C9
+0 @F500005@ FAM
+1 _UPD 15 SEP 2026 05:01:11 GMT -0500
+1 HUSB @I500008@
+1 WIFE @I500011@
+1 CHIL @I500013@
+1 RIN MH:F500005
+1 _UID 6AA91767EBD623724387EF8D1BF00D23
+1 MARR
+0 @F500007@ FAM
+1 _UPD 15 SEP 2026 05:10:02 GMT -0500
+1 HUSB @I500005@
+1 WIFE @I500015@
+1 CHIL @I500016@
+1 RIN MH:F500007
+1 _UID 6AA9197A1DE8D681A8FA4D04000B5854
+1 MARR
+0 @F500008@ FAM
+1 _UPD 15 SEP 2026 05:10:02 GMT -0500
+1 HUSB @I500016@
+1 WIFE @I500017@
+1 CHIL @I500019@
+1 RIN MH:F500008
+1 _UID 6AA9197A4FB70687A8FA4D04000B5854
+1 MARR
+0 @F500009@ FAM
+1 _UPD 15 SEP 2026 05:10:02 GMT -0500
+1 HUSB @I500016@
+1 WIFE @I500018@
+1 RIN MH:F500009
+1 _UID 6AA9197A69DA168BA8FA4D04000B5854
+1 MARR
+0 @F500010@ FAM
+1 _UPD 15 SEP 2026 05:10:02 GMT -0500
+1 HUSB @I500019@
+1 WIFE @I500020@
+1 CHIL @I500021@
+1 RIN MH:F500010
+1 _UID 6AA9197A93D9B691A8FA4D04000B5854
+1 MARR
+0 @F500011@ FAM
+1 _UPD 15 SEP 2026 05:10:02 GMT -0500
+1 HUSB @I500022@
+1 WIFE @I500023@
+1 CHIL @I500020@
+1 RIN MH:F500011
+1 _UID 6AA9197AC4E80697A8FA4D04000B5854
+0 @F500012@ FAM
+1 _UPD 15 SEP 2026 05:10:02 GMT -0500
+1 HUSB @I500021@
+1 WIFE @I500024@
+1 CHIL @I500025@
+1 RIN MH:F500012
+1 _UID 6AA9197AEB5FB69CA8FA4D04000B5854
+1 MARR
+0 @F500013@ FAM
+1 _UPD 15 SEP 2026 05:10:03 GMT -0500
+1 HUSB @I500026@
+1 WIFE @I500025@
+1 CHIL @I500027@
+1 RIN MH:F500013
+1 _UID 6AA9197B223436A2A8FA4D04000B5854
+1 MARR
+2 DATE 29 MAR 1805
+2 PLAC York, England
+1 MARR
+2 DATE 1820
+2 PLAC Hemsley Yorkshire
+0 @F500014@ FAM
+1 _UPD 15 SEP 2026 05:10:03 GMT -0500
+1 HUSB @I500028@
+1 WIFE @I500029@
+1 CHIL @I500026@
+1 RIN MH:F500014
+1 _UID 6AA9197B5D0846A9A8FA4D04000B5854
+0 @F500015@ FAM
+1 _UPD 15 SEP 2026 05:10:03 GMT -0500
+1 HUSB @I500030@
+1 WIFE @I500027@
+1 CHIL @I500042@
+1 CHIL @I500044@
+1 CHIL @I500037@
+1 CHIL @I500040@
+1 CHIL @I500038@
+1 CHIL @I500043@
+1 CHIL @I500047@
+1 CHIL @I500046@
+1 CHIL @I500036@
+1 CHIL @I500041@
+1 CHIL @I500035@
+1 CHIL @I500045@
+1 CHIL @I500034@
+1 CHIL @I500039@
+1 CHIL @I500033@
+1 CHIL @I500031@
+1 CHIL @I500032@
+1 RIN MH:F500015
+1 _UID 6AA9197B83F4D6AEA8FA4D04000B5854
+1 MARR
+2 DATE 1837
+2 PLAC Helmsley, NRY, ENG
+1 EVEN
+2 TYPE Jul-Sep  24 247
+2 DATE 1837
+2 PLAC Helmsley, NRY, ENG
+2 NOTE Jul-Sep  24 247
+0 @F500016@ FAM
+1 _UPD 15 SEP 2026 05:17:50 GMT -0500
+1 HUSB @I500013@
+1 WIFE @I500054@
+1 CHIL @I500058@
+1 CHIL @I500057@
+1 RIN MH:F500016
+1 _UID 6AA91B4E826D47126D83D9AB48888F23
+1 MARR
+0 @F500017@ FAM
+1 _UPD 15 SEP 2026 05:17:50 GMT -0500
+1 HUSB @I500013@
+1 WIFE @I500055@
+1 RIN MH:F500017
+1 _UID 6AA91B4EB0D057186D83D9AB48888F23
+1 MARR
+0 @F500018@ FAM
+1 _UPD 15 SEP 2026 05:17:50 GMT -0500
+1 HUSB @I500008@
+1 RIN MH:F500018
+1 _UID 6AA91B4EDDF2A71E6D83D9AB48888F23
+0 @F500019@ FAM
+1 _UPD 15 SEP 2026 05:25:19 GMT -0500
+1 HUSB @I500058@
+1 WIFE @I500059@
+1 CHIL @I500061@
+1 CHIL @I500063@
+1 CHIL @I500062@
+1 CHIL @I500060@
+1 RIN MH:F500019
+1 _UID 6AA91D0F1D4CB0B5DF15E1CA8C5388EE
+1 MARR
+2 DATE 12 APR 1692
+2 PLAC Harewood, Yorkshire, England, United Kingdom
+0 @F500020@ FAM
+1 _UPD 15 SEP 2026 05:37:47 GMT -0500
+1 HUSB @I500057@
+1 WIFE @I500066@
+1 CHIL @I500067@
+1 CHIL @I500068@
+1 CHIL @I500069@
+1 CHIL @I500075@
+1 CHIL @I500070@
+1 CHIL @I500071@
+1 CHIL @I500072@
+1 CHIL @I500073@
+1 CHIL @I500074@
+1 RIN MH:F500020
+1 _UID 6AA91FFB91BD6D5F0491418DD3B45237
+1 MARR
+0 @F500021@ FAM
+1 _UPD 15 SEP 2026 05:44:06 GMT -0500
+1 HUSB @I500069@
+1 WIFE @I500076@
+1 CHIL @I500082@
+1 CHIL @I500077@
+1 CHIL @I500081@
+1 CHIL @I500080@
+1 CHIL @I500079@
+1 CHIL @I500078@
+1 RIN MH:F500021
+1 _UID 6AA9217629933B0843453796C3B8F1FC
+1 MARR
+2 DATE 26 JAN 1730
+2 PLAC Hunsingore, Wetherby, Yorkshire, England
+0 @F500022@ FAM
+1 _UPD 15 SEP 2026 05:47:35 GMT -0500
+1 HUSB @I500081@
+1 WIFE @I500083@
+1 CHIL @I500084@
+1 RIN MH:F500022
+1 _UID 6AA92247C121527D101E6A5DF57F39C5
+1 MARR
+2 DATE 22 MAR 1764
+2 PLAC Marton With Grafton, York, England
+0 @F500023@ FAM
+1 _UPD 15 SEP 2026 06:02:26 GMT -0500
+1 HUSB @I500084@
+1 WIFE @I500085@
+1 CHIL @I500087@
+1 CHIL @I500089@
+1 CHIL @I500090@
+1 CHIL @I500091@
+1 CHIL @I500088@
+1 CHIL @I500092@
+1 CHIL @I500086@
+1 CHIL @I500093@
+1 RIN MH:F500023
+1 _UID 6AA925C202D3516CDC28641E0DB58C71
+1 MARR
+0 @F500024@ FAM
+1 _UPD 15 SEP 2026 06:03:21 GMT -0500
+1 HUSB @I500091@
+1 WIFE @I500094@
+1 CHIL @I500095@
+1 CHIL @I500096@
+1 RIN MH:F500024
+1 _UID 6AA925F90F5C9D055D92293B8DAFC8B9
+1 MARR
+0 @F500025@ FAM
+1 _UPD 15 SEP 2026 06:05:27 GMT -0500
+1 HUSB @I500095@
+1 WIFE @I500097@
+1 CHIL @I500098@
+1 RIN MH:F500025
+1 _UID 6AA92677D85DF7712EFDA6FCB968B870
+1 MARR
+0 @F500026@ FAM
+1 _UPD 15 SEP 2026 06:08:32 GMT -0500
+1 HUSB @I500098@
+1 WIFE @I500099@
+1 CHIL @I500113@
+1 CHIL @I500102@
+1 CHIL @I500103@
+1 CHIL @I500106@
+1 CHIL @I500112@
+1 CHIL @I500104@
+1 CHIL @I500105@
+1 CHIL @I500110@
+1 CHIL @I500108@
+1 CHIL @I500109@
+1 CHIL @I500111@
+1 CHIL @I500107@
+1 RIN MH:F500026
+1 _UID 6AA9273065C946703F2A1FA723BD822D
+1 MARR
+2 DATE 23 MAR 1907
+2 PLAC Lamorlaye, Oise, Hauts-De-France, France
+2 NOTE Mariage avec: James Carter SWALE
+0 @F500030@ FAM
+1 _UPD 15 SEP 2026 06:46:56 GMT -0500
+1 HUSB @I500113@
+1 WIFE @I500116@
+1 CHIL @I500118@
+1 CHIL @I500119@
+1 CHIL @I500120@
+1 RIN MH:F500030
+1 _UID 6AA93030A5E69FBE70DDD0DE1AE82AC3
+1 MARR
+2 DATE 3 MAY 1948
+2 PLAC Paris, Île-De-France, France
+2 NOTE Mariage avec: James Charles SWALE
+1 EVEN
+2 TYPE Séparés
+0 @F500031@ FAM
+1 _UPD 15 SEP 2026 06:46:56 GMT -0500
+1 HUSB @I500113@
+1 WIFE @I500117@
+1 RIN MH:F500031
+1 _UID 6AA93030E9175FC670DDD0DE1AE82AC3
+1 MARR
+2 DATE 5 FEB 1949
+2 PLAC Le Pré-Saint-Gervais, Seine-Saint-Denis, Île-De-France, France
+2 NOTE Mariage avec: Swale JAMES CHARLES
+0 @F500032@ FAM
+1 _UPD 15 SEP 2026 06:53:04 GMT -0500
+1 HUSB @I500118@
+1 WIFE @I500121@
+1 CHIL @I500122@
+1 CHIL @I500123@
+1 RIN MH:F500032
+1 _UID 6AA931A0BCDE098199CCA4BEF8051C96
+1 MARR
+0 @F500033@ FAM
+1 _UPD 15 SEP 2026 06:57:53 GMT -0500
+1 HUSB @I500123@
+1 WIFE @I500125@
+1 CHIL @I500124@
+1 RIN MH:F500033
+1 _UID 6AA932C1C7EE0CAE8CE8E3FFA65B88E0
+0 @F500034@ FAM
+1 _UPD 15 SEP 2026 07:13:38 GMT -0500
+1 HUSB @I500126@
+1 WIFE @I500070@
+1 CHIL @I500127@
+1 RIN MH:F500034
+1 _UID 6AA9367210B967839B7C7D9E94CFE0EE
+1 MARR
+0 @F500035@ FAM
+1 _UPD 15 SEP 2026 09:09:17 GMT -0500
+1 HUSB @I500120@
+1 WIFE @I500128@
+1 RIN MH:F500035
+1 _UID 6AA9518D4922E9A67B1567B23C2CFEA4
+1 MARR
+0 @F500038@ FAM
+1 _UPD 15 SEP 2026 09:15:42 GMT -0500
+1 HUSB @I500103@
+1 WIFE @I500134@
+1 RIN MH:F500038
+1 _UID 6AA9530EB367EB3D60571302DB3E0342
+1 EVEN
+2 TYPE MYHERITAGE:REL_UNKNOWN
+0 @F500039@ FAM
+1 _UPD 15 SEP 2026 09:16:09 GMT -0500
+1 HUSB @I500098@
+1 CHIL @I500135@
+1 RIN MH:F500039
+1 _UID 6AA9532959BAE538FAE71F1649FE3BDD
+0 @F500040@ FAM
+1 _UPD 15 SEP 2026 09:19:45 GMT -0500
+1 HUSB @I500112@
+1 WIFE @I500136@
+1 CHIL @I500137@
+1 RIN MH:F500040
+1 _UID 6AA95401C0FE6BF821F3F6FCF421ACFB
+1 MARR
+2 DATE 13 JUN 1936
+2 PLAC Asnières-Sur-Oise, Val-D'oise, Île-De-France, France
+2 NOTE Mariage avec: Georges SWALE
+0 @F500041@ FAM
+1 _UPD 15 SEP 2026 09:20:09 GMT -0500
+1 HUSB @I500105@
+1 WIFE @I500138@
+1 CHIL @I500139@
+1 RIN MH:F500041
+1 _UID 6AA9541955E30EDA5D7D44A01BF0E1DA
+1 MARR
+0 @F500042@ FAM
+1 _UPD 15 SEP 2026 09:21:00 GMT -0500
+1 HUSB @I500110@
+1 WIFE @I500140@
+1 CHIL @I500144@
+1 CHIL @I500141@
+1 RIN MH:F500042
+1 _UID 6AA9544C34D1DE7BE2B1C33F2B6ECD35
+1 MARR
+2 DATE 24 AUG 1937
+2 PLAC Gouvieux, Oise, Hauts-De-France, France
+2 NOTE Mariage avec: Georgette Valentine CAQUET
+0 @F500043@ FAM
+1 _UPD 15 SEP 2026 09:23:08 GMT -0500
+1 HUSB @I500108@
+1 WIFE @I500142@
+1 RIN MH:F500043
+1 _UID 6AA954CC3999DB2F5AF6B35E10791A7B
+1 MARR
+2 DATE 6 OCT 1945
+2 PLAC Asnières-Sur-Oise, Val D'oise, Île-De-France, France
+2 NOTE Mariage avec: André SWALE
+0 @F500044@ FAM
+1 _UPD 15 SEP 2026 09:23:08 GMT -0500
+1 HUSB @I500108@
+1 WIFE @I500143@
+1 RIN MH:F500044
+1 _UID 6AA954CC92B22B325AF6B35E10791A7B
+1 MARR
+2 DATE 24 JAN 1980
+2 PLAC Montpellier, Hérault, Occitanie, France
+2 NOTE Mariage avec: Suzanne Gisèle LEFORT
+0 @F500045@ FAM
+1 _UPD 15 SEP 2026 16:17:55 GMT -0500
+1 HUSB @I500146@
+1 WIFE @I500147@
+1 CHIL @I500121@
+1 RIN MH:F500045
+1 _UID 6AA9B603500EDC87D51C69503E751CD1
+1 MARR
+0 @F500046@ FAM
+1 _UPD 15 SEP 2026 16:17:55 GMT -0500
+1 HUSB @I500148@
+1 WIFE @I500149@
+1 CHIL @I500116@
+1 RIN MH:F500046
+1 _UID 6AA9B60390DD6C8ED51C69503E751CD1
+1 MARR
+2 DATE 5 OCT 1920
+2 PLAC Paris
+0 @F500047@ FAM
+1 _UPD 15 SEP 2026 16:17:55 GMT -0500
+1 HUSB @I500150@
+1 WIFE @I500119@
+1 RIN MH:F500047
+1 _UID 6AA9B603C7396C94D51C69503E751CD1
+1 MARR
+0 @F500048@ FAM
+1 _UPD 15 SEP 2026 16:17:56 GMT -0500
+1 HUSB @I500151@
+1 WIFE @I500152@
+1 CHIL @I500099@
+1 RIN MH:F500048
+1 _UID 6AA9B603E40C5C98D51C69503E751CD1
+1 MARR
+0 @F500049@ FAM
+1 _UPD 15 SEP 2026 16:17:56 GMT -0500
+1 HUSB @I500153@
+1 WIFE @I500102@
+1 CHIL @I500154@
+1 RIN MH:F500049
+1 _UID 6AA9B6042209DC9ED51C69503E751CD1
+1 MARR
+0 @F500050@ FAM
+1 _UPD 15 SEP 2026 16:17:56 GMT -0500
+1 HUSB @I500155@
+1 WIFE @I500156@
+1 CHIL @I500147@
+1 RIN MH:F500050
+1 _UID 6AA9B6045ACD4CA4D51C69503E751CD1
+1 MARR
+0 @F500051@ FAM
+1 _UPD 15 SEP 2026 16:17:56 GMT -0500
+1 HUSB @I500157@
+1 CHIL @I500151@
+1 RIN MH:F500051
+1 _UID 6AA9B6048DAFDCAAD51C69503E751CD1
+0 @F500052@ FAM
+1 _UPD 15 SEP 2026 16:17:56 GMT -0500
+1 HUSB @I500158@
+1 WIFE @I500159@
+1 CHIL @I500152@
+1 RIN MH:F500052
+1 _UID 6AA9B604A3328CADD51C69503E751CD1
+1 MARR
+0 @F500053@ FAM
+1 _UPD 15 SEP 2026 16:17:56 GMT -0500
+1 HUSB @I500160@
+1 WIFE @I500154@
+1 RIN MH:F500053
+1 _UID 6AA9B604D5239CB3D51C69503E751CD1
+1 MARR
+0 @F500054@ FAM
+1 _UPD 15 SEP 2026 16:17:57 GMT -0500
+1 HUSB @I500161@
+1 WIFE @I500162@
+1 CHIL @I500158@
+1 RIN MH:F500054
+1 _UID 6AA9B60501F72CB7D51C69503E751CD1
+1 MARR
+0 @F500055@ FAM
+1 _UPD 15 SEP 2026 16:17:57 GMT -0500
+1 HUSB @I500163@
+1 WIFE @I500164@
+1 CHIL @I500159@
+1 RIN MH:F500055
+1 _UID 6AA9B605485D2CBDD51C69503E751CD1
+1 MARR
+0 @F500056@ FAM
+1 _UPD 15 SEP 2026 16:17:57 GMT -0500
+1 WIFE @I500165@
+1 CHIL @I500160@
+1 RIN MH:F500056
+1 _UID 6AA9B605781FCCC3D51C69503E751CD1
+0 @S500001@ SOUR
+1 _UPD 15 SEP 2026 04:47:12 GMT -0500 
+1 AUTH Dale Hurst
+1 TITL Hurst Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Hurst Web Site</p>Arbre généalogique: 1168718181-2
+1 _TYPE Discovery
+1 _MEDI 1168718181-2
+0 @S500002@ SOUR
+1 _UPD 15 SEP 2026 04:49:32 GMT -0500 
+1 AUTH Brittany Martin
+1 TITL Martin Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Martin Web Site</p>Arbre généalogique: 1229153602-11
+1 _TYPE Discovery
+1 _MEDI 1229153602-11
+0 @S500003@ SOUR
+1 _UPD 15 SEP 2026 04:54:39 GMT -0500 
+1 AUTH Brittany Martin
+1 TITL Martin Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Martin Web Site</p>Arbre généalogique: 1229153602-11
+1 _TYPE Smart Matching
+1 _MEDI 1229153602-11
+0 @S500004@ SOUR
+1 _UPD 15 SEP 2026 04:55:27 GMT -0500 
+1 AUTH Steve Reading
+1 TITL Reading/Petrachuk Family
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Reading/Petrachuk Family</p>Arbre généalogique: 1334233242-16
+1 _TYPE Discovery
+1 _MEDI 1334233242-16
+0 @S500005@ SOUR
+1 _UPD 15 SEP 2026 04:57:18 GMT -0500 
+1 AUTH Tom Upward
+1 TITL Upward Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Upward Web Site</p>Arbre généalogique: 860632701-4
+1 _TYPE Smart Matching
+1 _MEDI 860632701-4
+0 @S500006@ SOUR
+1 _UPD 15 SEP 2026 05:01:12 GMT -0500 
+1 AUTH Jayne Hobson
+1 TITL Hobson Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Hobson Web Site</p>Arbre généalogique: 1463104442-1
+1 _TYPE Discovery
+1 _MEDI 1463104442-1
+0 @S500007@ SOUR
+1 _UPD 15 SEP 2026 05:04:14 GMT -0500 
+1 AUTH Sarah Davey
+1 TITL swale Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: swale Web Site</p>Arbre généalogique: 127548871-1
+1 _TYPE Smart Matching
+1 _MEDI 127548871-1
+0 @S500008@ SOUR
+1 _UPD 15 SEP 2026 05:04:46 GMT -0500 
+1 AUTH Justine Croker-Jones
+1 TITL Croker-Jones Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Croker-Jones Web Site</p>Arbre généalogique: 813608881-4
+1 _TYPE Smart Matching
+1 _MEDI 813608881-4
+0 @S500009@ SOUR
+1 _UPD 15 SEP 2026 05:06:27 GMT -0500 
+1 AUTH Mary L Parker
+1 TITL Parker Family Site (FTDNA)
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Parker Family Site (FTDNA)</p>Arbre généalogique: 1660328028-1
+1 _TYPE Smart Matching
+1 _MEDI 1660328028-1
+0 @S500010@ SOUR
+1 _UPD 15 SEP 2026 05:10:02 GMT -0500 
+1 AUTH Patrick Corner-Walker
+1 TITL Corner-Walker Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Corner-Walker Web Site</p>Arbre généalogique: 528598341-7
+1 _TYPE Discovery
+1 _MEDI 528598341-7
+0 @S500011@ SOUR
+1 _UPD 15 SEP 2026 05:25:19 GMT -0500 
+1 TITL Arbre généalogique FamilySearch
+1 PUBL MyHeritage
+1 TEXT L'arbre généalogique FamilySearch est publié par MyHeritage sous licence de FamilySearch International, la plus grande organisation de généalogie du monde. FamilySearch est une organisation à bu
+2 CONC t non lucratif parrainé par l'Église de Jésus-Christ des Saints des Derniers Jours (Mormons).
+1 _TYPE Collection
+1 _MEDI 40001
+0 @S500012@ SOUR
+1 _UPD 15 SEP 2026 05:32:59 GMT -0500 
+1 AUTH John Bok
+1 TITL Bok Family Website-Australia
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Bok Family Website-Australia</p>Arbre généalogique: 115627171-5
+1 _TYPE Smart Matching
+1 _MEDI 115627171-5
+0 @S500013@ SOUR
+1 _UPD 15 SEP 2026 05:37:47 GMT -0500 
+1 TITL Geni World Family Tree
+1 PUBL MyHeritage
+1 TEXT Le Geni World Family Tree se trouve sur <A href="http://www.geni.com" target="_blank">www.Geni.com</a>. Geni est détenu et exploité par MyHeritage.
+1 _TYPE Collection
+1 _MEDI 40000
+0 @S500014@ SOUR
+1 _UPD 15 SEP 2026 05:41:01 GMT -0500 
+1 AUTH Jayne Hobson
+1 TITL Hobson Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Hobson Web Site</p>Arbre généalogique: 1463104442-1
+1 _TYPE Smart Matching
+1 _MEDI 1463104442-1
+0 @S500015@ SOUR
+1 _UPD 15 SEP 2026 05:48:20 GMT -0500 
+1 TITL Angleterre, Mariages, 1538-1973
+1 PUBL MyHeritage
+1 _TYPE Collection
+1 _MEDI 30043
+0 @S500016@ SOUR
+1 _UPD 15 SEP 2026 05:49:15 GMT -0500 
+1 TITL Angleterre, Naissances et Baptêmes, 1538-1975
+1 PUBL MyHeritage
+1 _TYPE Collection
+1 _MEDI 30042
+0 @S500017@ SOUR
+1 _UPD 15 SEP 2026 06:01:55 GMT -0500 
+1 AUTH Joseph Richardt
+1 TITL Richardt Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Richardt Web Site</p>Arbre généalogique: 149524101-1
+1 _TYPE Discovery
+1 _MEDI 149524101-1
+0 @S500018@ SOUR
+1 _UPD 15 SEP 2026 06:02:48 GMT -0500 
+1 AUTH carol ashby
+1 TITL ashby Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: ashby Web Site</p>Arbre généalogique: 256477921-1
+1 _TYPE Discovery
+1 _MEDI 256477921-1
+0 @S500019@ SOUR
+1 _UPD 15 SEP 2026 06:03:56 GMT -0500 
+1 TITL Recensement du Royaume-Uni & Pays de Galles, 1841
+1 PUBL MyHeritage
+1 TEXT Lors du recensement de 1841 une politique d'arrondi inférieur des âges était en œuvre. Ainsi, les gens âgés de 15 à 19 ans furent enregistrés comme âgés de 15 ans, de 20 à 24 ans enregistr�
+2 CONC �s comme âgés de 20 ans, de 25 à 29 ans comme âgés de 25 ans et ainsi de suite.
+2 CONC En 1841, ce fût la première fois où le chef de chaque ménage reçût un formulaire à remplir au nom de toutes les personnes présentes dans le logement à la date fixée. Ce système constitue en
+2 CONC core la base de la méthode utilisée aujourd'hui.
+2 CONC <b>Que pouvez-vous trouver dans le recensement de 1841?</b>
+2 CONC Les recensements peuvent vous aider à déterminer qui étaient vos ancêtres et également vous renseigner sur:
+2 CONC - Où vos ancêtres vivaient
+2 CONC - Avec qui vivaient-ils avec
+2 CONC - Quelles étaient leurs métiers
+2 CONC - S'ils avaient des serviteurs
+2 CONC - Qui étaient leurs voisins
+2 CONC - S'ils avaient des frères et sœurs
+2 CONC - Quels étaient leurs âges au moment du recensement
+2 CONC Les champs qui ont été transcrits pour le recensement de 1841 sont les suivants:
+2 CONC - Prénom
+2 CONC - Nom
+2 CONC - Sexe
+2 CONC - Comté de naissance
+2 CONC - Age
+2 CONC - Adresse
+2 CONC - Ville
+2 CONC - Paroisse
+2 CONC - Comté
+2 CONC La relation avec le chef de famille n'est pas consignée dans ce recensement. Cependant, MyHeritage a développé une technologie pour déduire les relations basées sur le nom, le sexe, l'âge et la 
+2 CONC position dans le ménage. Bien que parfaites, les relations implicites sont souvent correctes.
+2 CONC <b>Pourquoi cette collection est si précieuse</b>
+2 CONC Les dossiers de recensements sont précieux car ils peuvent vous indiquer endroit et la période où une personne a vécu. Les recensements ont été effectués par le gouvernement fédéral et offren
+2 CONC t une grande variété d'informations, selon l'année. Les dossiers de recensements peuvent répondre à des questions comme l'endroit où vos ancêtres vivaient à l'époque où le recensement a ét�
+2 CONC � effectué, avec qui ils vivaient, quelles étaient leurs professions, qui étaient leurs voisins, s'ils avaient des frères et sœurs, leurs âges à l'époque du recensement et s'ils avaient des ha
+2 CONC ndicaps.
+2 CONC <b>Recherche dans le recensement</b>
+2 CONC La règle d'or de l'histoire de la famille est de vérifier l'origine historique de le document, ou «source principale», dans la mesure du possible. Nous avons fourni des images claires des livres o
+2 CONC riginaux de dénombrement du recensement afin que vous puissiez vérifier que vous avez trouvé la bonne famille dans les indices. Lors de l'utilisation du recensement, vous devez d'abord rechercher l
+2 CONC es transcriptions pour permettre de localiser votre ancêtre dans le recensement, puis afficher les images originales pour valider vos conclusions. Il vous aidera également à voir le ménage dans le
+2 CONC  contexte des ménages environnants. Ceci est particulièrement important car la transcription d'un recensement complet est une tâche immense et difficile, et malgré que nous ayons utilisé l'expert
+2 CONC ise de nos traducteurs et l'expérience des principaux représentants de la communauté des généalogistes pour nous aider à traduire les documents, il est inévitable qu'il subsiste quelques erreur
+2 CONC s.
+2 CONC <b>Prochaines étapes</b>
+2 CONC Avec les informations que vous obtenez à partir de ces dossiers de recensement, vous aurez les informations dont vous avez besoin de rechercher des actes d'état civil dans la localité où vous avez
+2 CONC  trouvé votre ancêtre. En outre, le fait que les opérations de recensement sont effectuées tous les dix ans vous permet également de suivre les mouvements de nos ancêtres à travers le temps alo
+2 CONC rs qu'ils avaient peut-être déménagé, s'étaient mariés, avaient eu des enfants ou même avaient changé de profession.
+1 _TYPE Collection
+1 _MEDI 10150
+0 @S500020@ SOUR
+1 _UPD 15 SEP 2026 06:04:43 GMT -0500 
+1 AUTH Jonathan Swale
+1 TITL Swale Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Swale Web Site</p>Arbre généalogique: 1319648152-1
+1 _TYPE Discovery
+1 _MEDI 1319648152-1
+0 @S500021@ SOUR
+1 _UPD 15 SEP 2026 06:06:33 GMT -0500 
+1 AUTH Gérard FISCHER
+1 TITL Fischer Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Fischer Web Site</p>Arbre généalogique: 349454271-6
+1 _TYPE Discovery
+1 _MEDI 349454271-6
+0 @S500022@ SOUR
+1 _UPD 15 SEP 2026 06:08:32 GMT -0500 
+1 AUTH francoise swale
+1 TITL SWALE Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: SWALE Web Site</p>Arbre généalogique: 57234911-1
+1 _TYPE Discovery
+1 _MEDI 57234911-1
+0 @S500023@ SOUR
+1 _UPD 15 SEP 2026 06:09:04 GMT -0500 
+1 AUTH David Lopes
+1 TITL Lopes Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Lopes Web Site</p>Arbre généalogique: 1443202192-1
+1 _TYPE Discovery
+1 _MEDI 1443202192-1
+0 @S500024@ SOUR
+1 _UPD 15 SEP 2026 06:46:56 GMT -0500 
+1 AUTH Magunar Kalvin
+1 TITL Kalvin Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Kalvin Web Site</p>Arbre généalogique: 1415177742-1
+1 _TYPE Discovery
+1 _MEDI 1415177742-1
+0 @S500025@ SOUR
+1 _UPD 15 SEP 2026 06:50:32 GMT -0500 
+1 TITL Recensement français de 1911
+1 PUBL MyHeritage
+1 TEXT De 1836 à 1936, un recensement national a été effectué tous les cinq ans en France, à l'exception de 1871 (qui a été retardé d'un an et réalisé en 1872) et 1916 (qui a été ignoré). Les do
+2 CONC ssiers de recensement constituent une excellente ressource pour trouver les membres de la famille ancestrale vivant ensemble et identifier leurs relations, leurs années de naissance et leurs lieux de
+2 CONC  naissance.
+2 CONC Cette collection a été ajoutée suite à l'acquisition de Filae par MyHeritage.
+1 _TYPE Collection
+1 _MEDI 20330
+0 @S500026@ SOUR
+1 _UPD 15 SEP 2026 06:51:04 GMT -0500 
+1 TITL France, décès
+1 PUBL MyHeritage
+1 TEXT Le nombre de décès signalés et contenus dans cette collection pour les années 1970 et 1971 est bien en deçà des dénombrements attendus et cela est probablement dû à une montée en charge de l
+2 CONC a conformité des bureaux locaux français signalant des décès à l'Insee au cours de ces deux années. Dans cette collection, le nombre de décès signalés pour 1970 ne semble être que d'environ 
+2 CONC 8% du nombre réel et pour 1971, le nombre est d'environ 50% du nombre réel. En 1972, un rapport presque complet a été réalisé sur la France et ses territoires.</p>
+2 CONC </p>Alors que la plupart des lieux de naissance et de décès se trouvent en France, il y a plus de 2,5 millions d'enregistrements dans cette collection de personnes nées ou décédées dans d'autres
+2 CONC  pays - avec des pays voisins et voisins (comme la Belgique, l'Allemagne, l'Espagne, l'Italie et Pologne) et les pays qui étaient d'anciennes colonies françaises (comme l'Algérie, le Maroc, la Tuni
+2 CONC sie, Madagascar et le Vietnam) étant les plus courants.</p>
+2 CONC </p> Cette collection sera mise à jour régulièrement à mesure que des enregistrements supplémentaires seront publiés.
+1 _TYPE Collection
+1 _MEDI 10823
+0 @S500027@ SOUR
+1 _UPD 15 SEP 2026 06:52:42 GMT -0500 
+1 TITL Arbres généalogiques Filae
+1 PUBL MyHeritage
+1 TEXT Les Arbres généalogiques Filae peuvent être trouvés sur <a id="" href="https://www.filae.com" class="green" target="_blank" rel="noopener">www.filae.com</a>. Filae appartient et est exploité par 
+2 CONC MyHeritage.
+1 _TYPE Collection
+1 _MEDI 14100
+0 @S500028@ SOUR
+1 _UPD 15 SEP 2026 06:53:58 GMT -0500 
+1 AUTH ludivine FOURNIER
+1 TITL FOURNIER Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: FOURNIER Web Site</p>Arbre généalogique: 290657931-1
+1 _TYPE Smart Matching
+1 _MEDI 290657931-1
+0 @S500029@ SOUR
+1 _UPD 15 SEP 2026 06:54:24 GMT -0500 
+1 AUTH francoise swale
+1 TITL SWALE Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: SWALE Web Site</p>Arbre généalogique: 57234911-1
+1 _TYPE Smart Matching
+1 _MEDI 57234911-1
+0 @S500030@ SOUR
+1 _UPD 15 SEP 2026 06:54:53 GMT -0500 
+1 AUTH Jonathan Swale
+1 TITL Swale Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Swale Web Site</p>Arbre généalogique: 1319648152-1
+1 _TYPE Smart Matching
+1 _MEDI 1319648152-1
+0 @S500031@ SOUR
+1 _UPD 15 SEP 2026 06:56:09 GMT -0500 
+1 TITL Angleterre & Pays de Galles, Index de décès, 1837-2005
+1 PUBL MyHeritage
+1 TEXT L'enregistrement Civil — enregistrement du gouvernement des naissances, mariages et décès — a commencé en Angleterre et au Pays de Galles le 1er Juillet 1837. Les districts d'enregistrement loc
+2 CONC aux avaient compétence pour l'enregistrement des événements civils mais étaient tenus de transmettre des copies de leurs dossiers à chaque trimestre au General Register Office (GRO) à Londres. L
+2 CONC e GRO a créé des index de ces documents qui sont organisés par événement, année et trimestre, et en découlant par ordre alphabétique par nom de famille.
+2 CONC Les informations figurant dans l'index des décès a changé au fil des ans. L'index des décès pour 1866-1920 fournit le nom du défunt, l'âge, le district d'enregistrement, et des informations de 
+2 CONC référence (volume et numéros de page). De 1866 à Mars 1969, l'index comprend aussi la l'âge en Juin 1969 l'index inclus la date de naissance du défunt plutôt que l'âge.
+2 CONC Les informations fournies dans l'index peuvent être utilisées pour commander une copie du certificat de décès de la personne via le service de commande de certificats de la GRO contre paiement. Se
+2 CONC lon l'année, les certificats de décès complets peuvent fournir: le nom du défunt, la date de décès, le lieu de décès, l'âge, le sexe, la profession, la cause du décès, le nom du parent si l
+2 CONC a personne décédée est un enfant, le nom la résidence de l'informateur, et sa relation avec la décédé, ainsi que la date d'enregistrement.
+2 CONC Remarque: Les informations enregistrées sur un certificat de décès sont aussi précises que la connaissance de la personne qui signalait le décès. Il est important de prêter attention à l'infor
+2 CONC mateur ainsi qu'à sa relation avec le défunt. Plus la relation était proche, plus fiable est l'information.
+2 CONC Pour les années où les images de l'index sont disponibles, assurez-vous de consulter l'image pour vérifier les informations qui vous sont présentées. Parfois des erreurs se produisent au cours du
+2 CONC  processus de transcription. Par exemple, un “5” peut avoir été transcrit par inadvertance comme un “3”. Comme il y a des frais pour commander des certificats copies à la GRO, il est partic
+2 CONC ulièrement important de veiller à ce que tous les numéros de référence soient corrects avant de passer commande.
+2 CONC Astuce de recherche: si une personne avait plusieurs prénoms, parfois seulement un ou deux de ces prénoms a été enregistrés dans l'index. En outre, quelques-uns des prénoms peuvent avoir été e
+2 CONC nregistrés par les initiales seulement. Si vous éprouvez des difficultés à localiser une personne dans l'index, faites une recherche par l'un de ses prénoms connus, initiales, ou surnoms.
+1 _TYPE Collection
+1 _MEDI 10444
+0 @S500032@ SOUR
+1 _UPD 15 SEP 2026 07:07:30 GMT -0500 
+1 AUTH Dale Hurst
+1 TITL Hurst Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Hurst Web Site</p>Arbre généalogique: 1168718181-2
+1 _TYPE Smart Matching
+1 _MEDI 1168718181-2
+0 @S500033@ SOUR
+1 _UPD 15 SEP 2026 07:13:38 GMT -0500 
+1 AUTH Anthony Wright
+1 TITL Wright Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Wright Web Site</p>Arbre généalogique: 1098700271-1
+1 _TYPE Discovery
+1 _MEDI 1098700271-1
+0 @S500034@ SOUR
+1 _UPD 15 SEP 2026 09:18:12 GMT -0500 
+1 AUTH Christian DUFOUR
+1 TITL DUFOUR Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: DUFOUR Web Site</p>Arbre généalogique: 1506530812-2
+1 _TYPE Smart Matching
+1 _MEDI 1506530812-2
+0 @S500035@ SOUR
+1 _UPD 15 SEP 2026 09:20:09 GMT -0500 
+1 AUTH Thomas
+1 TITL Thomas Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Thomas Web Site</p>Arbre généalogique: 697825931-1
+1 _TYPE Discovery
+1 _MEDI 697825931-1
+0 @S500036@ SOUR
+1 _UPD 15 SEP 2026 09:24:58 GMT -0500 
+1 AUTH James Genty
+1 TITL Genty Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Genty Web Site</p>Arbre généalogique: 696429551-1
+1 _TYPE Discovery
+1 _MEDI 696429551-1
+0 @S500037@ SOUR
+1 _UPD 15 SEP 2026 09:26:57 GMT -0500 
+1 TITL France, tables de successions et absences, 1890-1970
+1 PUBL MyHeritage
+1 TEXT Pour les personnes ayant laissé un héritage, la référence au registre des successions est notée dans les documents. Ces tables sont organisées par bureaux d'enregistrement des impôts, qui corre
+2 CONC spondent à des circonscriptions territoriales similaires aux cantons français. Les individus sont inscrits dans le bureau dont dépend leur commune de résidence et/ou celui de la commune où le dé
+2 CONC cès a eu lieu. Créés à l'origine à des fins fiscales, ces registres servaient à superviser les questions de succession et restent une ressource précieuse pour la recherche généalogique et his
+2 CONC torique.
+2 CONC Cette collection a été ajoutée suite à l'acquisition de Filae par MyHeritage.
+1 _TYPE Collection
+1 _MEDI 20869
+0 @S500038@ SOUR
+1 _UPD 15 SEP 2026 16:17:55 GMT -0500 
+1 AUTH patrick swale
+1 TITL swale Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: swale Web Site</p>Arbre généalogique: 1728034216-1
+1 _TYPE Discovery
+1 _MEDI 1728034216-1
+0 @S500039@ SOUR
+1 _UPD 23 SEP 2026 16:44:08 GMT -0500 
+1 AUTH Patrick Corner-Walker
+1 TITL Corner-Walker Web Site
+1 TEXT <p>Arbre généalogique MyHeritage</p><p>Site familial: Corner-Walker Web Site</p>Arbre généalogique: 528598341-7
+1 _TYPE Smart Matching
+1 _MEDI 528598341-7
+0 TRLR

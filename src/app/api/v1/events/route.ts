@@ -52,8 +52,17 @@ export async function GET(request: NextRequest) {
   const auth = await requirePermission(request, treeId, PERMISSIONS.VIEW);
   if (auth instanceof NextResponse) return auth;
 
+  // Filtre facultatif : ne renvoie que les événements où cette personne
+  // participe (voir `GenealogyPersonPanel`, timeline d'un seul individu) —
+  // évite de rapatrier tous les événements de l'arbre pour n'en garder que
+  // quelques-uns côté client.
+  const personId = request.nextUrl.searchParams.get("personId");
+
   const events = await prisma.event.findMany({
-    where: { treeId },
+    where: {
+      treeId,
+      ...(personId ? { participations: { some: { personId } } } : {}),
+    },
     include: {
       place: true,
       participations: { include: { person: true } },

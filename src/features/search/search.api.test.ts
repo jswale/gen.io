@@ -196,4 +196,61 @@ describe("API v1 — recherche", () => {
     };
     expect(body.results).toHaveLength(60);
   });
+
+  // Les noms sont enregistrés par l'application sans champ `normalized`
+  // (voir `serializeName`) : la recherche ne doit pas en dépendre.
+  it("retrouve une personne enregistrée telle que le fait l'application", async () => {
+    const tree = await createTestTree(userId);
+    await prisma.person.create({
+      data: {
+        name: { givenNames: ["Annick"], surnameParts: ["Camelot"] },
+        slug: `annick-camelot-${Date.now()}`,
+        memberships: { create: [{ treeId: tree.id }] },
+      },
+    });
+
+    const response = await GET(search("CAMELOT annick"));
+    const body = (await response.json()) as {
+      results: { type: string; name: string }[];
+    };
+    expect(body.results.map((r) => r.name)).toEqual(["Annick Camelot"]);
+  });
+
+  it("recherche les sources sans tenir compte des accents ni de la casse", async () => {
+    const tree = await createTestTree(userId);
+    await prisma.source.create({
+      data: {
+        treeId: tree.id,
+        title: "Registres de l'Église Saint-Étienne",
+        slug: `eglise-${Date.now()}`,
+        type: "REGISTRY",
+      },
+    });
+
+    const response = await GET(search("eglise etienne", "&type=source"));
+    const body = (await response.json()) as { results: { title: string }[] };
+    expect(body.results.map((r) => r.title)).toEqual(["Registres de l'Église Saint-Étienne"]);
+  });
+
+  it("retrouve un fait par le nom de la personne concernée", async () => {
+    const tree = await createTestTree(userId);
+    const person = await prisma.person.create({
+      data: {
+        name: { givenNames: ["Léon"], surnameParts: ["Garnier"] },
+        slug: `leon-garnier-${Date.now()}`,
+        memberships: { create: [{ treeId: tree.id }] },
+      },
+    });
+    await prisma.event.create({
+      data: {
+        treeId: tree.id,
+        type: "BIRTH",
+        participations: { create: [{ personId: person.id, role: "PRIMARY" }] },
+      },
+    });
+
+    const response = await GET(search("leon garnier", "&type=event"));
+    const body = (await response.json()) as { results: { participant: string }[] };
+    expect(body.results.map((r) => r.participant)).toEqual(["Léon Garnier"]);
+  });
 });

@@ -1,21 +1,37 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db/prisma";
 import { getServerMessages } from "@/i18n/server";
 import { TreeList } from "@/features/trees/TreeList";
 import { TreeCreatePanel } from "@/features/trees/TreeCreatePanel";
 import { RELATION_ROLES, RELATION_TYPES } from "@/lib/domain/relations/relation";
 import { computeGenerationCount, type ParentChildEdge } from "@/lib/domain/genealogy/generations";
+import { currentUserFromToken, SESSION_COOKIE } from "@/lib/security/auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function TreesPage() {
   const t = await getServerMessages();
-  const [trees, memberCounts, collaboratorRows, parentChildRelations] = await Promise.all([
-    prisma.tree.findMany({
-      orderBy: { createdAt: "desc" },
-      select: { id: true, name: true, slug: true, updatedAt: true },
+  const store = await cookies();
+  // Le layout `(app)` garantit déjà une session valide (sinon redirection
+  // vers /login) — on la relit ici pour ne lister que les arbres dont
+  // l'utilisateur courant est membre, pas tous les arbres de l'instance.
+  const user = await currentUserFromToken(store.get(SESSION_COOKIE)?.value);
+  if (!user) redirect("/login");
+  const trees = await prisma.tree.findMany({
+    where: { treeMembers: { some: { userId: user.id } } },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, name: true, slug: true, updatedAt: true },
+  });
+  const treeIds = trees.map((tree) => tree.id);
+  const [memberCounts, collaboratorRows, parentChildRelations] = await Promise.all([
+    prisma.membership.groupBy({
+      by: ["treeId"],
+      where: { treeId: { in: treeIds } },
+      _count: { treeId: true },
     }),
-    prisma.membership.groupBy({ by: ["treeId"], _count: { treeId: true } }),
     prisma.treeMember.findMany({
+      where: { treeId: { in: treeIds } },
       orderBy: { createdAt: "asc" },
       select: {
         treeId: true,
@@ -23,7 +39,7 @@ export default async function TreesPage() {
       },
     }),
     prisma.relation.findMany({
-      where: { type: RELATION_TYPES.PARENT_CHILD },
+      where: { treeId: { in: treeIds }, type: RELATION_TYPES.PARENT_CHILD },
       select: {
         treeId: true,
         participations: { select: { personId: true, role: true } },

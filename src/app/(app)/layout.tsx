@@ -3,7 +3,9 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db/prisma";
 import { hashToken } from "@/lib/security/password";
 import { SESSION_COOKIE } from "@/lib/security/auth";
+import pkg from "../../../package.json";
 import { NavBar } from "@/features/shell/NavBar";
+import { Footer } from "@/features/shell/Footer";
 import { LocaleProvider } from "@/i18n/locale-context";
 
 export const dynamic = "force-dynamic";
@@ -28,8 +30,9 @@ export default async function AppLayout({
   return (
     <LocaleProvider locale={locale}>
       <div className="app-shell">
-        <NavBar user={session.user} locale={locale} />
+        <NavBar user={session.user} locale={locale} version={pkg.version} />
         <main className="app-main">{children}</main>
+        <Footer locale={locale} />
       </div>
     </LocaleProvider>
   );

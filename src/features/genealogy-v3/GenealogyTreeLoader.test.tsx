@@ -7,6 +7,12 @@
 // `genealogy/GenealogyTreeLoader.test.tsx` sur le moteur non modifié dont
 // celui-ci est un fork — pas re-testé ici.
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
+}));
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -101,13 +107,63 @@ const initial: GenealogyNeighborhoodPayload = {
   totalPersons: 5,
 };
 
+const twoSpouses: GenealogyNeighborhoodPayload = {
+  centerId: "center",
+  persons: [
+    { id: "center", slug: "center", displayForm: "Center", gender: "MALE" },
+    { id: "wifeA", slug: "wife-a", displayForm: "WifeA", gender: "FEMALE" },
+    { id: "wifeB", slug: "wife-b", displayForm: "WifeB", gender: "FEMALE" },
+  ],
+  relations: [
+    {
+      id: "uA",
+      type: "UNION",
+      participations: [
+        { personId: "center", role: "SPOUSE" },
+        { personId: "wifeA", role: "SPOUSE" },
+      ],
+    },
+    {
+      id: "uB",
+      type: "UNION",
+      participations: [
+        { personId: "center", role: "SPOUSE" },
+        { personId: "wifeB", role: "SPOUSE" },
+      ],
+    },
+  ],
+  boundary: {
+    center: { hasMoreAncestors: false, hasMoreDescendants: false },
+    wifeA: { hasMoreAncestors: false, hasMoreDescendants: false },
+    wifeB: { hasMoreAncestors: false, hasMoreDescendants: false },
+  },
+  totalPersons: 3,
+};
+
 describe("GenealogyTreeLoader (v3)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+
+  it("mémorise le conjoint choisi et le restaure au rechargement", async () => {
+    const user = userEvent.setup();
+    const props = { treeId: "tree-1", treeSlug: "tree-1", treeName: "Test", generations: 3, initial: twoSpouses };
+    const first = render(<GenealogyTreeLoader {...props} />);
+    const before = screen.queryByText("WifeA") ? "WifeA" : "WifeB";
+    const other = before === "WifeA" ? "WifeB" : "WifeA";
+    await user.click(screen.getByTestId("genealogy-switch-spouse"));
+    await user.click(within(screen.getByTestId("genealogy-switch-spouse-menu")).getByText(other));
+    expect(screen.queryByText(other)).toBeInTheDocument();
+    first.unmount();
+
+    render(<GenealogyTreeLoader {...props} />);
+    await waitFor(() => expect(screen.queryByText(before)).not.toBeInTheDocument());
+    expect(screen.getByText(other)).toBeInTheDocument();
   });
 
   it("ne propose jamais la bascule parents à un conjoint, même sans aucun parent connu ni via un enfant commun", () => {
-    render(<GenealogyTreeLoader treeId="tree-1" initial={initial} />);
+    render(<GenealogyTreeLoader treeId="tree-1" treeSlug="tree-1" treeName="Test" generations={3} initial={initial} />);
 
     // "spouse" n'a aucun parent connu ET partage un enfant ("child") avec le
     // pivot — deux façons dont un parcours naïf pourrait à tort l'inclure
@@ -122,12 +178,12 @@ describe("GenealogyTreeLoader (v3)", () => {
   });
 
   it("ne rend jamais de bascule fratrie indépendante (fusionnée dans la bascule parents)", () => {
-    render(<GenealogyTreeLoader treeId="tree-1" initial={initial} />);
+    render(<GenealogyTreeLoader treeId="tree-1" treeSlug="tree-1" treeName="Test" generations={3} initial={initial} />);
     expect(screen.queryByTestId("genealogy-toggle-siblings")).not.toBeInTheDocument();
   });
 
   it("ne propose 'Afficher son arbre généalogique' que pour un conjoint (jamais sur le pivot ni sur un ascendant par le sang)", () => {
-    render(<GenealogyTreeLoader treeId="tree-1" initial={initial} />);
+    render(<GenealogyTreeLoader treeId="tree-1" treeSlug="tree-1" treeName="Test" generations={3} initial={initial} />);
 
     // Le pivot lui-même : son arbre est par définition déjà affiché.
     const centerCell = screen.getByText("Center").closest(".genealogy-person-cell") as HTMLElement;
@@ -179,7 +235,7 @@ describe("GenealogyTreeLoader (v3)", () => {
     } satisfies Partial<Response>);
     vi.stubGlobal("fetch", fetchMock);
 
-    render(<GenealogyTreeLoader treeId="tree-1" initial={initial} />);
+    render(<GenealogyTreeLoader treeId="tree-1" treeSlug="tree-1" treeName="Test" generations={3} initial={initial} />);
 
     const spouseCell = screen.getByText("Spouse").closest(".genealogy-person-cell") as HTMLElement;
     await user.click(within(spouseCell).getByTestId("genealogy-switch-pivot"));

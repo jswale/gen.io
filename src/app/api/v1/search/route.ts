@@ -43,54 +43,67 @@ export async function GET(request: NextRequest) {
   if (scope.length === 0) return NextResponse.json({ results: [] });
 
   const results: unknown[] = [];
-  // Filtrer en base d'abord (tokens OR) pour scorer tous les résultats
-  // candidats — sinon le `take` limite la collecte avant la notation.
+  // Les noms (JSON) et les titres ne se filtrent pas de façon fiable en base
+  // sans tenir compte des accents ni de la casse (SQLite comme Postgres) :
+  // on charge les champs utiles de tout le périmètre, puis on note chaque
+  // candidat avec `matchScore`, qui normalise les deux côtés.
   const tokens = tokenize(query);
-  const tokenFilter = tokens.map((token) => ({
-    name: { path: "normalized", string_contains: token },
-  }));
+  if (tokens.length === 0) return NextResponse.json({ results: [] });
 
   if (type === "person" || type === "all") {
     const persons = await prisma.person.findMany({
       where: {
         status: "ACTIVE",
         memberships: { some: { treeId: { in: scope } } },
-        ...(tokenFilter.length > 0 ? { OR: tokenFilter } : {}),
       },
-      include: {
+      select: {
+        id: true,
+        slug: true,
+        name: true,
         memberships: { select: { treeId: true } },
-        assertions: { where: { predicate: "OCCUPATION" }, take: 1, select: { value: true } },
       },
-      take: 500,
     });
 
-    for (const person of persons) {
-      const name = parseName(person.name);
-      const score = matchScore(query, name.displayForm);
-      if (score > 0) {
-        const occupation = person.assertions[0]?.value;
-        results.push({
-          type: "person",
-          id: person.id,
-          slug: person.slug,
-          name: name.displayForm,
-          score,
-          treeIds: person.memberships.map((m) => m.treeId),
-          occupation,
-        });
+    const matches = persons
+      .map((person) => ({
+        person,
+        displayForm: parseName(person.name).displayForm,
+      }))
+      .map((entry) => ({ ...entry, score: matchScore(query, entry.displayForm) }))
+      .filter((entry) => entry.score > 0);
+
+    // Le métier n'est chargé que pour les personnes retenues.
+    const occupations = await prisma.assertion.findMany({
+      where: {
+        predicate: "OCCUPATION",
+        subjectId: { in: matches.map((m) => m.person.id) },
+      },
+      select: { subjectId: true, value: true },
+    });
+    const occupationByPerson = new Map<string, unknown>();
+    for (const assertion of occupations) {
+      if (!occupationByPerson.has(assertion.subjectId)) {
+        occupationByPerson.set(assertion.subjectId, assertion.value);
       }
+    }
+
+    for (const { person, displayForm, score } of matches) {
+      results.push({
+        type: "person",
+        id: person.id,
+        slug: person.slug,
+        name: displayForm,
+        score,
+        treeIds: person.memberships.map((m) => m.treeId),
+        occupation: occupationByPerson.get(person.id),
+      });
     }
   }
 
   if (type === "source" || type === "all") {
     const sources = await prisma.source.findMany({
-      where: {
-        treeId: { in: scope },
-        ...(tokens.length > 0
-          ? { OR: tokens.map((token) => ({ title: { contains: token } })) }
-          : {}),
-      },
-      take: 500,
+      where: { treeId: { in: scope } },
+      select: { id: true, title: true },
     });
     for (const source of sources) {
       const score = matchScore(query, source.title);
@@ -102,26 +115,25 @@ export async function GET(request: NextRequest) {
 
   if (type === "event" || type === "all") {
     const events = await prisma.event.findMany({
-      where: {
-        treeId: { in: scope },
-        ...(tokens.length > 0
-          ? {
-              OR: [
-                ...tokens.map((token) => ({ type: { contains: token } })),
-                ...tokens.map((token) => ({ description: { contains: token } })),
-              ],
-            }
-          : {}),
+      where: { treeId: { in: scope } },
+      select: {
+        id: true,
+        type: true,
+        title: true,
+        description: true,
+        date: true,
+        participations: { select: { person: { select: { name: true } } }, take: 1 },
       },
-      include: { participations: { include: { person: true } } },
-      take: 500,
     });
     for (const event of events) {
       const date = isDateRange(event.date) ? JSON.stringify(event.date) : "";
       const participant = event.participations[0]?.person
         ? parseName(event.participations[0].person.name).displayForm
         : "";
-      const score = matchScore(query, `${participant} ${event.type} ${date}`);
+      const score = matchScore(
+        query,
+        [participant, event.type, event.title, event.description, date].filter(Boolean).join(" "),
+      );
       if (score > 0) {
         results.push({ type: "event", id: event.id, participant, date, score });
       }

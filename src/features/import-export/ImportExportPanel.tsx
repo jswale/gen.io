@@ -6,7 +6,7 @@ import { useMessages } from "@/i18n/locale-context";
 import { Button } from "@/features/ui/Button";
 import { Card } from "@/features/ui/Card";
 import { Badge } from "@/features/ui/Badge";
-import { readImportStream } from "@/features/import-export/import-stream";
+import { readImportStream, type ImportUnhandled } from "@/features/import-export/import-stream";
 
 type PreviewPerson = {
   givenNames: string[];
@@ -33,6 +33,7 @@ export function ImportExportPanel({
   const [createdCount, setCreatedCount] = useState<number | null>(null);
   const [pendingRollback, setPendingRollback] = useState<string | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [unhandled, setUnhandled] = useState<ImportUnhandled[] | null>(null);
 
   async function handlePreview() {
     const response = await fetch("/api/v1/import", {
@@ -44,9 +45,11 @@ export function ImportExportPanel({
       const body = (await response.json()) as {
         format: string;
         preview: PreviewPerson[];
+        unhandled?: ImportUnhandled[];
       };
       setPreview(body.preview);
       setFormat(body.format);
+      setUnhandled(body.unhandled ?? null);
       setStatus("idle");
     } else {
       setStatus("error");
@@ -65,6 +68,7 @@ export function ImportExportPanel({
       try {
         const result = await readImportStream(response, (done, total) => setProgress({ done, total }));
         setCreatedCount(result?.created ?? null);
+        setUnhandled(result?.unhandled ?? null);
         setStatus("created");
         setPreview(null);
         router.refresh();
@@ -156,6 +160,22 @@ export function ImportExportPanel({
         <p role="alert" className="status-msg status-error">
           {t.importExport.importError}
         </p>
+      )}
+      {unhandled && unhandled.length > 0 && (
+        <div data-testid="import-unhandled" className="gedcom-unhandled">
+          <p className="section-title-inline">{t.importExport.unhandledTitle}</p>
+          <p className="list-item-meta">{t.importExport.unhandledIntro}</p>
+          <ul className="list-clean">
+            {unhandled.map((item, index) => (
+              <li key={index}>
+                {t.importExport.unhandledItem
+                  .replace("{context}", item.context)
+                  .replace("{tag}", item.tag)
+                  .replace("{count}", String(item.count))}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {(pendingRollback ?? recentImportId) && (
         <Button
