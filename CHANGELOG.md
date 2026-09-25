@@ -4,24 +4,24 @@ Historique des versions, affiché dans l'application (menu du compte → Version
 
 ## [Non publié]
 
+## [0.0.17] — 2026-09-25
+
 ### Ajouté
 
-- **Page Version** : le menu du compte donne accès à l'historique des versions de l'application, avec des icônes sur chaque entrée du menu.
-- **Lieux** : localisation automatique des lieux, drapeau du pays sur la fiche personne, carte des lieux et suggestion de noms normalisés (à accepter ou ignorer).
-- **Fusion d'un fichier GEDCOM dans un arbre existant** : comparaison avec les personnes déjà présentes, validation avant fusion.
-- **Relations à confirmer** : page dédiée pour valider les liens de parenté proposés.
-- **Lien de parenté** entre deux personnes.
+- **Page Version** : le menu du compte donne accès à l'historique des versions de l'application.
+- **Mon compte** repensé : navigation par sections, photo de profil cliquable, mots de passe affichables ou masquables avec leurs critères visibles, et zone de suppression du compte clairement isolée. Vous pouvez désormais changer votre adresse e-mail en confirmant votre mot de passe actuel.
+- **Lieux** : localisation automatique, drapeau du pays sur la fiche, carte des lieux et suggestion de noms normalisés.
+- **Fusion d'un fichier GEDCOM** dans un arbre existant, avec validation avant fusion.
+- **Relations à confirmer** : une page dédiée pour valider les liens de parenté proposés, et le lien de parenté entre deux personnes.
 - **Arbre** : nouvelle barre d'outils, panneau latéral de la personne et sous-menu de navigation.
-- **Recherche** améliorée, liste des personnes plus fluide.
-- **Mon compte** : page repensée en deux colonnes avec navigation par sections, photo de profil cliquable, affichage/masquage des mots de passe, critères de mot de passe visibles, coche sur la langue active et zone de suppression clairement isolée. Possibilité de changer d'adresse e-mail en confirmant son mot de passe actuel.
-- **Titre « Racines »** : nouveau lettrage élégant avec une capitale calligraphique, repris dans le pied de page et dans les liens du bandeau du haut ; les deux feuilles du pied de page restent visibles en bas de l'écran.
-- **Lancement en local avec Docker** : `docker compose up --build` (voir le README).
+- **Titre « Racines »** : nouveau lettrage élégant, repris dans le bandeau et le pied de page, dont les feuilles restent visibles en bas de l'écran.
+- **Lancement en local avec Docker** (voir le README).
 
 ### Modifié
 
 - Refonte visuelle de l'ensemble de l'application ; la page des membres rejoint l'administration de l'arbre.
-- Suppression de la notion de sensibilité sur les médias.
-- Suppression de la page d'activité et de l'icône de notification en haut de page.
+- Recherche améliorée et liste des personnes plus fluide.
+- La page d'activité et l'icône de notification en haut de page disparaissent.
 - En thème sombre, le bandeau du haut n'est plus teinté de marron.
 
 ## [0.0.16] — 2026-09-14
