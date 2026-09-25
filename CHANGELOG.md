@@ -14,7 +14,7 @@ Historique des versions, affiché dans l'application (menu du compte → Version
 - **Arbre** : nouvelle barre d'outils, panneau latéral de la personne et sous-menu de navigation.
 - **Recherche** améliorée, liste des personnes plus fluide.
 - **Mon compte** : page repensée en deux colonnes avec navigation par sections, photo de profil cliquable, affichage/masquage des mots de passe, critères de mot de passe visibles, coche sur la langue active et zone de suppression clairement isolée. Possibilité de changer d'adresse e-mail en confirmant son mot de passe actuel.
-- **Titre « Racines »** : nouveau lettrage élégant avec une capitale calligraphique, repris dans le pied de page ; les deux feuilles du pied de page restent visibles en bas de l'écran.
+- **Titre « Racines »** : nouveau lettrage élégant avec une capitale calligraphique, repris dans le pied de page et dans les liens du bandeau du haut ; les deux feuilles du pied de page restent visibles en bas de l'écran.
 - **Lancement en local avec Docker** : `docker compose up --build` (voir le README).
 
 ### Modifié
