@@ -87,9 +87,29 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    // Années de naissance/décès, pour départager les homonymes dans les listes.
+    const lifeEvents = await prisma.eventParticipation.findMany({
+      where: {
+        personId: { in: matches.map((m) => m.person.id) },
+        event: { type: { in: ["BIRTH", "DEATH"] } },
+      },
+      select: { personId: true, event: { select: { type: true, date: true } } },
+    });
+    const yearOf = (personId: string, type: string): number | undefined => {
+      for (const participation of lifeEvents) {
+        if (participation.personId !== personId || participation.event.type !== type) continue;
+        if (!isDateRange(participation.event.date)) continue;
+        const year = (participation.event.date.start ?? participation.event.date.end)?.year;
+        if (year) return year;
+      }
+      return undefined;
+    };
+
     for (const { person, displayForm, score } of matches) {
       results.push({
         type: "person",
+        birthYear: yearOf(person.id, "BIRTH"),
+        deathYear: yearOf(person.id, "DEATH"),
         id: person.id,
         slug: person.slug,
         name: displayForm,

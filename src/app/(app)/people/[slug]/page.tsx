@@ -23,6 +23,7 @@ import { Badge } from "@/features/ui/Badge";
 import { Button } from "@/features/ui/Button";
 import { RootPersonStar } from "@/features/persons/RootPersonStar";
 import { EditPersonModal } from "@/features/persons/EditPersonModal";
+import { MergePersonModal } from "@/features/persons/MergePersonModal";
 import { PersonPortraitPicker } from "@/features/persons/PersonPortraitPicker";
 import { PersonSummaryTabs } from "@/features/persons/PersonSummaryTabs";
 import { AddRelationButton } from "@/features/persons/AddRelationButton";
@@ -158,7 +159,7 @@ export default async function PersonPage({
   const name = parseName(person.name);
   const tree = person.memberships[0]?.tree ?? null;
 
-  let treeHeader: { canEdit: boolean } | null = null;
+  let treeHeader: { canEdit: boolean; canMerge: boolean } | null = null;
   if (tree) {
     const store = await cookies();
     const token = store.get(SESSION_COOKIE)?.value;
@@ -174,6 +175,7 @@ export default async function PersonPage({
     const role = membership?.role as TreeRole | undefined;
     treeHeader = {
       canEdit: role ? can(role, PERMISSIONS.EDIT) : false,
+      canMerge: role ? can(role, PERMISSIONS.DELETE) : false,
     };
   }
 
@@ -653,19 +655,24 @@ export default async function PersonPage({
                       <Info aria-hidden="true" />
                       {t.persons.summaryInfoTitle}
                     </h3>
-                    <EditPersonModal
-                      personId={person.id}
-                      givenNames={name.givenNames}
-                      surnameParts={name.surnameParts}
-                      prefix={name.prefix}
-                      suffix={name.suffix}
-                      gender={person.gender}
-                      living={living}
-                      birthDate={birthEvent?.date}
-                      birthPlace={birthEvent?.place?.name}
-                      deathDate={deathEvent?.date}
-                      deathPlace={deathEvent?.place?.name}
-                    />
+                    <div className="person-header-actions">
+                      {tree && treeHeader?.canMerge && (
+                        <MergePersonModal personId={person.id} treeId={tree.id} />
+                      )}
+                      <EditPersonModal
+                        personId={person.id}
+                        givenNames={name.givenNames}
+                        surnameParts={name.surnameParts}
+                        prefix={name.prefix}
+                        suffix={name.suffix}
+                        gender={person.gender}
+                        living={living}
+                        birthDate={birthEvent?.date}
+                        birthPlace={birthEvent?.place?.name}
+                        deathDate={deathEvent?.date}
+                        deathPlace={deathEvent?.place?.name}
+                      />
+                    </div>
                   </div>
                   <div className="person-info-grid">
                     <div>

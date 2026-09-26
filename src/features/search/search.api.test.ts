@@ -37,6 +37,30 @@ describe("API v1 — recherche", () => {
     await prisma.user.deleteMany();
   });
 
+  it("renvoie les années de naissance et de décès des personnes trouvées", async () => {
+    const tree = await createTestTree(userId);
+    const person = await prisma.person.create({
+      data: {
+        name: { givenNames: ["Élodie"], surnameParts: ["Dupont"], displayForm: "Élodie Dupont", normalized: "elodie dupont" },
+        slug: `elodie-dupont-${Date.now()}`,
+        memberships: { create: [{ treeId: tree.id }] },
+      },
+    });
+    for (const [type, year] of [["BIRTH", 1900], ["DEATH", 1980]] as const) {
+      await prisma.event.create({
+        data: {
+          treeId: tree.id,
+          type,
+          date: { start: { year } },
+          participations: { create: [{ personId: person.id, role: "PRIMARY" }] },
+        },
+      });
+    }
+
+    const body = await (await GET(search("Dupont"))).json();
+    expect(body.results[0]).toMatchObject({ birthYear: 1900, deathYear: 1980 });
+  });
+
   it("retrouve une personne par un nom orthographié différemment", async () => {
     const tree = await createTestTree(userId);
     await prisma.person.create({

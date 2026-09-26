@@ -12,7 +12,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { ChevronDown, ChevronLeft, IdCard, Mars, Pencil, UserPlus, Venus, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, GitMerge, IdCard, Mars, Pencil, UserPlus, Venus, X } from "lucide-react";
 import { messages } from "@/i18n/messages";
 import { formatDateRange, rangeSortKey, type DateRange, type DateValue } from "@/lib/domain/dates/date";
 import { RELATION_ROLES, RELATION_TYPES } from "@/lib/domain/relations/relation";
@@ -20,6 +20,7 @@ import { EVENT_TYPES } from "@/lib/domain/events/event";
 import { EVENT_TYPE_LABELS } from "@/lib/domain/events/event-labels";
 import type { GenealogyPerson, GenealogyRelation } from "@/lib/domain/genealogy-v3/tree-v3";
 import type { AddMode } from "./PersonPopup";
+import { MergePersonModal } from "@/features/persons/MergePersonModal";
 
 /** Libellés des choix du menu « Ajouter » — mêmes clés i18n que
  * `PersonPopup.ADD_LABELS` (non exporté, structure recopiée ici plutôt que
@@ -822,6 +823,7 @@ export function GenealogyPersonPanel({
   onOpenDetails,
   onSelectPerson,
   onAddRelation,
+  canMerge,
 }: {
   open: boolean;
   treeId: string;
@@ -841,6 +843,8 @@ export function GenealogyPersonPanel({
    * `AddRelationTile`) : `mode` seul ne le permet pas, `child`/`sibling` ne
    * portant aucune information de genre. */
   onAddRelation: (personId: string, mode: AddMode, genderHint?: "MALE" | "FEMALE") => void;
+  /** Affiche l'action « Fusionner » (doublons) — réservée aux rôles pouvant supprimer. */
+  canMerge?: boolean;
 }) {
   const person = personId ? personById.get(personId) : undefined;
   const [detail, setDetail] = useState<PersonDetail | null>(null);
@@ -1106,6 +1110,27 @@ export function GenealogyPersonPanel({
               </span>
               {messages.trees.genealogyQuickEdit}
             </button>
+            {canMerge && (
+              <MergePersonModal
+                key={person.id}
+                personId={person.id}
+                treeId={treeId}
+                onMerged={() => window.location.reload()}
+                renderTrigger={(openModal) => (
+                  <button
+                    type="button"
+                    className="genealogy-person-panel__action"
+                    onClick={openModal}
+                    data-testid="panel-merge-person"
+                  >
+                    <span className="genealogy-person-panel__action-icon">
+                      <GitMerge aria-hidden="true" size={18} />
+                    </span>
+                    {messages.persons.mergeAction}
+                  </button>
+                )}
+              />
+            )}
             <AddRelationButton
               person={person}
               hasFather={parents.some((parent) => parent.gender === "MALE")}

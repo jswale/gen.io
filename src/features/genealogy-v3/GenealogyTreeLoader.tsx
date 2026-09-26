@@ -692,6 +692,7 @@ export function GenealogyTreeLoader({
           requestFocus(personId);
         }}
         onAddRelation={handleAddRelation}
+        canMerge={canManageMembers}
       />
       <GenealogyTree
         forest={forest}

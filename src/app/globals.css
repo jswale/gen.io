@@ -7739,3 +7739,60 @@ a.person-chronology-chip:hover {
 .changelog code {
   font-size: 0.875em;
 }
+
+/* Fusion de doublons (MergePersonModal) */
+.merge-modal {
+  max-width: 44rem;
+}
+.merge-results {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.merge-result {
+  width: 100%;
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.merge-result:hover {
+  background: var(--paper-sunken);
+}
+.merge-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: var(--space-4);
+  font-size: 0.875rem;
+}
+.merge-table th,
+.merge-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+.merge-table thead th {
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+.merge-choice {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  cursor: pointer;
+}
+.person-header-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+.merge-result-years {
+  color: var(--ink-muted);
+}
