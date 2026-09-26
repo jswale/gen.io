@@ -4,9 +4,11 @@ Historique des versions, affiché dans l'application (menu du compte → Version
 
 ## [Non publié]
 
+## [0.0.18] — 2026-09-27
+
 ### Ajouté
 
-- **Fusion de doublons** : depuis la fiche d'une personne, le bouton « Fusionner » (fiche personne et panneau latéral de l'arbre) permet de rechercher la fiche en double, de choisir la valeur à conserver quand les informations diffèrent (nom, genre, naissance, décès, photo), puis de réunir automatiquement faits, parents, conjoints, enfants, médias et sources. Les unions et familles devenues identiques sont regroupées ; réservé aux administrateurs de l'arbre.
+- **Fusion de doublons** : le bouton « Fusionner », sur la fiche d'une personne et dans le panneau latéral de l'arbre, permet de retrouver une fiche en double (avec ses dates de naissance et de décès pour ne pas se tromper), de choisir ce qu'on garde quand les informations diffèrent, puis de réunir automatiquement ses parents, conjoints, enfants, faits, photos et sources. Réservé aux administrateurs de l'arbre.
 
 ## [0.0.17] — 2026-09-25
 
